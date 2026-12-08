@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Field Mapping — Graffito (prototype)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="mapper-app" data-view="mapping">
+
+    <!-- ============ Project Tabs ============ -->
+    <nav class="project-tabs" aria-label="Project setup">
+      <button class="project-tabs__tab project-tabs__tab--active" type="button" data-view="mapping" aria-selected="true">Field Mapping</button>
+      <span class="project-tabs__tab project-tabs__tab--disabled" aria-disabled="true" title="Not in this prototype">Project Rules</span>
+      <button class="project-tabs__tab" type="button" data-view="library" aria-selected="false">Project Libraries</button>
+      <span class="project-tabs__tab project-tabs__tab--disabled" aria-disabled="true" title="Not in this prototype">Storefront Setup</span>
+    </nav>
+    <!-- ============ /Project Tabs ============ -->
+
+    <!-- ============ Left Rail: Pattern List + Paragraph Inspector ============ -->
+    <aside class="left-rail">
+
+      <!-- Pattern List: patterns discovered from paragraph structure -->
+      <section class="pattern-list" aria-labelledby="pattern-list-heading">
+        <div class="pattern-list__header">
+          <h2 class="pattern-list__title" id="pattern-list-heading">Patterns</h2>
+          <span class="pattern-list__summary" id="pattern-summary"></span>
+        </div>
+        <p class="pattern-list__hint">Grouped by paragraph style. Spaces and soft returns are ignored.</p>
+        <!-- One .pattern-group per paragraph style, cloned from #tpl-pattern-group -->
+        <div class="pattern-list__groups" id="pattern-groups"></div>
+      </section>
+      <!-- /Pattern List -->
+
+      <!-- Paragraph Inspector -->
+      <section class="inspector" aria-labelledby="inspector-heading">
+        <h2 class="inspector__title" id="inspector-heading">Paragraph</h2>
+
+        <!-- Empty state -->
+        <p class="inspector__empty" id="inspector-empty">Select text in the menu, then choose a field type to map it.</p>
+
+        <div class="inspector__body" id="inspector-body" hidden>
+          <!-- Paragraph style + pattern status -->
+          <section class="inspector__section">
+            <p class="inspector__style">
+              <span class="inspector__label">Paragraph style</span>
+              <span class="inspector__style-name" data-inspector="style"></span>
+            </p>
+            <span class="pattern-status" data-inspector="status"></span>
+          </section>
+
+          <!-- Current selection -->
+          <section class="inspector__section" id="inspector-selection" hidden>
+            <h3 class="inspector__heading">Selection</h3>
+            <p class="selection-preview" data-inspector="selection"></p>
+            <p class="inspector__hint">Choose a field type to map it.</p>
+          </section>
+
+          <!-- Pattern this paragraph belongs to -->
+          <section class="inspector__section">
+            <h3 class="inspector__heading">Pattern</h3>
+            <ol class="pattern" data-inspector="pattern" aria-label="Pattern"></ol>
+            <p class="inspector__meta" data-inspector="pattern-meta"></p>
+            <div class="inspector__actions">
+              <button class="button button--ghost" type="button" data-action="go-to-example">Go to example</button>
+              <button class="button button--ghost" type="button" data-action="clear-mapping">Clear mapping</button>
+            </div>
+          </section>
+
+          <!-- Mapped fields in this paragraph -->
+          <section class="inspector__section" id="inspector-fields" hidden>
+            <h3 class="inspector__heading">Fields</h3>
+            <ul class="field-list" data-inspector="fields"></ul>
+          </section>
+
+          <!-- Item this paragraph belongs to -->
+          <section class="inspector__section">
+            <h3 class="inspector__heading">Item</h3>
+            <p class="inspector__meta" id="inspector-no-item">Not part of an item.</p>
+            <div id="inspector-item" hidden>
+              <span class="item-type" data-inspector="item-type"></span>
+              <dl class="item-fields" data-inspector="item-fields"></dl>
+            </div>
+          </section>
+        </div>
+      </section>
+      <!-- /Paragraph Inspector -->
+    </aside>
+    <!-- ============ /Left Rail ============ -->
+
+    <!-- ============ Menu Workspace ============ -->
+    <main class="workspace" aria-label="Menu">
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <div class="action-bar__status">
+          <span class="status-count" data-status="mapped"></span>
+          <span class="status-count status-count--warn" data-status="flagged"></span>
+          <button class="button button--ghost" type="button" id="next-flagged">Next</button>
+          <span class="status-count" data-status="items"></span>
+        </div>
+        <div class="action-bar__controls">
+          <label class="zoom-control">
+            <span class="zoom-control__label">Zoom</span>
+            <select class="input zoom-control__select" id="zoom">
+              <option value="1">100%</option>
+              <option value="1.25" selected>125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+            </select>
+          </label>
+          <button class="button button--secondary" type="button" id="reset-button">Reset</button>
+          <button class="button button--secondary" type="button" id="update-template" disabled>Update Template</button>
+          <button class="button button--primary" type="button" id="load-library" disabled>Load Content into Library</button>
+        </div>
+        <p class="action-bar__message" id="message" role="status" aria-live="polite"></p>
+      </div>
+      <!-- /Action Bar -->
+
+      <!-- Load fallback: shown when the JSON can't be fetched (e.g. opened from file://) -->
+      <div class="load-panel" id="load-panel" hidden>
+        <p class="load-panel__text">Couldn’t load the Graffito JSON automatically. Open it with Live Server, or choose the file:</p>
+        <label class="load-panel__field">
+          <span class="visually-hidden">Choose an .idml.json file</span>
+          <input class="input" type="file" id="file-input" accept=".json,application/json">
+        </label>
+      </div>
+
+      <!-- Menu pages are cloned from #tpl-menu-page -->
+      <div class="menu-pages" id="menu-pages"></div>
+    </main>
+    <!-- ============ /Menu Workspace ============ -->
+
+    <!-- ============ Field Types Panel ============ -->
+    <aside class="field-panel" aria-labelledby="field-panel-heading">
+      <h2 class="field-panel__title" id="field-panel-heading">Field Types</h2>
+      <label class="field-panel__search">
+        <span class="visually-hidden">Search field types</span>
+        <input class="input" type="search" id="field-search" placeholder="Search">
+      </label>
+
+      <!-- data-match: how a field matches text across the paragraphs of a pattern
+           text = any text (no icons), number = price-like, year = 4 digits or NV, code = no spaces, icon = one inline graphic -->
+
+      <!-- Field Group: General -->
+      <section class="field-group" data-group="general">
+        <h3 class="field-group__title">General</h3>
+        <ul class="field-group__list">
+          <li><button class="chip chip--field" type="button" data-field="name" data-match="text">Name</button></li>
+          <li><button class="chip chip--field" type="button" data-field="description" data-match="text">Description</button></li>
+          <li><button class="chip chip--field" type="button" data-field="modifier" data-match="text">Modifier</button></li>
+          <li><button class="chip chip--field" type="button" data-field="price" data-match="number">Price</button></li>
+          <li><button class="chip chip--field" type="button" data-field="size" data-match="text">Size</button></li>
+          <li><button class="chip chip--field" type="button" data-field="icon" data-match="icon">Icon</button></li>
+        </ul>
+      </section>
+
+      <!-- Field Group: Beer -->
+      <section class="field-group" data-group="beer">
+        <h3 class="field-group__title">Beer</h3>
+        <ul class="field-group__list">
+          <li><button class="chip chip--field" type="button" data-field="brew-location" data-match="text">Brew Location</button></li>
+          <li><button class="chip chip--field" type="button" data-field="brew-type" data-match="text">Brew Type</button></li>
+          <li><button class="chip chip--field" type="button" data-field="abv" data-match="number">ABV</button></li>
+          <li><button class="chip chip--field" type="button" data-field="ibu" data-match="number">IBU</button></li>
+        </ul>
+      </section>
+
+      <!-- Field Group: Wine -->
+      <section class="field-group" data-group="wine">
+        <h3 class="field-group__title">Wine</h3>
+        <ul class="field-group__list">
+          <li><button class="chip chip--field" type="button" data-field="varietal" data-match="text">Varietal</button></li>
+          <li><button class="chip chip--field" type="button" data-field="region" data-match="text">Region</button></li>
+          <li><button class="chip chip--field" type="button" data-field="vintage" data-match="year">Vintage (Year)</button></li>
+          <li><button class="chip chip--field" type="button" data-field="bin-number" data-match="code">Bin Number</button></li>
+        </ul>
+      </section>
+
+      <p class="field-panel__empty" id="field-empty" hidden>No field types match your search.</p>
+    </aside>
+    <!-- ============ /Field Types Panel ============ -->
+
+    <!-- ============ Library View (Project Libraries tab) ============ -->
+    <section class="library-view" aria-labelledby="library-heading">
+      <header class="library-view__header">
+        <h1 class="library-view__title" id="library-heading">Project library</h1>
+        <p class="library-view__summary" id="library-summary"></p>
+        <p class="library-view__note">Items found by Field Mapping. Read-only in this prototype.</p>
+      </header>
+      <p class="library-view__empty" id="library-empty">No items yet. Map a NAME pattern in Field Mapping to create items.</p>
+      <!-- One .library-group per item type, cloned from #tpl-library-group -->
+      <div class="library-view__groups" id="library-groups"></div>
+    </section>
+    <!-- ============ /Library View ============ -->
+
+    <!-- ============ Hidden Character Tray ============ -->
+    <footer class="char-tray" aria-label="Hidden characters">
+      <p class="char-tray__hint">Insert at the cursor, or replace the selection</p>
+      <ul class="char-tray__list">
+        <li><button class="chip chip--char" type="button" data-char="soft-return" title="Forced line break · GREP \n">soft ↵</button></li>
+        <li><button class="chip chip--char" type="button" data-char="tab" title="Tab · GREP \t">tab</button></li>
+        <li><button class="chip chip--char" type="button" data-char="right-indent-tab" title="Right Indent Tab · GREP ~y">r-tab</button></li>
+        <li><button class="chip chip--char" type="button" data-char="indent-here" title="Indent to Here · GREP ~i">indent</button></li>
+        <li><button class="chip chip--char" type="button" data-char="em-space" title="Em Space · GREP ~m">em</button></li>
+        <li><button class="chip chip--char" type="button" data-char="en-space" title="En Space · GREP ~&gt;">en</button></li>
+        <li><button class="chip chip--char" type="button" data-char="nonbreaking-space" title="Nonbreaking Space · GREP ~S">nb</button></li>
+        <li><button class="chip chip--char" type="button" data-char="nonbreaking-space-fixed" title="Nonbreaking Space (Fixed Width) · GREP ~s">nb fixed</button></li>
+        <li><button class="chip chip--char" type="button" data-char="hair-space" title="Hair Space · GREP ~|">hair</button></li>
+        <li><button class="chip chip--char" type="button" data-char="sixth-space" title="Sixth Space · GREP ~%">1/6</button></li>
+        <li><button class="chip chip--char" type="button" data-char="thin-space" title="Thin Space · GREP ~&lt;">thin</button></li>
+        <li><button class="chip chip--char" type="button" data-char="quarter-space" title="Quarter Space · GREP ~4">1/4</button></li>
+        <li><button class="chip chip--char" type="button" data-char="third-space" title="Third Space · GREP ~3">1/3</button></li>
+        <li><button class="chip chip--char" type="button" data-char="punctuation-space" title="Punctuation Space · GREP ~.">punc</button></li>
+        <li><button class="chip chip--char" type="button" data-char="figure-space" title="Figure Space · GREP ~/">fig</button></li>
+        <li><button class="chip chip--char" type="button" data-char="flush-space" title="Flush Space · GREP ~f">flush</button></li>
+      </ul>
+      <button class="trash" type="button" id="trash" title="Delete the selected text">
+        <span class="trash__label">Delete</span>
+      </button>
+    </footer>
+    <!-- ============ /Hidden Character Tray ============ -->
+  </div>
+
+  <!-- ============ Implementation notes ============ -->
+  <details class="impl-notes">
+    <summary class="impl-notes__summary">Implementation notes</summary>
+    <ul class="impl-notes__list">
+      <li><code>ProjectTabs</code> → <code>.project-tabs</code>. Field Mapping and Project Libraries are live; <code>data-view</code> on <code>.mapper-app</code> switches views (would be routes in Angular).</li>
+      <li><code>LibraryView</code> → <code>.library-view</code>: one <code>.library-group</code> table per item type; columns are the fields that type's items use. Read-only. “Show on menu” jumps back to the item's first paragraph.</li>
+      <li>Items: a mapped paragraph in a name style (NAME, or a prefixed one like WINE NAME) starts an item; following mapped paragraphs join it; unmapped ones end it. Type comes from the fields (wine / beer fields), title from Name or the first two text fields.</li>
+      <li><code>PatternList</code> → <code>.pattern-list</code>, with <code>.pattern-group</code> per paragraph style and <code>.pattern-row</code> per pattern (<code>#tpl-pattern-group</code>, <code>#tpl-pattern-row</code>). Patterns are discovered, not authored.</li>
+      <li><code>ParagraphInspector</code> → <code>.inspector</code>: style, pattern status (<code>.pattern-status--*</code>), the pattern (<code>.pattern</code> of <code>.pattern-part</code>), mapped fields, the item.</li>
+      <li><code>ActionBar</code> → <code>.action-bar</code>: counts, Next, zoom, Reset, Update Template, Load Content into Library. The last two only post a message.</li>
+      <li><code>MenuPage</code> → <code>.menu-page</code>; <code>TextFrame</code> → <code>.text-frame</code>; <code>MenuParagraph</code> → <code>.menu-paragraph</code>. Inline atoms: <code>.text-run</code>, <code>.hidden-char</code>, <code>.inline-icon</code>, wrapped in <code>.field-mark</code> when mapped.</li>
+      <li>Tabs: a paragraph with tabs gets <code>.menu-paragraph--tabbed</code> (flex). Right-aligned stop → <code>.tab-box</code> as wide as the stop; left-aligned → <code>.tab-row</code>. Each tab is a <code>.tab-gap</code> that flexes and shows the leader; the right indent tab is <code>.tab-gap--right-indent</code> (flex: 1). Stops and leaders come from the style's <code>TabList</code>.</li>
+      <li>GREP styles: translated from the style's <code>AllGREPStyles</code> and applied as <code>data-grep="CHARACTER STYLE"</code> on atoms and gaps. Supports the ~ space/marker codes, <code>\n</code>, <code>(?s)/(?i)</code>, <code>[[:digit:]]</code>-style classes and <code>\&lt; \&gt;</code>; anything else is skipped and logged.</li>
+      <li>Typography per paragraph style and the RULE / WINE DESCRIPTION character styles are hand-copied into styles.css (“Menu typography”) for this prototype; real values would come from the style data.</li>
+      <li><code>FieldTypesPanel</code> → <code>.field-panel</code>. <code>data-match</code> decides how a field matches across a pattern.</li>
+      <li><code>HiddenCharacterTray</code> → <code>.char-tray</code>. Same chip vocabulary as the style-field-mapping tool.</li>
+      <li>Simulated in JS (would become Angular state/services): parsing, geometry, pattern discovery, mapping (regex built from the example paragraph), item grouping and type, text edits, counts.</li>
+      <li>Optional parts: icon areas (any number of icons, plus the spaces around them) and price columns (a tab followed by a number) are left out of a pattern's structure and matched when present. A field used twice in a pattern is numbered by position: Icon group 1/2, Price 1/2/3.</li>
+      <li>Pattern = paragraph style + order of text (with character style), hidden characters, icons and “|”. Mapping model: <code>{ patternId → { exampleId, ranges: [{ start, end, field }] } }</code>.</li>
+    </ul>
+  </details>
+  <!-- ============ /Implementation notes ============ -->
+
+  <!-- ============ Templates (cloned by app.js) ============ -->
+
+  <!-- MenuPage -->
+  <template id="tpl-menu-page">
+    <section class="menu-page">
+      <h2 class="menu-page__label"></h2>
+      <div class="menu-page__viewport">
+        <div class="menu-page__sheet">
+          <img class="menu-page__art" alt="">
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- TextFrame -->
+  <template id="tpl-text-frame">
+    <div class="text-frame"></div>
+  </template>
+
+  <!-- MenuParagraph -->
+  <template id="tpl-paragraph">
+    <p class="menu-paragraph"></p>
+  </template>
+
+  <!-- Inline atoms -->
+  <template id="tpl-text-run">
+    <span class="text-run"></span>
+  </template>
+  <template id="tpl-hidden-char">
+    <span class="hidden-char"></span>
+  </template>
+  <template id="tpl-inline-icon">
+    <img class="inline-icon" alt="">
+  </template>
+  <template id="tpl-soft-break">
+    <br class="soft-break">
+  </template>
+
+  <!-- Tabs: paragraphs with tabs render as flex rows (see renderParagraph in app.js) -->
+  <!-- TabSegment: text between tabs. --lead wraps; others stay on one line -->
+  <template id="tpl-tab-segment">
+    <span class="tab-segment"></span>
+  </template>
+  <!-- TabBox: as wide as a tab stop's position (--tab-x, set from the style's TabList) -->
+  <template id="tpl-tab-box">
+    <span class="tab-box"></span>
+  </template>
+  <!-- TabRow: a left-aligned stop: [box up to the stop] then the segment -->
+  <template id="tpl-tab-row">
+    <span class="tab-row"></span>
+  </template>
+  <!-- TabGap: the tab character itself; flexes to fill and shows the leader -->
+  <template id="tpl-tab-gap">
+    <span class="tab-gap"><span class="tab-gap__char"></span><span class="tab-gap__leader" aria-hidden="true"></span></span>
+  </template>
+
+  <!-- FieldMark: wraps the atoms of a mapped field -->
+  <template id="tpl-field-mark">
+    <span class="field-mark"></span>
+  </template>
+
+  <!-- LibraryGroup: one item type. Field columns are inserted before the last header cell -->
+  <template id="tpl-library-group">
+    <section class="library-group">
+      <h2 class="library-group__heading">
+        <span class="library-group__title"></span>
+        <span class="library-group__count"></span>
+      </h2>
+      <div class="library-table__scroll">
+        <table class="library-table">
+          <thead>
+            <tr class="library-table__head-row">
+              <th class="library-table__head" scope="col">Item</th>
+              <th class="library-table__head library-table__head--action" scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody class="library-table__body"></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+  <template id="tpl-library-head-cell">
+    <th class="library-table__head" scope="col"></th>
+  </template>
+  <!-- LibraryRow: field cells are inserted before the action cell -->
+  <template id="tpl-library-row">
+    <tr class="library-table__row">
+      <th class="library-table__title" scope="row"></th>
+      <td class="library-table__action"><button class="text-button" type="button" data-action="show-on-menu">Show on menu</button></td>
+    </tr>
+  </template>
+  <template id="tpl-library-cell">
+    <td class="library-table__cell"></td>
+  </template>
+
+  <!-- PatternGroup: one paragraph style in the pattern list -->
+  <template id="tpl-pattern-group">
+    <section class="pattern-group">
+      <h3 class="pattern-group__style"></h3>
+      <ul class="pattern-group__list"></ul>
+    </section>
+  </template>
+
+  <!-- PatternRow -->
+  <template id="tpl-pattern-row">
+    <li>
+      <button class="pattern-row" type="button">
+        <ol class="pattern pattern--compact"></ol>
+        <span class="pattern-row__meta">
+          <span class="pattern-row__count"></span>
+          <span class="pattern-row__status"></span>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <!-- PatternPart: one part of a pattern (field, hidden character, text, literal) -->
+  <template id="tpl-pattern-part">
+    <li class="pattern-part"></li>
+  </template>
+
+  <!-- FieldListRow: a mapped field in the inspector -->
+  <template id="tpl-field-row">
+    <li class="field-row">
+      <span class="field-row__name"></span>
+      <span class="field-row__value"></span>
+      <button class="text-button" type="button" data-action="remove-field">Remove</button>
+    </li>
+  </template>
+
+  <!-- ItemFieldRow -->
+  <template id="tpl-item-field">
+    <div class="item-fields__row">
+      <dt class="item-fields__name"></dt>
+      <dd class="item-fields__value"></dd>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
