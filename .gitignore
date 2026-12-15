@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+._*
+
+# Editor settings
+.vscode/
+.idea/
+
+# Logs and temp files
+*.log
+*.tmp
+node_modules/
