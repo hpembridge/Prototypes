@@ -34,6 +34,7 @@
   --amber-300:   #fcd34d;
   --amber-500:   #f59e0b;
   --amber-700:   #b45309;
+  --yellow-300:  #fde047;
 
   /* Semantic */
   --page-bg:       var(--gray-50);
@@ -177,16 +178,6 @@ body {
   color: var(--red-600);
 }
 
-.field-warning {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--amber-700);
-}
-
-.field-warning[hidden] { display: none; }
 
 
 
@@ -211,8 +202,8 @@ body {
   white-space: nowrap;
 }
 
-/* Footer style toggle and Designer sit on the right */
-.job-bar__theme { margin-left: auto; }
+/* Page color and Designer sit on the right */
+.job-bar__page-color { margin-left: auto; }
 
 .job-bar__designer { width: 180px; }
 
@@ -513,6 +504,15 @@ body {
   gap: var(--space-8);
 }
 
+/* Add inserts / Add decoration / Add other (hidden once all three are shown) */
+.location-form__add-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.location-form__add-sections:not(:has(button:not([hidden]))) { display: none; }
+
 
 /* ── SpecTable (Material / Inserts / Decoration / Other) ──
    Spreadsheet-like: a gray header row, fields fill their cells. The last
@@ -772,13 +772,14 @@ body {
 .folder-link[data-state="none"] > :not(.folder-link__add),
 .folder-link[data-state="linked"] .folder-link__add { display: none; }
 
-/* Save PDF: last in the row, same height as the fields
-   (.job-details prefix so it beats the 32px in .button-save, defined later) */
+/* Save split button: last in the row, same height as the fields
+   (two classes so it beats the 32px in .button-save, defined later) */
 .job-details .job-details__save {
   flex: none;
-  height: var(--field-height);
   margin-left: auto;
 }
+
+.job-details__save .button-save { height: var(--field-height); }
 
 .job-details__label {
   font-size: var(--text-xs);
@@ -1004,7 +1005,7 @@ body {
 
 .canvas__orientation { margin-left: auto; }   /* orientation, Edit option and Add images sit on the right */
 
-/* Shared buttons: .button-secondary (Add images, Edit option, Link folder…) and .button-save (Save PDF) */
+/* Shared buttons: .button-secondary (Add images, Edit option, Link folder…) and .button-save (Save Proof) */
 .button-secondary,
 .button-save {
   display: inline-flex;
@@ -1027,7 +1028,7 @@ body {
 .button-secondary:focus-within,
 .button-save:focus-visible { outline: none; box-shadow: var(--ring); }
 
-/* Primary button: Save PDF */
+/* Primary button: Save Proof */
 .button-save {
   border-color: var(--accent-600);
   background: var(--accent-600);
@@ -1035,6 +1036,62 @@ body {
 }
 
 .button-save:hover { background: var(--accent-700); color: #ffffff; }
+
+/* ── SaveSplitButton: Save Proof + a menu (Save Production Art) ── */
+
+.split-button {
+  position: relative;
+  display: inline-flex;
+}
+
+.split-button__main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.split-button__toggle {
+  padding: 0 var(--space-3);
+  border-left-color: var(--accent-700);   /* divider between the two halves */
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.split-button__toggle[aria-expanded="true"] { background: var(--accent-700); }
+
+.split-button__menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.split-button__menu[hidden] { display: none; }
+
+.split-button__item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--gray-700);
+  cursor: pointer;
+}
+
+.split-button__item:hover,
+.split-button__item:focus-visible { outline: none; background: var(--accent-50); color: var(--accent-700); }
 
 /* Stage centers the scaled page; it's also the drop target */
 .canvas__stage {
@@ -1066,7 +1123,7 @@ body {
 }
 
 
-/* ── Segmented control (footer style) ── */
+/* ── Segmented control (polish, orientation, layout) ── */
 
 .segmented {
   display: inline-flex;
@@ -1090,6 +1147,58 @@ body {
 
 .segmented__btn[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-xs); }
 .segmented__btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+
+/* ── PageColor (job bar): background of the whole proof page ── */
+
+.page-color {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.page-color__label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.page-color__input {
+  width: 36px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.page-color__input::-webkit-color-swatch-wrapper { padding: 0; }
+.page-color__input::-webkit-color-swatch { border: 0; border-radius: 4px; }
+.page-color__input:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.page-color__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.page-color__checkbox { margin: 0; accent-color: var(--accent-600); }
+
+.page-color__warning {
+  margin: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--amber-300);
+  border-radius: var(--radius-md);
+  background: var(--amber-50);
+  color: var(--amber-700);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
 
 
 /* ── Notices (import problems) ── */
@@ -1170,8 +1279,14 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #ffffff;
-  color: #111111;
+  --proof-bg: #ffffff;   /* the Page color; set inline by proof-page.js */
+  --proof-bg-end: var(--proof-bg);   /* Gradient's bottom color (set inline); same = solid */
+  --proof-fade-start: 60%;           /* the page color holds to here, then fades */
+  --proof-ink: #111111;  /* black text; white on dark page colors (below) */
+  --art-gap-x: 0.6in;    /* between images side by side (Save Production Art reads these) */
+  --art-gap-y: 0.35in;   /* between stacked images */
+  background: linear-gradient(to bottom, var(--proof-bg) var(--proof-fade-start), var(--proof-bg-end));
+  color: var(--proof-ink);
   font-family: var(--font-sans);
   transform: scale(var(--page-scale));
   transform-origin: 0 0;
@@ -1180,10 +1295,19 @@ body {
   print-color-adjust: exact;
 }
 
+/* Dark page color → white text (proof-page.js sets data-ink from the color's luminance) */
+.proof-page[data-ink="light"] { --proof-ink: #ffffff; }
+
 /* 11 x 17 (portrait) */
 .proof-page[data-orientation="portrait"] {
   width: 11in;
   height: 17in;
+}
+
+/* Stacked images (proof-page.js sets data-layout): top to bottom, e.g. a book that opens vertically */
+.proof-page[data-layout="column"] .proof-page__art {
+  flex-direction: column;
+  row-gap: var(--art-gap-y);
 }
 
 /* Running header: Mgmt Group / Property Name on the left,
@@ -1215,7 +1339,7 @@ body {
 .proof-header__option {
   flex: none;
   padding: 1pt 7pt;
-  border: 0.75pt solid #111111;
+  border: 0.75pt solid var(--proof-ink);
   border-radius: 999px;
   font-size: 10pt;
   font-weight: 700;
@@ -1231,9 +1355,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6in;
+  gap: var(--art-gap-x);
   padding: 0.35in 0.75in 0.4in;
 }
+
+/* Production art (Save Production Art): header and labeled images only.
+   No footer, so the art area runs to the bottom margin. */
+.proof-page--production .proof-footer { display: none; }
+
+/* ProductionGroup: the images after the first, scaled together into the
+   space the first one leaves (proof-page.js sets data-layout) */
+.proof-page__art-group {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--art-gap-x);
+  row-gap: var(--art-gap-y);
+}
+
+.proof-page__art-group[data-layout="column"] { flex-direction: column; }
 
 .proof-page__empty {
   position: absolute;
@@ -1272,8 +1413,13 @@ body {
   font-size: 14pt;
   line-height: 1.2;
   font-weight: 700;
+  text-align: center;
   text-transform: uppercase;
 }
+
+/* With extra labels, each label is placed by hand (--label-x), so the first
+   one stays at the left edge where they were placed from */
+.proof-image__label:has(.proof-image__extra-label) { text-align: left; }
 
 .proof-image__label-input {
   width: 100%;
@@ -1284,12 +1430,13 @@ body {
   background: none;
   font: inherit;
   letter-spacing: inherit;
+  text-align: inherit;
   text-transform: inherit;
   color: inherit;
   outline: none;
 }
 
-.proof-image__label-input:hover { background: rgb(17 24 39 / 0.05); }
+.proof-image__label-input:hover { background: color-mix(in srgb, var(--proof-ink) 8%, transparent); }
 .proof-image__label-input:focus { box-shadow: 0 0 0 2px var(--accent-500); }
 
 /* The page is scaled down to fit; zoom the suggestion list back up so it
@@ -1304,6 +1451,60 @@ body {
 
 .proof-image__label-text { display: none; }   /* print only */
 
+/* ── ProofImage: extra labels ──
+   More labels on the same image, each its own location. The layer covers the
+   label row; each label sits at --label-x across it (set by proof-page.js). */
+.proof-image__label { position: relative; }
+
+.proof-image__extra-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.proof-image__extra-label {
+  --label-x: 50%;   /* set by proof-page.js */
+  position: absolute;
+  top: 0;
+  left: var(--label-x);
+  display: flex;
+  align-items: center;
+  column-gap: 4pt;
+  pointer-events: auto;
+  background: var(--proof-bg);   /* covers the first label if they overlap */
+}
+
+.proof-image__extra-label-input {
+  field-sizing: content;
+  min-width: 4ch;
+}
+
+/* Grip and ✕ sit outside the label so its text lines up where it prints */
+.proof-image__extra-label-control {
+  position: absolute;
+  top: 50%;
+  width: 22pt;
+  height: 22pt;
+  border: 1px solid var(--border);
+  border-radius: 5pt;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--gray-700);
+  font-size: 10pt;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity var(--transition);
+}
+
+.proof-image__extra-label-control[data-label-drag] { right: calc(100% + 4pt); cursor: ew-resize; touch-action: none; }
+.proof-image__extra-label-control[data-action="label-remove"] { left: calc(100% + 4pt); }
+
+.proof-image__extra-label:hover .proof-image__extra-label-control,
+.proof-image__extra-label:focus-within .proof-image__extra-label-control,
+.proof-image__extra-label.is-moving .proof-image__extra-label-control { opacity: 1; }
+
+.proof-image__extra-label.is-moving { cursor: ew-resize; }
+
 .proof-image__frame {
   position: relative;
   width: var(--img-w);
@@ -1311,9 +1512,65 @@ body {
 }
 
 .proof-image__img {
+  position: relative;
+  z-index: 1;   /* above every image's shadow */
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* ── ProofImage: polish (off with data-polish="off" on the page) ──
+   Cast shadow: the art's own shape (masked with --img-src, like the sheen),
+   laid on the "floor": squashed to --shadow-height of its height from the
+   bottom edge, slanted --shadow-angle to the left, darker near the art and
+   fading away, then blurred. It sits under the image, so only the part
+   outside the art shows; the printed size and "Shown at X%" are unchanged.
+   The blur is on the outer span so it isn't squashed with the shape.
+   In the PDF the art is a JPEG with no transparency, so print-images.js
+   paints the part of the shadow behind the art into it, from these same
+   custom properties. */
+.proof-image__shadow {
+  --shadow-height: 0.2;      /* share of the art's height */
+  --shadow-angle: 65deg;     /* slant to the left; more = longer, lower shadow */
+  --shadow-near: rgb(0 0 0 / 0.42);   /* at the art's base */
+  --shadow-far: rgb(0 0 0 / 0.08);    /* at the tip */
+  --shadow-blur: 0.012;      /* blur radius, as a share of the art's height */
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  filter: blur(calc(var(--img-h) * var(--shadow-blur)));
+  pointer-events: none;
+}
+
+.proof-image__shadow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--shadow-near), var(--shadow-far));
+  mask-image: var(--img-src);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  transform-origin: 50% 100%;
+  transform: skewX(var(--shadow-angle)) scaleY(var(--shadow-height));
+}
+
+.proof-page[data-polish="off"] .proof-image__shadow,
+.proof-page[data-polish="off"] .proof-image__sheen { display: none; }
+
+/* Sheen: lighter at the top, darker at the bottom, only where the art is.
+   Keep these stops in step with SHEEN_STOPS in print-images.js. */
+.proof-image__sheen {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    rgb(255 255 255 / 0.14) 0%,
+    rgb(255 255 255 / 0) 40%,
+    rgb(0 0 0 / 0) 55%,
+    rgb(0 0 0 / 0.14) 100%);
+  mask-image: var(--img-src);
+  mask-size: 100% 100%;
+  pointer-events: none;
 }
 
 .proof-image__scale {
@@ -1323,12 +1580,24 @@ body {
   font-style: italic;
   text-align: center;
   text-transform: uppercase;
-  color: #333333;
+  color: color-mix(in srgb, var(--proof-ink) 85%, var(--proof-bg));
+}
+
+/* Production art: the first image had to be scaled down below 100%.
+   No vertical padding, so the line keeps the height the layout measured. */
+.proof-image__scale--reduced {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0 4pt;
+  background: var(--yellow-300);
+  font-weight: 700;
+  color: #111111;   /* dark on yellow, whatever the page color */
 }
 
 /* Screen-only controls over the image */
 .proof-image__controls {
   position: absolute;
+  z-index: 2;
   top: 8pt;
   right: 8pt;
   display: flex;
@@ -1353,8 +1622,17 @@ body {
 
 .proof-image__control[data-drag-handle] { cursor: grab; }
 
+.proof-image__control--text {
+  width: auto;
+  padding: 0 10pt;
+  font-family: var(--font-sans);
+  font-size: 11pt;
+  font-weight: 600;
+}
+
 .proof-image__warning {
   position: absolute;
+  z-index: 2;
   left: 8pt;
   top: 8pt;
   padding: 3pt 8pt;
@@ -1370,12 +1648,12 @@ body {
 /* ── ProofFooter (full width, height follows content) ──
    One labeled box per location (EXTERIOR, INTERIOR…), each with Material /
    Inserts / Decoration / Other columns split by thin rules; logo block on
-   the right. Light and dark versions. */
+   the right. Colors follow the Page color. */
 
 .proof-footer {
-  --footer-bg: #ffffff;
-  --footer-ink: #111111;
-  --footer-rule: #b3b3b3;
+  --footer-bg: transparent;   /* the page's color or gradient shows through */
+  --footer-ink: #111111;      /* by the bottom color: data-footer-ink on the page */
+  --footer-rule: color-mix(in srgb, var(--footer-ink) 35%, var(--proof-bg-end));
   --logo-bg: #292829;
   position: relative;
   flex: none;
@@ -1384,10 +1662,8 @@ body {
   color: var(--footer-ink);
 }
 
-.proof-page[data-footer-theme="dark"] .proof-footer {
-  --footer-bg: #292829;
+.proof-page[data-footer-ink="light"] .proof-footer {
   --footer-ink: #ffffff;
-  --footer-rule: #8c8c8c;
   --logo-bg: #ffffff;
 }
 
@@ -1479,10 +1755,10 @@ body {
 
 .proof-footer__logo-img { width: 2.5in; height: auto; }
 
-/* Light footer → logo on a dark block, and the other way round */
+/* Black text → logo on a dark block; white text → logo on a white block */
 .proof-footer__logo-img--on-light { display: none; }
-.proof-page[data-footer-theme="dark"] .proof-footer__logo-img--on-dark { display: none; }
-.proof-page[data-footer-theme="dark"] .proof-footer__logo-img--on-light { display: block; }
+.proof-page[data-footer-ink="light"] .proof-footer__logo-img--on-dark { display: none; }
+.proof-page[data-footer-ink="light"] .proof-footer__logo-img--on-light { display: block; }
 
 /* Edit button (screen only) */
 .proof-footer__edit {
@@ -1517,6 +1793,17 @@ body {
 
 /* Copies of the proof page for printing; never shown on screen */
 .print-pages { display: none; }
+
+/* Laid out off screen for a moment so Save Production Art can measure where
+   each image lands on its page (for print-images.js's gradient fill) */
+.print-pages.is-measuring {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 
 /* Hidden proof data (see proof-page.js). Not shown on screen; in the PDF it's
    tiny white text along the top, under the header, that pdf.js can read back. */
@@ -1559,7 +1846,7 @@ body {
     font-family: "Courier New", monospace;
     font-size: 4.5pt;
     line-height: 1;
-    color: #ffffff;
+    color: var(--proof-bg);   /* invisible on the page */
     word-break: break-all;
   }
   .print-pages .proof-page:last-child { break-after: auto; }
@@ -1568,6 +1855,8 @@ body {
   .print-pages .proof-image__label-text { display: inline; }
   .print-pages .proof-page__empty,
   .print-pages .proof-image__controls,
+  .print-pages .proof-image__extra-label-control,
+  .print-pages .proof-image__sheen,
   .print-pages .proof-image__warning,
   .print-pages .proof-footer__edit { display: none !important; }
 }

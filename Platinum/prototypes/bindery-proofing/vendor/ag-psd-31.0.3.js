@@ -9743,7 +9743,10 @@ function readPsd(reader, readOptions = {}) {
     const psd = { width, height, channels, bitsPerChannel, colorMode };
     Object.assign(reader, readOptions);
     reader.large = version === 2;
-    reader.globalAlpha = false;
+    // Bindery Proofing patch: was `false`. psd-import.js can skip the layer section
+    // (it holds the sign that marks the composite's transparency channel), so it
+    // passes that flag in. readLayerInfo still sets it when the section is read.
+    reader.globalAlpha = !!readOptions.globalAlpha;
     if (!('totalMemoryLimit' in reader)) { // setting totalMemoryLimit to undefined explicitly disables memory limit
         reader.totalMemoryLimit = 2 * 1024 * 1024 * 1024; // default 2GB memory limit
     }
@@ -10429,11 +10432,16 @@ function readImageData(reader, psd) {
         case 4 /* ColorMode.CMYK */: {
             if (bitsPerChannel !== 8)
                 throw new Error('bitsPerChannel Not supproted');
-            if (psd.channels !== 4)
+            // Bindery Proofing patch: CMYK files with extra channels (saved selections,
+            // spot channels) are read too. Their data is skipped (an offset past the
+            // alpha slot), so only C, M, Y, K and real transparency are used.
+            if (psd.channels < 4)
                 throw new Error(`Invalid channel count`);
             const channels = [0, 1, 2, 3];
             if (reader.globalAlpha)
                 channels.push(4);
+            while (channels.length < psd.channels)
+                channels.push(99);
             if (compression === 0 /* Compression.RawData */) {
                 throw new Error(`Compression not supported: ${compression}`);
                 // TODO: ...
@@ -10449,7 +10457,12 @@ function readImageData(reader, psd) {
                 };
                 const start = reader.offset;
                 readDataRLE(reader, cmykImageData, psd.width, psd.height, bitsPerChannel, 5, channels, reader.large);
-                cmykToRgb(cmykImageData, imageData, true);
+                // Bindery Proofing patch: false (was true). Photoshop stores CMYK transparency
+                // as-is (255 = opaque); flipping it made the whole image transparent.
+                cmykToRgb(cmykImageData, imageData, false);
+                // Bindery Proofing patch: keep the raw CMYK pixels, so cmyk-convert.js can
+                // redo the RGB conversion with the file's color profile.
+                psd.cmykImageData = cmykImageData;
                 if (helpers_1.RAW_IMAGE_DATA)
                     psd.imageDataRaw = new Uint8Array(reader.view.buffer, reader.view.byteOffset + start, reader.offset - start);
             }

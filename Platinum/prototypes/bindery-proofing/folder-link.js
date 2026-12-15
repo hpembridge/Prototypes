@@ -47,8 +47,8 @@
           multiple: true,
           startIn,
           types: [{
-            description: 'PSD, PNG or JPG',
-            accept: { 'image/vnd.adobe.photoshop': ['.psd'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] },
+            description: 'PSD, PNG, JPG or options file',
+            accept: { 'image/vnd.adobe.photoshop': ['.psd'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'application/octet-stream': ['.opt'] },
           }],
         });
         return Promise.all(handles.map(h => h.getFile()));

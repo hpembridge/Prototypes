@@ -1,0 +1,232 @@
+// ── Export Options: one .opt file for the Bindery Proofing tool ──
+// Run in Photoshop: File › Scripts › Browse… → this file (Photoshop 2022 / 23.5
+// or later). Photoshop does the flattening, so live layer effects, smart
+// objects and pattern overlays come out exactly as they look on screen.
+//
+// How the layers are read (top of the Layers panel first):
+//
+//   LATIGO                  ← option: every top-level group (its name isn't used)
+//     EXTERIOR              ← location: every group inside an option; its name
+//       Latigo Burgundy F       becomes the image's label in the tool
+//       VARIABLE            ← every layer or group inside a group named VARIABLE
+//         GOLD FOIL             is a variant: the option is exported once per
+//         DEBOSS                variant (with two VARIABLE groups, once per combination)
+//     INTERIOR
+//   NAPA
+//     …
+//
+//   • Each render shows one option's one location, with one variant picked in
+//     each of its VARIABLE groups. Those groups are switched on for the render
+//     whatever their eye icon says; every other layer keeps its own visibility,
+//     so a layer you've hidden stays out.
+//   • Layers outside a location (loose layers at the top level, or directly in
+//     an option) also keep their own visibility, so a visible one shows in
+//     every render.
+//   • A location without a VARIABLE group is rendered once and shared by all
+//     of that option's variants (Latigo's Interior in both Gold Foil and Deboss).
+//   • Each render is trimmed to its visible pixels (shadows and glows included),
+//     so its size in the tool is the art's real size. Saved as 8-bit RGB PNG.
+//   • Your document is never changed: the script works in a temporary copy
+//     ("… (export)") and closes it at the end, without saving.
+//   • It asks where to save the .opt once every image is rendered, so a
+//     cancelled or failed export never leaves an empty file behind.
+//
+// The .opt format is described in opt-import.js (the tool's reader).
+
+const { app, core, action, constants } = require('photoshop');
+const { localFileSystem: fs, formats } = require('uxp').storage;
+
+const VARIABLE = /^variable$/i;
+const PNG_COMPRESSION = 6;   // 0 (fast, large) – 9 (slow, small)
+
+const isGroup = layer => layer.kind === constants.LayerKind.GROUP;
+const childrenOf = parent => Array.from(parent.layers || []);
+const groupsIn = parent => childrenOf(parent).filter(isGroup);
+
+// VARIABLE groups anywhere inside a location (not inside another VARIABLE),
+// top to bottom
+function variableGroups(parent, out = []) {
+  groupsIn(parent).forEach(group => {
+    if (VARIABLE.test(group.name.trim())) out.push(group);
+    else variableGroups(group, out);
+  });
+  return out;
+}
+
+// [[a, b], [c, d]] → [[a, c], [a, d], [b, c], [b, d]]
+const combinations = lists => lists.reduce(
+  (combos, list) => combos.flatMap(combo => list.map(item => [...combo, item])), [[]]);
+
+// ── Read the document into options and renders ──
+function plan(doc) {
+  const renders = new Map();   // key → { key, label, option, location, picks: Map(VARIABLE group → variant) }
+  const options = [];
+  const usedKeys = new Set();
+
+  groupsIn(doc).forEach(option => {
+    const locations = groupsIn(option).filter(g => !VARIABLE.test(g.name.trim()));
+    if (!locations.length) return;
+    const vars = locations.map(loc => variableGroups(loc).filter(v => childrenOf(v).length));
+    const allVars = vars.flat();
+
+    combinations(allVars.map(childrenOf)).forEach(combo => {
+      const pick = new Map(allVars.map((v, i) => [v, combo[i]]));
+      options.push(locations.map((loc, li) => {
+        const picks = new Map(vars[li].map(v => [v, pick.get(v)]));
+        const id = [loc.id, ...[...picks.values()].map(l => l.id)].join('/');
+        if (!renders.has(id)) {
+          // Readable, unique key: "LATIGO › EXTERIOR › GOLD FOIL"
+          const base = [option.name, loc.name, ...[...picks.values()].map(l => l.name)].map(s => s.trim()).join(' › ');
+          let key = base, n = 2;
+          while (usedKeys.has(key)) key = base + ' (' + n++ + ')';
+          usedKeys.add(key);
+          renders.set(id, { key, label: loc.name.trim(), option, location: loc, picks });
+        }
+        return renders.get(id).key;
+      }));
+    });
+  });
+  return { renders: [...renders.values()], options };
+}
+
+// ── Show exactly one render's layers ──
+// Layers are compared by id: Photoshop hands back a new object each time a
+// group's layers are read, so the same layer is never === itself.
+const same = (a, b) => !!a && !!b && a.id === b.id;
+
+function show(doc, render) {
+  childrenOf(doc).forEach(l => { if (isGroup(l)) l.visible = same(l, render.option); });
+  groupsIn(render.option).forEach(g => { g.visible = same(g, render.location); });
+  render.picks.forEach((variant, group) => {
+    // the VARIABLE group and every group between it and the location
+    for (let p = group; p && !same(p, render.location); p = p.parent) p.visible = true;
+    childrenOf(group).forEach(l => { l.visible = same(l, variant); });
+  });
+}
+
+// batchPlay reports failures in its results instead of throwing
+async function play(descriptor) {
+  const [result] = await action.batchPlay([descriptor], {});
+  if (result && result._obj === 'error') throw new Error(result.message || 'Photoshop couldn’t run ' + descriptor._obj + '.');
+  return result;
+}
+
+// ── Flatten what's showing in the working copy into a trimmed PNG ──
+// Image › Duplicate with "merged layers only" gives a new document holding
+// just what's visible, as one layer, transparency kept.
+async function renderPng(work, tempFolder, index) {
+  const out = await work.duplicate('export-' + index, true);
+  if (!out || out.id === work.id) throw new Error('Couldn’t make a flattened copy to export.');
+  try {
+    app.activeDocument = out;
+    if (typeof out.trim === 'function' && constants.TrimType) {
+      await out.trim(constants.TrimType.TRANSPARENT, true, true, true, true);
+    } else {
+      await play({ _obj: 'trim', trimBasedOn: { _enum: 'trimBasedOn', _value: 'transparency' },
+        top: true, bottom: true, left: true, right: true });
+    }
+    if (out.mode !== constants.DocumentMode.RGB) await out.changeMode(constants.ChangeMode.RGB);
+    if (out.bitsPerChannel !== constants.BitsPerChannelType.EIGHT) out.bitsPerChannel = constants.BitsPerChannelType.EIGHT;
+
+    const file = await tempFolder.createFile('export-' + index + '.png', { overwrite: true });
+    await out.saveAs.png(file, { compression: PNG_COMPRESSION }, true);
+    const bytes = await file.read({ format: formats.binary });
+    if (!bytes || !bytes.byteLength) throw new Error('A rendered image came out empty.');
+    return { bytes, width: out.width, height: out.height };
+  } finally {
+    await out.closeWithoutSaving();
+    app.activeDocument = work;
+  }
+}
+
+// UTF-8 bytes (without relying on TextEncoder)
+function utf8(text) {
+  const raw = unescape(encodeURIComponent(text));
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+// "BPOPT1" + manifest length (uint32 LE) + manifest + images
+function pack(manifest, images) {
+  const head = utf8('BPOPT1');
+  const json = utf8(JSON.stringify(manifest));
+  const total = head.length + 4 + json.length + images.reduce((t, b) => t + b.byteLength, 0);
+  const out = new Uint8Array(total);
+  out.set(head, 0);
+  new DataView(out.buffer).setUint32(head.length, json.length, true);
+  let at = head.length + 4;
+  out.set(json, at);
+  at += json.length;
+  images.forEach(b => { out.set(new Uint8Array(b), at); at += b.byteLength; });
+  return out.buffer;
+}
+
+async function main() {
+  const doc = app.activeDocument;
+  if (!doc) { await app.showAlert('Open the PSD to export first.'); return; }
+
+  // Quick check on the original before any work
+  if (!plan(doc).options.length) {
+    await app.showAlert('No options found. Put each option in a top-level group, with a group inside it for each location (Exterior, Interior…).');
+    return;
+  }
+
+  const tempFolder = await fs.getTemporaryFolder();
+  let result = null;
+
+  await core.executeAsModal(async context => {
+    // All the work happens in a temporary copy; the original isn't touched
+    const work = await doc.duplicate(doc.name.replace(/\.[^.]+$/, '') + ' (export)');
+    try {
+      app.activeDocument = work;
+      const { renders, options } = plan(work);
+      const images = [];
+      const entries = [];
+      let offset = 0;
+      for (let i = 0; i < renders.length; i++) {
+        const render = renders[i];
+        context.reportProgress({ value: i / renders.length, commandName: 'Exporting ' + render.key });
+        show(work, render);
+        const png = await renderPng(work, tempFolder, i);
+        images.push(png.bytes);
+        entries.push({
+          key: render.key, label: render.label, type: 'image/png',
+          ppi: work.resolution, width: png.width, height: png.height,
+          offset, length: png.bytes.byteLength,
+        });
+        offset += png.bytes.byteLength;
+      }
+      result = {
+        options: options.length,
+        images: renders.length,
+        buffer: pack({
+          format: 'bindery-proofing-options',
+          version: 1,
+          source: doc.name,
+          exported: new Date().toISOString(),
+          images: entries,
+          options,
+        }, images),
+      };
+    } finally {
+      await work.closeWithoutSaving();
+      app.activeDocument = doc;
+    }
+  }, { commandName: 'Export Options' });
+
+  // Everything rendered: now ask where to save
+  const target = await fs.getFileForSaving(doc.name.replace(/\.[^.]+$/, '') + '.opt', { types: ['opt'] });
+  if (!target) return;
+  await target.write(result.buffer, { format: formats.binary });
+  await app.showAlert('Exported ' + result.options + ' option' + (result.options === 1 ? '' : 's') +
+    ' (' + result.images + ' image' + (result.images === 1 ? '' : 's') + ') to ' + target.name + '.');
+}
+
+// Wait for the export to finish (top-level await), so Photoshop doesn't end
+// the script while it's still working
+try {
+  await main();
+} catch (err) {
+  await app.showAlert('Export Options stopped: ' + (err && err.message ? err.message : err));
+}

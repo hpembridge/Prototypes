@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiment</title>
+    <script src="https://cdn.jsdelivr.net/npm/culori"></script>
+    <link rel="stylesheet" href="/shared/css/design-tokens.css" />
+
+    <style>
+        :root{
+            --gap: 8px;
+            --radius: 32px;
+        }
+        body{
+            background-color: rgb(255, 255, 255);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            font-family: sans-serif;
+        }
+        #container{
+            display: flex;
+            flex-direction: column;
+            margin: auto;
+            padding-top: var(--gap);
+            width: 80%;
+            max-width: 764px;
+        }
+        .row{
+            display: flex;
+            gap: var(--gap);
+            flex-direction: row;
+            padding: var(--gap) var(--gap);
+            justify-content: space-between;
+        }   
+        .swatch{
+            padding: 4px 8px;
+            border-radius: var(--radius);
+            border: solid 1px color-mix(in srgb, var(--color-black) 25%, transparent);
+            align-items: center;
+            display: flex;
+            text-align: center;
+            justify-content: center;
+            font-family: sans-serif;
+            color: rgb(54, 54, 54);
+            font-weight: bold;
+            font-size: small;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .swatch:hover{
+            cursor: pointer;
+            opacity: .8;
+        }
+        .dark{
+            background-color: rgb(41, 41, 41);
+        }
+        .dark .swatch{
+            color: white;
+            border: solid 1px color-mix(in srgb, var(--color-white) 30%, transparent);
+        }
+        #toast{
+            margin: auto;
+            width: fit-content;
+            padding: 8px;
+            opacity: 0;
+            font-weight: bold;
+        }
+        .copied #toast{
+            opacity: 100%;
+        }
+        #defs{
+            display: flex;
+            flex-direction: column;
+            white-space: pre-wrap;
+            width: 80%;
+            max-width: 764px;
+            margin: auto;
+            padding: 16px;
+            border: solid 1px transparent;
+            border-radius: 16px;
+        }
+        #defs:hover{
+            cursor: pointer;
+            background-color: #ebebeb;
+            border: solid 1px gray;
+            
+        }
+        .copied#defswrapper #defs{
+            background-color: rgb(237, 255, 211);
+            border: solid 1px green;
+        }
+        
+    </style>
+</head>
+<body>
+    
+    <div id="container">
+
+    </div>
+    <div id="defswrapper">
+        <div id="toast">
+            Copied!
+        </div>
+        <div id="defs">
+
+        </div>
+    </div>
+    <script>
+        const { formatHex, clampChroma } = culori;
+
+        const hues = [20, 60, 105, 150, 260, 290]
+        const colorName = ["cherry","orange","lemon","mint","blueberry","grape"]
+
+        let luminance = .97;
+        let chroma = .14
+
+        for (let i = 0; i < 8; i++) {
+            const row = document.createElement("div")
+            row.classList.add("row")
+            document.getElementById("container").appendChild(row)
+            
+            const rowId = `row${i+1}`
+            row.id = rowId
+
+            if(luminance<.7){
+                row.classList.add("dark")
+            }
+
+            hues.forEach((hue, index) => {
+
+            const colorString = `oklch(${luminance} ${chroma} ${hue})`
+            
+            const swatch = document.createElement("div")
+            swatch.style.backgroundColor = colorString
+
+            const hex = formatHex(clampChroma({ mode: 'oklch', l: luminance, c: chroma, h: hue }, 'oklch'));
+            
+            
+            swatch.id= "--datacolor-" + colorName[index] + "-" + i + "00: " + hex + ";"
+            swatch.innerHTML = colorName[index] + "-" + i + "00"
+            swatch.classList.add("swatch")
+            swatch.dataset.hex = hex
+
+            swatch.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(swatch.dataset.hex);
+                    showCopiedState()
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                }
+            })
+
+            document.getElementById(rowId).appendChild(swatch)
+            });
+        
+        if(i<6){
+            (((hues[i] -= 5) % 360) + 360) % 360;
+        }
+
+        chroma += .01
+        if(chroma>.085){
+            chroma = chroma-.015
+        }
+        luminance = luminance-.09
+        }
+        generateDefs()
+
+        function generateDefs(){
+            const swatches = document.querySelectorAll(".swatch");
+
+            const colors = {};
+
+            swatches.forEach((element) => {
+                const [colorName, colorStop] = element.innerHTML.split("-");
+
+                if (!colors[colorName]) {
+                    colors[colorName] = [];
+                }
+
+                colors[colorName].push({
+                    stop: Number(colorStop),
+                    value: element.id
+                });
+            });
+
+            // sort each color's stops
+            Object.values(colors).forEach(colorArray => {
+                colorArray.sort((a, b) => a.stop - b.stop);
+            });
+
+            // generate output
+            let output = "";
+
+            Object.entries(colors).forEach(([colorName, values]) => {
+                output += `/*${colorName}*/\n`;
+
+                values.forEach(({ value }) => {
+                    output += `${value}\n`;
+                });
+
+                output += "\n";
+            });
+            document.getElementById("defs").innerHTML = output;
+        }
+        const defsBox = document.getElementById("defs")
+        defsBox.addEventListener('click', async () => {
+            try {
+                // Read the value from the input field
+                const text = defsBox.textContent;
+                
+                // Write text to clipboard
+                await navigator.clipboard.writeText(text);
+                showCopiedState()
+                
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            });
+            const defsWrapper = document.getElementById("defswrapper");
+            let copiedTimeout;
+
+            function showCopiedState() {
+                defsWrapper.classList.add("copied");
+
+                clearTimeout(copiedTimeout);
+
+                copiedTimeout = setTimeout(() => {
+                    defsWrapper.classList.remove("copied");
+                }, 1000);
+            }
+            
+    </script>
+</body>
+</html>

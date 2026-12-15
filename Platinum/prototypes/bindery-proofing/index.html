@@ -17,14 +17,33 @@
        the same delegated event handlers (bindery-proofing.js). -->
   <form class="app" id="proof-form" novalidate>
 
-    <!-- ════════════ JobBar — app title, footer style, designer, settings ════════════ -->
+    <!-- ════════════ JobBar — app title, page color, designer, settings ════════════ -->
     <header class="job-bar" aria-labelledby="job-bar-title">
       <h1 class="job-bar__title" id="job-bar-title">Proof Builder</h1>
 
-      <!-- FooterTheme: light footer / dark footer (both appear in the creative examples) -->
-      <div class="segmented job-bar__theme" role="group" aria-label="Footer style">
-        <button type="button" class="segmented__btn" data-footer-theme="light" aria-pressed="true">Light footer</button>
-        <button type="button" class="segmented__btn" data-footer-theme="dark" aria-pressed="false">Dark footer</button>
+      <!-- PageColor: background of the whole proof page (art area and footer).
+           Gradient (optional): the page color holds to --proof-fade-start, then fades
+           to the second color at the bottom. Text turns black or white, whichever
+           contrasts more (the footer by the bottom color); the warning shows when
+           even that is below 7:1 (WCAG AAA). Saved with the proof. -->
+      <div class="page-color job-bar__page-color">
+        <label class="page-color__label" for="page-color">Page color</label>
+        <input class="page-color__input" id="page-color" type="color" value="#ffffff" />
+        <label class="page-color__toggle">
+          <input class="page-color__checkbox" id="page-gradient" type="checkbox" />
+          Gradient
+        </label>
+        <input class="page-color__input" id="page-color-end" type="color" value="#ffffff"
+          aria-label="Gradient bottom color" title="Bottom color" hidden />
+        <p class="page-color__warning" data-page-color-warning role="status" hidden>
+          Low contrast: <span data-contrast-ratio>7.0</span>:1 (needs 7:1). Text may be hard to read.
+        </p>
+      </div>
+
+      <!-- MockupPolish: cast shadow + sheen on the art, or flat (the default). Remembered in this browser. -->
+      <div class="segmented job-bar__polish" role="group" aria-label="Mockup polish">
+        <button type="button" class="segmented__btn" data-polish="on" aria-pressed="false">Polished</button>
+        <button type="button" class="segmented__btn" data-polish="off" aria-pressed="true">Flat</button>
       </div>
 
       <!-- Designer stays up here: it's about who's making the proof, not the job -->
@@ -104,9 +123,23 @@
           <label class="job-details__label" for="job-description">Job Name</label>
           <input class="field" id="job-description" name="jobDescription" type="text" />
         </div>
-        <button type="button" class="button-save job-details__save" data-action="save-pdf">
-          <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Save PDF
-        </button>
+        <!-- SaveSplitButton: Save Proof (main), or Save Production Art from the menu.
+             The menu opens below; Escape or a click outside closes it (proof-page.js) -->
+        <div class="split-button job-details__save" data-split-button>
+          <button type="button" class="button-save split-button__main" data-action="save-proof">
+            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Save Proof
+          </button>
+          <button type="button" class="button-save split-button__toggle" data-action="save-menu-toggle"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="save-menu" aria-label="More save options">
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <ul class="split-button__menu" id="save-menu" role="menu" hidden>
+            <li role="none">
+              <button type="button" class="split-button__item" role="menuitem" data-action="save-production-art">Save Production Art</button>
+            </li>
+          </ul>
+        </div>
+        <!-- /SaveSplitButton -->
       </section>
 
       <div class="canvas__toolbar">
@@ -116,13 +149,18 @@
           <button type="button" class="segmented__btn" data-orientation="landscape" aria-pressed="true">17 × 11</button>
           <button type="button" class="segmented__btn" data-orientation="portrait" aria-pressed="false">11 × 17</button>
         </div>
+        <!-- ImageLayout: this option's images sit side by side (row) or stacked top to bottom (column) -->
+        <div class="segmented canvas__layout" role="group" aria-label="Image layout">
+          <button type="button" class="segmented__btn" data-layout="row" aria-pressed="true">Side by side</button>
+          <button type="button" class="segmented__btn" data-layout="column" aria-pressed="false">Stacked</button>
+        </div>
         <button type="button" class="button-secondary" data-action="edit-option">
           <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit option
         </button>
         <!-- With a linked folder, Add images opens the file picker in that folder (proof-page.js) -->
         <label class="button-secondary" data-add-images>
           <i class="fa-solid fa-image" aria-hidden="true"></i> Add images
-          <input class="visually-hidden" id="image-input" type="file" accept=".psd,image/png,image/jpeg" multiple />
+          <input class="visually-hidden" id="image-input" type="file" accept=".psd,image/png,image/jpeg,.opt" multiple />
         </label>
       </div>
 
@@ -134,7 +172,7 @@
         <div class="canvas__sizer" id="canvas-sizer">
 
           <!-- ──── ProofPage (17 x 11 in — this is the PDF) ──── -->
-          <article class="proof-page" id="proof-page" data-footer-theme="light">
+          <article class="proof-page" id="proof-page" data-ink="dark" data-polish="off">
 
             <!-- ProofHeader: running header, no labels.
                  Left: "Mgmt Group / Property Name"   Right: "Job # Job Name" + [Option N] chip -->
@@ -156,7 +194,7 @@
             <div class="proof-page__empty" id="proof-empty">
               <i class="fa-solid fa-file-arrow-up proof-page__empty-icon" aria-hidden="true"></i>
               <p class="proof-page__empty-text">Drop PSD files here</p>
-              <p class="proof-page__empty-hint">or use Add images. PNG and JPG work too.</p>
+              <p class="proof-page__empty-hint">or use Add images. PNG, JPG and .opt files from the Photoshop script work too.</p>
             </div>
 
             <!-- ProofFooter: full width, height follows its content -->
@@ -175,7 +213,7 @@
               </button>
 
               <div class="proof-footer__logo">
-                <!-- both logos are in the markup; CSS shows the one that suits the footer style -->
+                <!-- both logos are in the markup; CSS shows the one that suits the text color (data-ink) -->
                 <img class="proof-footer__logo-img proof-footer__logo-img--on-dark" src="assets/logo-on-dark.png" alt="Cleveland Menu, est. 1930" />
                 <img class="proof-footer__logo-img proof-footer__logo-img--on-light" src="assets/logo-on-light.png" alt="Cleveland Menu, est. 1930" />
               </div>
@@ -235,8 +273,11 @@
                 </table>
               </section>
 
+              <!-- Inserts, Decoration and Other start hidden behind the Add buttons below;
+                   a section shows once its button is clicked or it has rows (reloaded proof) -->
+
               <!-- InsertsTable: Binding Type | Size | Count -->
-              <section class="spec-table" aria-label="Inserts">
+              <section class="spec-table" aria-label="Inserts" data-optional-section="insert" hidden>
                 <h4 class="spec-table__title">Inserts</h4>
                 <table class="spec-table__grid">
                   <thead>
@@ -252,7 +293,7 @@
               </section>
 
               <!-- DecorationTable: Name | Note -->
-              <section class="spec-table" aria-label="Decoration">
+              <section class="spec-table" aria-label="Decoration" data-optional-section="decoration" hidden>
                 <h4 class="spec-table__title">Decoration</h4>
                 <table class="spec-table__grid">
                   <thead>
@@ -267,7 +308,7 @@
               </section>
 
               <!-- OtherTable: Name | Note -->
-              <section class="spec-table" aria-label="Other">
+              <section class="spec-table" aria-label="Other" data-optional-section="other" hidden>
                 <h4 class="spec-table__title">Other</h4>
                 <table class="spec-table__grid">
                   <thead>
@@ -280,6 +321,13 @@
                   <tbody data-rows="other" data-sortable></tbody>
                 </table>
               </section>
+
+              <!-- SectionButtons: each shows its section and hides itself -->
+              <div class="location-form__add-sections">
+                <button type="button" class="button-secondary" data-action="section-show" data-section="insert">Add inserts</button>
+                <button type="button" class="button-secondary" data-action="section-show" data-section="decoration">Add decoration</button>
+                <button type="button" class="button-secondary" data-action="section-show" data-section="other">Add other</button>
+              </div>
             </div>
           </section>
           <!-- ──── /LocationForm ──── -->
@@ -306,7 +354,7 @@
   </form>
 
   <!-- PrintPages — filled with one copy of the proof page per option just
-       before printing, so Save PDF makes a single multi-page PDF -->
+       before printing, so Save Proof / Save Production Art make a single multi-page PDF -->
   <div class="print-pages" id="print-pages" aria-hidden="true"></div>
 
 
@@ -406,10 +454,6 @@
           <ul class="combobox__listbox" role="listbox" hidden></ul>
         </div>
         <p class="field-error spec-cell__message" data-size-error hidden>Enter a size like 8.5 x 11 or 8.5 x 11 folded.</p>
-        <p class="field-warning spec-cell__message" data-size-warning hidden>
-          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-          <span data-size-warning-text></span>
-        </p>
       </td>
       <td class="spec-cell spec-cell--count">
         <!-- Count: a number, or "Multiple" (suggested when the binding type's "variable" column has an x) -->
@@ -506,10 +550,19 @@
           <ul class="combobox__listbox" role="listbox" hidden></ul>
         </div>
         <span class="proof-image__label-text">Cover</span>
+        <!-- Extra labels: one per #tpl-proof-image-extra-label, slid across the image -->
+        <div class="proof-image__extra-labels" data-extra-labels></div>
       </figcaption>
       <div class="proof-image__frame">
+        <!-- Polish: a cast shadow to the lower left and a light-to-dark sheen over the art,
+             both in the art's shape (masked via --img-src, set by proof-page.js). In the PDF the
+             sheen is painted into the image instead (print-images.js). -->
+        <span class="proof-image__shadow" aria-hidden="true"></span>
         <img class="proof-image__img" alt="" />
+        <span class="proof-image__sheen" aria-hidden="true"></span>
         <span class="proof-image__controls">
+          <button type="button" class="proof-image__control proof-image__control--text" data-action="image-add-label"
+            title="Add a label for another part of this image (its own specs and footer box)">Add label</button>
           <button type="button" class="proof-image__control" data-drag-handle aria-label="Drag to reorder image" title="Drag to reorder">
             <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
           </button>
@@ -523,6 +576,36 @@
       </div>
       <p class="proof-image__scale">Shown at 50%</p>
     </figure>
+  </template>
+
+  <!-- ExtraLabel: another label on the same image (e.g. Exterior and Interior in one file).
+       It works like another image: its own location form and footer box. Drag the grip
+       sideways to place it over its part of the art; --label-x is set by proof-page.js.
+       The input is for screen; the text copy is what prints. -->
+  <template id="tpl-proof-image-extra-label">
+    <div class="proof-image__extra-label">
+      <button type="button" class="proof-image__extra-label-control" data-label-drag
+        aria-label="Move label left or right" title="Drag to move (or use the arrow keys)">
+        <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+      </button>
+      <div class="combobox proof-image__label-combobox" data-combobox data-freeform data-source="imageLabels">
+        <input class="combobox__input proof-image__label-input proof-image__extra-label-input" type="text" aria-label="Extra label"
+          spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+        <ul class="combobox__listbox" role="listbox" hidden></ul>
+      </div>
+      <span class="proof-image__label-text">Interior</span>
+      <button type="button" class="proof-image__extra-label-control" data-action="label-remove"
+        aria-label="Remove label" title="Remove label and its specs">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <!-- ProductionGroup (Save Production Art only): holds the images after the first,
+       side by side or stacked (data-layout: row | column), scaled together into the
+       space the first image leaves -->
+  <template id="tpl-production-group">
+    <div class="proof-page__art-group" data-layout="row"></div>
   </template>
 
   <!-- FooterBox: one per location (EXTERIOR, INTERIOR…), holding up to four sections.
@@ -608,8 +691,11 @@
           </table>
         </section>
 
+        <!-- Inserts, Decoration and Other start hidden behind the Add buttons below;
+             a section shows once its button is clicked or it has rows (reloaded proof) -->
+
         <!-- InsertsTable: Binding Type | Size | Count -->
-        <section class="spec-table" aria-label="Inserts">
+        <section class="spec-table" aria-label="Inserts" data-optional-section="insert" hidden>
           <h4 class="spec-table__title">Inserts</h4>
           <table class="spec-table__grid">
             <thead>
@@ -625,7 +711,7 @@
         </section>
 
         <!-- DecorationTable: Name | Note -->
-        <section class="spec-table" aria-label="Decoration">
+        <section class="spec-table" aria-label="Decoration" data-optional-section="decoration" hidden>
           <h4 class="spec-table__title">Decoration</h4>
           <table class="spec-table__grid">
             <thead>
@@ -640,7 +726,7 @@
         </section>
 
         <!-- OtherTable: Name | Note -->
-        <section class="spec-table" aria-label="Other">
+        <section class="spec-table" aria-label="Other" data-optional-section="other" hidden>
           <h4 class="spec-table__title">Other</h4>
           <table class="spec-table__grid">
             <thead>
@@ -653,6 +739,13 @@
             <tbody data-rows="other" data-sortable></tbody>
           </table>
         </section>
+
+        <!-- SectionButtons: each shows its section and hides itself -->
+        <div class="location-form__add-sections">
+          <button type="button" class="button-secondary" data-action="section-show" data-section="insert">Add inserts</button>
+          <button type="button" class="button-secondary" data-action="section-show" data-section="decoration">Add decoration</button>
+          <button type="button" class="button-secondary" data-action="section-show" data-section="other">Add other</button>
+        </div>
       </div>
     </section>
     <!-- ──── /LocationForm ──── -->
@@ -667,7 +760,10 @@
   <script src="sortable.js"></script>
   <script src="saved-suggestions.js"></script>
   <script src="vendor/ag-psd-31.0.3.js"></script>
+  <script src="cmyk-convert.js"></script>
   <script src="psd-import.js"></script>
+  <script src="opt-import.js"></script>
+  <script src="print-images.js"></script>
   <script src="folder-link.js"></script>
   <script src="bindery-proofing.js"></script>
   <script src="proof-page.js"></script>
@@ -680,12 +776,15 @@
     App shell         → form.app                     → .app (grid: job bar / pages / canvas / drawer)
     JobBar            → header.job-bar (title, footer style, designer, settings) → .job-bar, .segmented
     DataSourceStatus  → div.data-status (toast, bottom of the window) → .data-status
-    JobDetails        → section.job-details (above the canvas toolbar; Link folder, job fields, Save PDF) → .job-details, .field, .button-save
+    JobDetails        → section.job-details (above the canvas toolbar; Link folder, job fields, Save split button) → .job-details, .field
+    SaveSplitButton   → div.split-button (Save Proof + menu with Save Production Art) → .split-button, .button-save
     FolderLink        → div.folder-link (inside JobDetails; states via data-state) → .folder-link, .button-secondary
     SettingsDialog    → dialog#settings-dialog + #tpl-saved-item → .settings-dialog, .saved-list
     PagesPanel        → nav.pages-panel + #tpl-page-item (incl. PageFlags: art changed / not in folder) → .pages-panel, .page-item
-    Canvas            → main.canvas (toolbar: page name, orientation, Edit option, Add images; notices; stage) → .canvas, .notices
-    ProofPage         → article.proof-page (17 x 11 in, or 11 x 17 with data-orientation="portrait"; this is the PDF) → .proof-page
+    Canvas            → main.canvas (toolbar: page name, orientation, image layout, Edit option, Add images; notices; stage) → .canvas, .notices
+    ProductionGroup   → #tpl-production-group (Save Production Art pages only) → .proof-page__art-group
+    ProofPage         → article.proof-page (17 x 11 in, or 11 x 17 with data-orientation="portrait";
+                        images stacked with data-layout="column"; this is the PDF) → .proof-page
     ProofHeader       → header.proof-header (running header: job info) → .proof-header
     ProofImage        → #tpl-proof-image (label = combobox on screen, text in print) → .proof-image
     ProofFooter       → footer.proof-footer + #tpl-footer-box (one per location) / #tpl-footer-section / #tpl-footer-item
@@ -709,12 +808,28 @@
         – Material Name = materials + Detail List entries in one list; the pick
           decides Function suggestions and the printed (customer-facing) name
     • Footer boxes (BP.footerFor → renderFooter) → a pure function of the option (one box per location)
+    • Page color (setPageColor in proof-page.js) → pageColor + pageColorEnd fields on the proof
+                                            (end empty = solid); inks (black/white) and the contrast
+                                            warning are derived from them (a pure function)
     • PSD/PNG/JPG import + checks (psd-import.js, ag-psd) → an import service
+    • Options file import (opt-import.js; .opt made by photoshop/export-options.psjs) → same import service.
+        Replaces the proof with one option per entry (loadOptFile in proof-page.js), or, after a
+        reloaded rendering, fills its images back in by key
+    • CMYK → RGB with the file's color profile (cmyk-convert.js, lcms-wasm) → part of that import service
+                                            (npm lcms-wasm; serve lcms.wasm as an asset next to lcms.js)
     • Fit-to-page scaling (fitImages)     → a helper run after layout
     • Drag & drop reorder (sortable.js)   → Angular CDK drag-drop
     • Saved Mgmt Group / Property names   → localStorage via saved-suggestions.js
-    • Save PDF (window.print, @page 17in 11in; named @page portrait for 11 x 17 pages) → same approach as the MCS
+    • Save Proof (window.print, @page 17in 11in; named @page portrait for 11 x 17 pages) → same approach as the MCS
+    • Save Production Art (saveProductionArt / planProduction in proof-page.js) → same print approach, one page per
+        option (.proof-page--production: header + labeled images, no footer, always white). The layout is a pure function:
+        all images at 100% on one page if they fit; otherwise the first image at 100% (or as large as fits)
+        and the rest scaled together into the space left (#tpl-production-group), in whichever of
+        17 x 11 / 11 x 17 fits best. If the rest would print under 80%, they get a second page instead.
+        A scaled-down first image gets .proof-image__scale--reduced (bold, yellow highlight).
+    • Save split button menu (open/close, Escape, outside click) → a menu component (e.g. CDK Menu)
     • Page orientation per option (data-orientation on the option card) → an orientation field on each option
+    • Image layout per option (data-layout on the option card: row | column) → a layout field on each option
     • Folder link (folder-link.js, File System Access API, Chrome/Edge only; not remembered)
                                           → a folder service; images re-found by file name on reload
     • Page flags (flagsOf in proof-page.js) → derived from each image's modified vs. saved date

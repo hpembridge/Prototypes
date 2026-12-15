@@ -221,8 +221,6 @@
     const input = el.querySelector('input');
     const typed = input.value.trim();
     const error = row.querySelector('[data-size-error]');
-    const warning = row.querySelector('[data-size-warning]');
-    warning.hidden = true;
     error.hidden = true;
     input.setAttribute('aria-invalid', 'false');
     if (!typed) return;
@@ -233,10 +231,6 @@
       return;
     }
     window.Combobox.setValue(el, result.text);
-    if (result.warning) {
-      warning.querySelector('[data-size-warning-text]').textContent = result.warning;
-      warning.hidden = false;
-    }
   }
 
 
@@ -255,7 +249,25 @@
       });
       ensureTrailingRow(tbody);
     });
+    syncSections(loc);
     renderLocationHeader(loc);
+  }
+
+  // Inserts, Decoration and Other start hidden behind "Add …" buttons. A
+  // section with rows (reloaded or duplicated) shows; once shown it stays.
+  function syncSections(loc) {
+    loc.querySelectorAll('[data-optional-section]').forEach(section => {
+      if (rowsOf(section.querySelector('tbody')).some(r => !isBlank(r))) section.hidden = false;
+      loc.querySelector('[data-action="section-show"][data-section="' + section.dataset.optionalSection + '"]').hidden = !section.hidden;
+    });
+  }
+
+  function showSection(btn) {
+    const loc = btn.closest('[data-location]');
+    loc.querySelector('[data-optional-section="' + btn.dataset.section + '"]').hidden = false;
+    syncSections(loc);
+    const first = loc.querySelector('[data-rows="' + btn.dataset.section + '"] input');
+    if (first) first.focus();
   }
 
   function prepareCard(card) {
@@ -299,7 +311,8 @@
 
   // Bring an option's location forms in line with its images (proof-page.js
   // calls this whenever images are added, removed, renamed or reordered).
-  //   images: [{ id, label, file }] in page order
+  //   images: [{ id, label, file }] in page order. An image with extra labels
+  //   comes in once per label (same file, ids like "4" and "4-1").
   function syncLocations(card, images) {
     const ids = images.map(i => String(i.id));
     const byImage = id => locationsOf(card).find(l => l.dataset.imageId === id);
@@ -311,10 +324,13 @@
       const id = String(image.id);
       let loc = byImage(id);
       if (!loc) {
-        // A reloaded form with this file name, else the unlabeled form, else a new one
+        // A reloaded form with this file name (and label, since one file can
+        // have several), else the unlabeled form, else a new one
         const free = locationsOf(card).filter(l => !l.dataset.imageId);
         const file = (image.file || '').toLowerCase();
-        loc = (file && free.find(l => (l.dataset.file || '').toLowerCase() === file)) ||
+        const sameFile = l => (l.dataset.file || '').toLowerCase() === file;
+        loc = (file && free.find(l => sameFile(l) && l.dataset.label === image.label)) ||
+          (file && free.find(sameFile)) ||
           free.find(l => !l.dataset.file) ||
           newLocation(card);
         loc.dataset.imageId = id;
@@ -385,6 +401,8 @@
   form.addEventListener('click', e => {
     const btn = e.target.closest('[data-action="location-remove"]');
     if (btn) removeLocation(btn.closest('[data-location]'));
+    const add = e.target.closest('[data-action="section-show"]');
+    if (add) showSection(add);
   });
 
   // Typing in a row: it's no longer blank → a new empty row below
@@ -466,6 +484,12 @@
     return (count ? count + ' ' : '') + size + ' inserts';
   }
 
+  // After "Corners hold": "(2) 4.25 x 11", "Multiple 4.25 x 11", "4.25 x 11"
+  function singleInsertText(count, size) {
+    if (isNumber(count)) return '(' + count + ') ' + size;
+    return (count ? count + ' ' : '') + size;
+  }
+
   // Note: a number → "Deboss x2" (x1 is left off); anything else → "Deboss (logo on front)"
   function featureText(name, note) {
     if (!note) return name;
@@ -494,7 +518,8 @@
       box.material.push(fn ? fn + ': ' + shown : shown);
     });
 
-    // Inserts, grouped by binding type: "Menu Cord holds:" + one line per size
+    // Inserts, grouped by binding type: "Menu Cord holds:" + one line per size.
+    // One size → one line: "Corners hold (2) 4.25 x 11"
     const groups = [];
     filled('insert').forEach(row => {
       const size = valueOf(row, '.insert-row__size input');
@@ -506,9 +531,14 @@
         group = { binding, heading: binding ? binding + (/s$/i.test(binding) ? ' hold:' : ' holds:') : '', items: [] };
         groups.push(group);
       }
-      if (size) group.items.push(insertText(count, size));
+      if (size) group.items.push({ count, size });
     });
-    box.inserts = groups.map(({ heading, items }) => items.length ? { heading, items } : heading.replace(/:$/, ''));
+    box.inserts = groups.map(({ heading, items }) => {
+      const title = heading.replace(/:$/, '');
+      if (!items.length) return title;
+      if (items.length === 1 && title) return title + ' ' + singleInsertText(items[0].count, items[0].size);
+      return { heading, items: items.map(i => insertText(i.count, i.size)) };
+    });
 
     ['decoration', 'other'].forEach(type => {
       filled(type).forEach(row => {
@@ -530,7 +560,7 @@
 
   // ══ Save / restore (embedded in the PDF by proof-page.js) ═══════
 
-  // Option: { orientation, locations: [{ label, file, materials, inserts, decorations, others }] }
+  // Option: { orientation, layout, locations: [{ label, file, materials, inserts, decorations, others }] }
   function serializeLocation(loc) {
     const filled = type => filledRows(loc, type);
     return {
@@ -553,6 +583,7 @@
   function serializeOptions() {
     return cardsAll().map(card => ({
       orientation: card.dataset.orientation || 'landscape',
+      layout: card.dataset.layout || 'row',
       locations: locationsOf(card).filter(l => l.dataset.file || hasSpecs(l)).map(serializeLocation),
     }));
   }
@@ -566,6 +597,7 @@
     const cards = (options.length ? options : [{}]).map(opt => {
       const card = tpl('tpl-option-card');
       if (opt.orientation === 'portrait') card.dataset.orientation = 'portrait';
+      if (opt.layout === 'column') card.dataset.layout = 'column';
       optionList.appendChild(card);
 
       (opt.locations || [opt]).forEach(entry => {

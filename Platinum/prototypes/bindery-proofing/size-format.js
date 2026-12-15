@@ -1,15 +1,17 @@
 // ── Size parsing + formatting ──
 // Pure functions, no DOM. In Angular this becomes a pipe + validator.
 //
-//   SizeFormat.parse('8.5x11 folded', { inchMarks: true })
-//   → { ok: true, text: '8.5" x 11" folded (17" x 11" flat)', warning: null }
+//   SizeFormat.parse('12x8.5 folded (17x12 flat)', { inchMarks: true })
+//   → { ok: true, text: '12" x 8.5" folded (17" x 12" flat)' }
 //
 // Accepts:  8.5 x 11 · 8.5x11 · 8.5"x11" · 8 1/2 by 11 · 8.5 × 11
-//           8.5 x 11 folded                    (flat size worked out: 17 x 11)
+//           8.5 x 11 folded                    (no flat size given: none is added)
 //           8.5 x 11 folded (17 x 11 flat)     (either order; "fold"/"flat" both work)
 // Output:   W x H                              plain size
-//           W x H folded (FW x FH flat)        folded size
-// Warns when the folded width isn't half the flat width, or the heights differ.
+//           W x H folded                       folded size
+//           W x H folded (FW x FH flat)        folded size with its flat size
+// Width is always first. The folded and flat sizes aren't checked against each
+// other: folds vary too much (book, top, gate, tri-fold…) to guess the flat size.
 
 (function () {
   'use strict';
@@ -41,20 +43,8 @@
   function format(size, inchMarks) {
     const base = num(size.w, inchMarks) + ' x ' + num(size.h, inchMarks);
     if (!size.folded) return base;
+    if (!size.flatW) return base + ' folded';
     return base + ' folded (' + num(size.flatW, inchMarks) + ' x ' + num(size.flatH, inchMarks) + ' flat)';
-  }
-
-  const near = (a, b) => Math.abs(a - b) < 0.001;
-
-  function warningFor(size, inchMarks) {
-    if (!size.folded) return null;
-    if (!near(size.w * 2, size.flatW)) {
-      return 'Folded width ' + num(size.w, inchMarks) + ' isn’t half the flat width ' + num(size.flatW, inchMarks) + '.';
-    }
-    if (!near(size.h, size.flatH)) {
-      return 'Folded height ' + num(size.h, inchMarks) + ' doesn’t match the flat height ' + num(size.flatH, inchMarks) + '.';
-    }
-    return null;
   }
 
   function parse(text, opts) {
@@ -81,7 +71,7 @@
     if (pairs.length === 1) {
       const p = pairs[0];
       size = says('fold')
-        ? { w: p.w, h: p.h, folded: true, flatW: p.w * 2, flatH: p.h }   // flat worked out
+        ? { w: p.w, h: p.h, folded: true }                                // no flat size given
         : { w: p.w, h: p.h, folded: false };                              // plain (or "flat" only)
     } else {
       // Which pair is the flat one? The pair right next to the word "flat",
@@ -97,7 +87,7 @@
       size = { w: fold.w, h: fold.h, folded: true, flatW: flat.w, flatH: flat.h };
     }
 
-    return { ok: true, size, text: format(size, inchMarks), warning: warningFor(size, inchMarks) };
+    return { ok: true, size, text: format(size, inchMarks) };
   }
 
   window.SizeFormat = { parse, format };
