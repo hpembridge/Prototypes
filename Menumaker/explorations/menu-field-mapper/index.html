@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Field Mapping — Graffito (prototype)</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="graffito.css">
 </head>
 <body>
   <div class="mapper-app" data-view="mapping">
@@ -12,9 +13,9 @@
     <!-- ============ Project Tabs ============ -->
     <nav class="project-tabs" aria-label="Project setup">
       <button class="project-tabs__tab project-tabs__tab--active" type="button" data-view="mapping" aria-selected="true">Field Mapping</button>
-      <span class="project-tabs__tab project-tabs__tab--disabled" aria-disabled="true" title="Not in this prototype">Project Rules</span>
-      <button class="project-tabs__tab" type="button" data-view="library" aria-selected="false">Project Libraries</button>
-      <span class="project-tabs__tab project-tabs__tab--disabled" aria-disabled="true" title="Not in this prototype">Storefront Setup</span>
+      <button class="project-tabs__tab" type="button" data-view="rules" aria-selected="false">Rules</button>
+      <button class="project-tabs__tab" type="button" data-view="library" aria-selected="false">Library</button>
+      <button class="project-tabs__tab" type="button" data-view="settings" aria-selected="false">Settings</button>
     </nav>
     <!-- ============ /Project Tabs ============ -->
 
@@ -57,13 +58,15 @@
             <p class="inspector__hint">Choose a field type to map it.</p>
           </section>
 
-          <!-- Pattern this paragraph belongs to -->
+          <!-- Pattern this paragraph belongs to: its discovered structure (unmapped),
+               or one VariantRow per variant (cloned from #tpl-variant) -->
           <section class="inspector__section">
             <h3 class="inspector__heading">Pattern</h3>
             <ol class="pattern" data-inspector="pattern" aria-label="Pattern"></ol>
+            <ol class="variant-list" data-inspector="variants" aria-label="Variants"></ol>
             <p class="inspector__meta" data-inspector="pattern-meta"></p>
             <div class="inspector__actions">
-              <button class="button button--ghost" type="button" data-action="go-to-example">Go to example</button>
+              <button class="button button--ghost" type="button" data-action="new-variant">New variant from this line</button>
               <button class="button button--ghost" type="button" data-action="clear-mapping">Clear mapping</button>
             </div>
           </section>
@@ -141,7 +144,8 @@
       </label>
 
       <!-- data-match: how a field matches text across the paragraphs of a pattern
-           text = any text (no icons), number = price-like, year = 4 digits or NV, code = no spaces, icon = one inline graphic -->
+           text = any text (no icons), number = price-like, year = 4 digits or NV, code = no spaces, icon = inline graphics, or text that works as an icon,
+           literal = the example's own words, optional (not a field: left out of items and the library) -->
 
       <!-- Field Group: General -->
       <section class="field-group" data-group="general">
@@ -149,6 +153,8 @@
         <ul class="field-group__list">
           <li><button class="chip chip--field" type="button" data-field="name" data-match="text">Name</button></li>
           <li><button class="chip chip--field" type="button" data-field="description" data-match="text">Description</button></li>
+          <li><button class="chip chip--field" type="button" data-field="type" data-match="text">Type</button></li>
+          <li><button class="chip chip--field" type="button" data-field="brand" data-match="text">Brand</button></li>
           <li><button class="chip chip--field" type="button" data-field="modifier" data-match="text">Modifier</button></li>
           <li><button class="chip chip--field" type="button" data-field="price" data-match="number">Price</button></li>
           <li><button class="chip chip--field" type="button" data-field="size" data-match="text">Size</button></li>
@@ -178,22 +184,600 @@
         </ul>
       </section>
 
+      <!-- Field Group: Pattern. Not fields with a meaning: Optional text = words other lines may leave out;
+           Editable text = the part that changes between fixed words ("maximum [300] people") -->
+      <section class="field-group" data-group="pattern">
+        <h3 class="field-group__title">Pattern</h3>
+        <ul class="field-group__list">
+          <li><button class="chip chip--field" type="button" data-field="optional" data-match="literal">Optional text</button></li>
+          <li><button class="chip chip--field" type="button" data-field="editable" data-match="text">Editable text</button></li>
+        </ul>
+      </section>
+
       <p class="field-panel__empty" id="field-empty" hidden>No field types match your search.</p>
     </aside>
     <!-- ============ /Field Types Panel ============ -->
 
-    <!-- ============ Library View (Project Libraries tab) ============ -->
-    <section class="library-view" aria-labelledby="library-heading">
+    <!-- ============ Rules View (Rules tab) ============ -->
+    <section class="setup-view rules-view" data-view-panel="rules" aria-label="Rules">
+
+      <!-- StructureTree: project → pages → sections → items.
+           Sections and items are inferred from the menu (inferStructure in app.js) and cloned
+           from #tpl-tree-branch / #tpl-tree-leaf. <details> handles expand/collapse -->
+      <nav class="structure-tree" aria-label="Menu structure">
+        <h2 class="structure-tree__title">Structure</h2>
+        <ul class="structure-tree__list" id="structure-tree">
+          <li>
+            <button class="structure-tree__node structure-tree__node--selected" type="button" data-node="project" data-scope="project">
+              <span class="structure-tree__name">Graffito All Day Menu</span>
+            </button>
+            <!-- Page branches go here -->
+            <ul class="structure-tree__list structure-tree__list--nested" id="tree-pages"></ul>
+          </li>
+        </ul>
+        <p class="structure-tree__note">Sections start at each header paragraph.</p>
+      </nav>
+      <!-- /StructureTree -->
+
+      <!-- RulesPreview: the real menu (renderMenuPages in app.js), read-only, with the selected node highlighted -->
+      <div class="rules-preview">
+        <p class="rules-preview__empty" id="rules-preview-empty" hidden>The menu hasn’t loaded. Open Field Mapping and load the Graffito JSON first.</p>
+        <div class="menu-pages rules-preview__pages" id="rules-pages"></div>
+      </div>
+      <!-- /RulesPreview -->
+
+      <!-- RulesPanel: rules on the selected node, project checks, and the rule editor -->
+      <aside class="rules-panel" aria-labelledby="rules-panel-heading">
+        <header class="rules-panel__header">
+          <p class="rules-panel__scope" id="rules-scope">Project</p>
+          <h2 class="rules-panel__title" id="rules-panel-heading">Graffito All Day Menu</h2>
+        </header>
+
+        <!-- ProjectChecks: project node only. Moved here from the old settings page's "Rules" group -->
+        <section class="rules-panel__section" id="project-checks">
+          <h3 class="rules-panel__heading">Project checks</h3>
+          <label class="check-row">
+            <input class="check-row__input" type="checkbox" checked>
+            <span class="check-row__label">Error on 99.99 prices</span>
+          </label>
+          <label class="check-row">
+            <input class="check-row__input" type="checkbox">
+            <span class="check-row__label">Error on “###” text</span>
+          </label>
+          <label class="check-row">
+            <input class="check-row__input" type="checkbox">
+            <span class="check-row__label">Allow users to submit menus with broken rules</span>
+          </label>
+        </section>
+
+        <!-- RuleList: cards are filtered by data-node to the selected node -->
+        <section class="rules-panel__section">
+          <h3 class="rules-panel__heading">Rules</h3>
+          <ul class="rule-list" id="rule-list">
+            <li class="rule-card" data-node="project">
+              <p class="rule-card__type">Editability</p>
+              <p class="rule-card__summary">Users can’t edit section headers</p>
+              <p class="rule-card__meta">All organizations</p>
+            </li>
+            <li class="rule-card" data-node="project">
+              <p class="rule-card__type">Icon rules</p>
+              <p class="rule-card__summary">Icon group 1: max 1 per item</p>
+              <p class="rule-card__meta">All organizations</p>
+            </li>
+            <li class="rule-card" data-node="section-starters">
+              <p class="rule-card__type">Section minimum</p>
+              <p class="rule-card__summary">At least 3 items</p>
+              <p class="rule-card__meta">All organizations</p>
+            </li>
+            <li class="rule-card" data-node="section-starters">
+              <p class="rule-card__type">Library category rules</p>
+              <p class="rule-card__summary">Only items tagged #starters</p>
+              <p class="rule-card__meta">Excludes Plant Riverside District</p>
+            </li>
+            <li class="rule-card" data-node="item-garlic-knots">
+              <p class="rule-card__type">Library item rules</p>
+              <p class="rule-card__summary">Price between $12 and $16</p>
+              <p class="rule-card__meta">All organizations · Disabled unless Antipasto appears on menu</p>
+            </li>
+            <li class="rule-card" data-node="section-coffee">
+              <p class="rule-card__type">Movability</p>
+              <p class="rule-card__summary">Section can’t be moved</p>
+              <p class="rule-card__meta">All organizations</p>
+            </li>
+          </ul>
+          <p class="rule-list__empty" id="rule-list-empty" hidden>No rules here yet.</p>
+          <button class="button button--secondary" type="button" id="add-rule">Add rule</button>
+        </section>
+
+        <!-- RuleEditor: shown by "Add rule". Options fieldsets are switched by rule type -->
+        <form class="rule-editor" id="rule-editor" hidden>
+          <h3 class="rules-panel__heading">New rule</h3>
+
+          <label class="form-field">
+            <span class="form-field__label">Rule type</span>
+            <select class="input" name="type" id="rule-type">
+              <optgroup label="Layout">
+                <option value="movability">Movability</option>
+                <option value="editability">Editability</option>
+                <option value="visibility">Visibility</option>
+              </optgroup>
+              <optgroup label="Content">
+                <option value="allowable-content">Allowable content</option>
+                <option value="section-minimum">Section minimum</option>
+                <option value="section-maximum">Section maximum</option>
+              </optgroup>
+              <optgroup label="Library">
+                <option value="library-category">Library category rules</option>
+                <option value="library-item">Library item rules</option>
+                <option value="icon">Icon rules</option>
+              </optgroup>
+            </select>
+          </label>
+
+          <fieldset class="form-field">
+            <legend class="form-field__label">Scope</legend>
+            <label class="radio-row"><input type="radio" name="scope" value="project"> Menu project</label>
+            <label class="radio-row"><input type="radio" name="scope" value="page"> Menu page</label>
+            <label class="radio-row"><input type="radio" name="scope" value="section"> Menu section</label>
+            <label class="radio-row"><input type="radio" name="scope" value="item"> Menu item</label>
+          </fieldset>
+
+          <fieldset class="form-field">
+            <legend class="form-field__label">Applies to</legend>
+            <div class="segmented">
+              <label class="segmented__option"><input class="segmented__input" type="radio" name="org-mode" value="include" checked><span class="segmented__label">Include</span></label>
+              <label class="segmented__option"><input class="segmented__input" type="radio" name="org-mode" value="exclude"><span class="segmented__label">Exclude</span></label>
+            </div>
+            <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Graffito</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Plant Riverside District</span></label>
+          </fieldset>
+
+          <!-- RuleOptions: one fieldset per rule type -->
+          <fieldset class="form-field rule-options" data-rule-options="movability">
+            <legend class="form-field__label">Options</legend>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Users can move this</span></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="editability" hidden>
+            <legend class="form-field__label">Options</legend>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Users can edit this</span></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="visibility" hidden>
+            <legend class="form-field__label">Options</legend>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Users can hide this</span></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="allowable-content" hidden>
+            <legend class="form-field__label">Users can add</legend>
+            <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Menu items</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Sections</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Text notes</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Images</span></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="section-minimum" hidden>
+            <legend class="visually-hidden">Options</legend>
+            <label class="form-field"><span class="form-field__label">Minimum items</span><input class="input input--number" type="number" min="0" value="1"></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="section-maximum" hidden>
+            <legend class="visually-hidden">Options</legend>
+            <label class="form-field"><span class="form-field__label">Maximum items</span><input class="input input--number" type="number" min="0" value="8"></label>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="library-category" hidden>
+            <legend class="form-field__label">Category restriction</legend>
+            <label class="radio-row"><input type="radio" name="category-mode" checked> Allow all items, and enforce the category rules below</label>
+            <label class="radio-row"><input type="radio" name="category-mode"> Allow only items from these categories</label>
+            <label class="radio-row"><input type="radio" name="category-mode"> Allow items from only one of these categories</label>
+            <label class="radio-row"><input type="radio" name="category-mode"> Enforce direct category match</label>
+            <label class="form-field">
+              <span class="form-field__label">Categories</span>
+              <select class="input" multiple size="4">
+                <option selected>#starters</option>
+                <option>#salads</option>
+                <option>#pizzas</option>
+                <option>#pastas</option>
+                <option>#coffee</option>
+              </select>
+            </label>
+            <span class="form-field__label">Per-category options</span>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Visibility</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Include modifiers</span></label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Field values</span></label>
+            <div class="form-row">
+              <label class="form-field"><span class="form-field__label">Min</span><input class="input input--number" type="number" min="0"></label>
+              <label class="form-field"><span class="form-field__label">Max</span><input class="input input--number" type="number" min="0"></label>
+            </div>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="library-item" hidden>
+            <legend class="visually-hidden">Options</legend>
+            <label class="form-field">
+              <span class="form-field__label">Library item</span>
+              <select class="input">
+                <option>Garlic Knots</option>
+                <option>Antipasto</option>
+                <option>Latte</option>
+              </select>
+            </label>
+            <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Users can hide this item</span></label>
+            <label class="form-field"><span class="form-field__label">New name</span><input class="input" type="text"></label>
+            <label class="form-field"><span class="form-field__label">New description</span><textarea class="input" rows="2"></textarea></label>
+            <div class="form-row">
+              <label class="form-field"><span class="form-field__label">Min price</span><input class="input input--number" type="number" min="0" step="0.01"></label>
+              <label class="form-field"><span class="form-field__label">Max price</span><input class="input input--number" type="number" min="0" step="0.01"></label>
+            </div>
+          </fieldset>
+          <fieldset class="form-field rule-options" data-rule-options="icon" hidden>
+            <legend class="visually-hidden">Options</legend>
+            <label class="form-field">
+              <span class="form-field__label">Icons</span>
+              <select class="input">
+                <option>Icon group 1 (Favorites)</option>
+                <option>Icon group 2 (Dietary)</option>
+              </select>
+            </label>
+            <div class="form-row">
+              <label class="form-field"><span class="form-field__label">Min</span><input class="input input--number" type="number" min="0"></label>
+              <label class="form-field"><span class="form-field__label">Max</span><input class="input input--number" type="number" min="0"></label>
+            </div>
+          </fieldset>
+          <!-- /RuleOptions -->
+
+          <!-- Conditions: enable/disable the rule if any/all conditions pass -->
+          <fieldset class="form-field conditions">
+            <legend class="form-field__label">Conditions</legend>
+            <div class="conditions__sentence">
+              <select class="input input--inline" aria-label="Enable or disable">
+                <option>Enable</option>
+                <option>Disable</option>
+              </select>
+              <span>this rule if</span>
+              <select class="input input--inline" aria-label="Any or all">
+                <option>any</option>
+                <option>all</option>
+              </select>
+              <span>conditions pass</span>
+            </div>
+            <ul class="conditions__list" id="condition-list">
+              <!-- ConditionRow -->
+              <li class="condition-row">
+                <select class="input" aria-label="Subject">
+                  <option>Item</option>
+                  <option>Section</option>
+                  <option>Icon</option>
+                </select>
+                <select class="input" aria-label="Operator">
+                  <option>appears on menu</option>
+                  <option>doesn’t appear on menu</option>
+                </select>
+                <select class="input" aria-label="Value">
+                  <option>Antipasto</option>
+                  <option>Garlic Knots</option>
+                  <option>Latte</option>
+                </select>
+                <button class="text-button" type="button" data-action="remove-condition">Remove</button>
+              </li>
+              <!-- /ConditionRow -->
+            </ul>
+            <button class="button button--ghost" type="button" id="add-condition">Add condition</button>
+          </fieldset>
+
+          <div class="rule-editor__actions">
+            <button class="button button--secondary" type="button" id="cancel-rule">Cancel</button>
+            <button class="button button--primary" type="submit">Save rule</button>
+          </div>
+        </form>
+        <!-- /RuleEditor -->
+      </aside>
+      <!-- /RulesPanel -->
+    </section>
+    <!-- ============ /Rules View ============ -->
+
+    <!-- ============ Library View (Library tab) ============ -->
+    <section class="setup-view library-view" data-view-panel="library" aria-labelledby="library-heading">
+      <!-- LibraryContent: scrolls on its own so the flyout can sit beside it -->
+      <div class="library-view__content">
       <header class="library-view__header">
-        <h1 class="library-view__title" id="library-heading">Project library</h1>
+        <h1 class="library-view__title" id="library-heading">Library</h1>
+        <p class="library-view__note">Built from Field Mapping: menu content and icons appear as you map patterns. Images are the page backgrounds.</p>
         <p class="library-view__summary" id="library-summary"></p>
-        <p class="library-view__note">Items found by Field Mapping. Read-only in this prototype.</p>
       </header>
-      <p class="library-view__empty" id="library-empty">No items yet. Map a NAME pattern in Field Mapping to create items.</p>
-      <!-- One .library-group per item type, cloned from #tpl-library-group -->
+
+      <!-- LibraryFilters -->
+      <div class="library-filters">
+        <div class="segmented" role="group" aria-label="Content type">
+          <label class="segmented__option"><input class="segmented__input" type="radio" name="library-kind" value="all" checked><span class="segmented__label">All</span></label>
+          <label class="segmented__option"><input class="segmented__input" type="radio" name="library-kind" value="item"><span class="segmented__label">Menu content</span></label>
+          <label class="segmented__option"><input class="segmented__input" type="radio" name="library-kind" value="image"><span class="segmented__label">Images</span></label>
+          <label class="segmented__option"><input class="segmented__input" type="radio" name="library-kind" value="icon"><span class="segmented__label">Icons</span></label>
+        </div>
+        <label class="library-filters__field">
+          <span class="visually-hidden">Organization</span>
+          <select class="input" disabled title="One organization in this prototype">
+            <option>All organizations</option>
+          </select>
+        </label>
+        <label class="library-filters__field">
+          <span class="visually-hidden">Project</span>
+          <select class="input" disabled title="One project in this prototype">
+            <option>Graffito All Day Menu</option>
+          </select>
+        </label>
+        <label class="library-filters__field">
+          <span class="library-filters__label">Group menu content by</span>
+          <select class="input" id="library-group-by">
+            <option value="section">Section</option>
+            <option value="type">Item type</option>
+          </select>
+        </label>
+        <label class="library-filters__field library-filters__field--search">
+          <span class="visually-hidden">Search the library</span>
+          <input class="input" type="search" id="library-search" placeholder="Search">
+        </label>
+      </div>
+      <!-- /LibraryFilters -->
+
+      <p class="library-view__empty" id="library-empty">No menu content yet. Map a NAME pattern in Field Mapping to create items.</p>
+
+      <!-- One .library-section per group, cloned from #tpl-library-section and filled with cards (renderLibrary in app.js) -->
       <div class="library-view__groups" id="library-groups"></div>
+      <p class="library-view__empty" id="library-filter-empty" hidden>Nothing matches these filters.</p>
+      </div>
+      <!-- /LibraryContent -->
+
+      <!-- ItemFlyout: edits one library item. Opened by clicking a card; non-modal, pushes the grid aside.
+           Field rows are cloned from #tpl-flyout-field / #tpl-flyout-field-long (one per mapped field) -->
+      <aside class="item-flyout" id="item-flyout" aria-labelledby="item-flyout-title" hidden>
+        <header class="item-flyout__header">
+          <div>
+            <p class="item-flyout__eyebrow">Edit library item</p>
+            <h2 class="item-flyout__title" id="item-flyout-title"></h2>
+          </div>
+          <button class="button button--ghost" type="button" data-action="close-flyout">Close</button>
+        </header>
+        <form class="item-flyout__form" id="item-flyout-form">
+          <div class="item-flyout__body">
+            <ul class="tag-list" id="item-flyout-tags"></ul>
+            <div class="item-flyout__fields" id="item-flyout-fields"></div>
+            <section class="item-flyout__icons" id="item-flyout-icons-section">
+              <h3 class="form-section__subtitle">Icons</h3>
+              <div class="library-card__icons" id="item-flyout-icons"></div>
+            </section>
+          </div>
+          <footer class="item-flyout__actions">
+            <button class="button button--secondary" type="button" data-action="close-flyout">Cancel</button>
+            <button class="button button--primary" type="submit">Save</button>
+          </footer>
+        </form>
+      </aside>
+      <!-- /ItemFlyout -->
     </section>
     <!-- ============ /Library View ============ -->
+
+    <!-- ============ Settings View (storefront product + project + menu editor) ============ -->
+    <section class="setup-view settings-view" data-view-panel="settings" aria-labelledby="settings-heading">
+      <h1 class="visually-hidden" id="settings-heading">Settings</h1>
+
+      <div class="settings-layout">
+
+        <!-- SettingsNav: plain anchors; setup.js only tracks which one is active -->
+        <nav class="settings-nav" aria-label="Settings sections">
+          <ul class="settings-nav__list">
+            <li><a class="settings-nav__link settings-nav__link--active" href="#settings-storefront" aria-current="true">Storefront</a></li>
+            <li><a class="settings-nav__link" href="#settings-availability">Availability</a></li>
+            <li><a class="settings-nav__link" href="#settings-delivery">Delivery</a></li>
+            <li><a class="settings-nav__link" href="#settings-pricing">Pricing</a></li>
+            <li><a class="settings-nav__link" href="#settings-ordering">Ordering</a></li>
+            <li><a class="settings-nav__link" href="#settings-approval">Approval</a></li>
+            <li><a class="settings-nav__link" href="#settings-menu-editor">Menu Editor</a></li>
+            <li><a class="settings-nav__link" href="#settings-qr-code">QR Code</a></li>
+          </ul>
+        </nav>
+        <!-- /SettingsNav -->
+
+        <form class="settings-form">
+
+          <!-- SettingsSection: Storefront -->
+          <section class="settings-section" id="settings-storefront" aria-labelledby="settings-storefront-title">
+            <h2 class="settings-section__title" id="settings-storefront-title">Storefront</h2>
+            <div class="settings-card settings-card--split">
+              <div class="settings-card__main">
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Visible on Storefront</span></label>
+                <label class="form-field">
+                  <span class="form-field__label">Product name</span>
+                  <input class="input" type="text" value="Graffito All Day Menu">
+                </label>
+                <label class="form-field">
+                  <span class="form-field__label">Product description</span>
+                  <textarea class="input" rows="3"></textarea>
+                </label>
+                <label class="form-field">
+                  <span class="form-field__label">Product group</span>
+                  <select class="input">
+                    <option>Select a product group</option>
+                    <option>Food menus</option>
+                    <option>Drink menus</option>
+                  </select>
+                </label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Show existing menus on product details</span></label>
+              </div>
+              <!-- Thumbnail -->
+              <div class="settings-card__aside thumbnail-field">
+                <img class="thumbnail-field__image" src="../Graffito Menu/Web/BG Front.png" alt="Current thumbnail">
+                <label class="button button--secondary thumbnail-field__button">
+                  Replace
+                  <input class="visually-hidden" type="file" accept="image/*">
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Availability -->
+          <section class="settings-section" id="settings-availability" aria-labelledby="settings-availability-title">
+            <h2 class="settings-section__title" id="settings-availability-title">Availability</h2>
+            <div class="settings-card">
+              <fieldset class="form-field">
+                <legend class="form-field__label">Organizations</legend>
+                <div class="segmented">
+                  <label class="segmented__option"><input class="segmented__input" type="radio" name="storefront-org-mode" value="include" checked><span class="segmented__label">Include</span></label>
+                  <label class="segmented__option"><input class="segmented__input" type="radio" name="storefront-org-mode" value="exclude"><span class="segmented__label">Exclude</span></label>
+                </div>
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Graffito</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Plant Riverside District</span></label>
+              </fieldset>
+              <label class="form-field">
+                <span class="form-field__label">Order date</span>
+                <input class="input input--date" type="date">
+              </label>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Delivery -->
+          <section class="settings-section" id="settings-delivery" aria-labelledby="settings-delivery-title">
+            <h2 class="settings-section__title" id="settings-delivery-title">Delivery</h2>
+            <div class="settings-card">
+              <div class="form-row">
+                <label class="form-field">
+                  <span class="form-field__label">Delivery type</span>
+                  <select class="input">
+                    <option>Print and ship</option>
+                    <option>Digital only</option>
+                    <option>Print and digital</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span class="form-field__label">Proof type</span>
+                  <select class="input">
+                    <option>PDF proof</option>
+                    <option>Hard-copy proof</option>
+                    <option>No proof</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label class="form-field">
+                  <span class="form-field__label">File / PDF access type</span>
+                  <select class="input">
+                    <option>Select an access type</option>
+                  </select>
+                </label>
+                <label class="form-field">
+                  <span class="form-field__label">Shipping</span>
+                  <select class="input">
+                    <option>Organization default</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Pricing -->
+          <section class="settings-section" id="settings-pricing" aria-labelledby="settings-pricing-title">
+            <h2 class="settings-section__title" id="settings-pricing-title">Pricing</h2>
+            <div class="settings-card">
+              <label class="form-field">
+                <span class="form-field__label">Price</span>
+                <input class="input input--number" type="number" min="0" step="0.01">
+              </label>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Ordering -->
+          <section class="settings-section" id="settings-ordering" aria-labelledby="settings-ordering-title">
+            <h2 class="settings-section__title" id="settings-ordering-title">Ordering</h2>
+            <div class="settings-card">
+              <div class="settings-card__group">
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Allow menu skeletons</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide default menus</span></label>
+              </div>
+              <div class="settings-card__group">
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Not reorderable</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide changes on order</span></label>
+                <label class="form-field">
+                  <span class="form-field__label">Hide reorder for menus ordered before</span>
+                  <input class="input input--date" type="date">
+                </label>
+              </div>
+              <!-- Job ticket: from the old Storefront Setup "Job" group + General -->
+              <div class="settings-card__group">
+                <h3 class="form-section__subtitle">Job ticket</h3>
+                <div class="form-row">
+                  <label class="form-field">
+                    <span class="form-field__label">Master job ID</span>
+                    <input class="input" type="text">
+                  </label>
+                  <label class="form-field">
+                    <span class="form-field__label">Job detail number</span>
+                    <input class="input" type="text">
+                  </label>
+                </div>
+                <label class="form-field">
+                  <span class="form-field__label">Attention</span>
+                  <input class="input" type="text">
+                </label>
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Print comparison report on job ticket</span></label>
+              </div>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Approval -->
+          <section class="settings-section" id="settings-approval" aria-labelledby="settings-approval-title">
+            <h2 class="settings-section__title" id="settings-approval-title">Approval</h2>
+            <div class="settings-card">
+              <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Bypass approval on reorder with no changes</span></label>
+              <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">CMP approval</span></label>
+            </div>
+          </section>
+
+          <!-- SettingsSection: Menu Editor -->
+          <section class="settings-section" id="settings-menu-editor" aria-labelledby="settings-menu-editor-title">
+            <h2 class="settings-section__title" id="settings-menu-editor-title">Menu Editor</h2>
+            <div class="settings-card">
+              <div class="settings-card__group">
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Enable background image import</span></label>
+                <label class="check-row">
+                  <input class="check-row__input" type="checkbox">
+                  <span class="check-row__label">Lock menu sections</span>
+                  <span class="check-row__hint">Users can’t add sections. Turn this on once menu setup is done.</span>
+                  <span class="check-row__overlap">Overlaps Rules → Allowable content</span>
+                </label>
+              </div>
+              <div class="settings-card__group">
+                <h3 class="form-section__subtitle">Editor tabs</h3>
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Hide Edit Format tab</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide Library tab</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide Pages tab</span></label>
+              </div>
+              <div class="settings-card__group">
+                <h3 class="form-section__subtitle">Editor tools</h3>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide advanced tools</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Hide cost calculator</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox" checked> <span class="check-row__label">Hide price tier selector</span></label>
+                <label class="check-row">
+                  <input class="check-row__input" type="checkbox">
+                  <span class="check-row__label">Hide icon selector</span>
+                  <span class="check-row__overlap">Overlaps Rules → Icon rules (max 0)</span>
+                </label>
+              </div>
+              <div class="settings-card__group">
+                <h3 class="form-section__subtitle">Item fields</h3>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Let users hide calories</span></label>
+                <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Let users hide prices</span></label>
+              </div>
+            </div>
+          </section>
+
+          <!-- SettingsSection: QR Code -->
+          <section class="settings-section" id="settings-qr-code" aria-labelledby="settings-qr-code-title">
+            <h2 class="settings-section__title" id="settings-qr-code-title">QR Code</h2>
+            <div class="settings-card">
+              <label class="check-row"><input class="check-row__input" type="checkbox"> <span class="check-row__label">Disable section collapse on QR/HTML</span></label>
+            </div>
+          </section>
+
+          <div class="settings-form__actions">
+            <button class="button button--primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <!-- ============ /Settings View ============ -->
 
     <!-- ============ Hidden Character Tray ============ -->
     <footer class="char-tray" aria-label="Hidden characters">
@@ -223,28 +807,145 @@
     <!-- ============ /Hidden Character Tray ============ -->
   </div>
 
-  <!-- ============ Implementation notes ============ -->
-  <details class="impl-notes">
-    <summary class="impl-notes__summary">Implementation notes</summary>
-    <ul class="impl-notes__list">
-      <li><code>ProjectTabs</code> → <code>.project-tabs</code>. Field Mapping and Project Libraries are live; <code>data-view</code> on <code>.mapper-app</code> switches views (would be routes in Angular).</li>
-      <li><code>LibraryView</code> → <code>.library-view</code>: one <code>.library-group</code> table per item type; columns are the fields that type's items use. Read-only. “Show on menu” jumps back to the item's first paragraph.</li>
-      <li>Items: a mapped paragraph in a name style (NAME, or a prefixed one like WINE NAME) starts an item; following mapped paragraphs join it; unmapped ones end it. Type comes from the fields (wine / beer fields), title from Name or the first two text fields.</li>
-      <li><code>PatternList</code> → <code>.pattern-list</code>, with <code>.pattern-group</code> per paragraph style and <code>.pattern-row</code> per pattern (<code>#tpl-pattern-group</code>, <code>#tpl-pattern-row</code>). Patterns are discovered, not authored.</li>
-      <li><code>ParagraphInspector</code> → <code>.inspector</code>: style, pattern status (<code>.pattern-status--*</code>), the pattern (<code>.pattern</code> of <code>.pattern-part</code>), mapped fields, the item.</li>
-      <li><code>ActionBar</code> → <code>.action-bar</code>: counts, Next, zoom, Reset, Update Template, Load Content into Library. The last two only post a message.</li>
-      <li><code>MenuPage</code> → <code>.menu-page</code>; <code>TextFrame</code> → <code>.text-frame</code>; <code>MenuParagraph</code> → <code>.menu-paragraph</code>. Inline atoms: <code>.text-run</code>, <code>.hidden-char</code>, <code>.inline-icon</code>, wrapped in <code>.field-mark</code> when mapped.</li>
-      <li>Tabs: a paragraph with tabs gets <code>.menu-paragraph--tabbed</code> (flex). Right-aligned stop → <code>.tab-box</code> as wide as the stop; left-aligned → <code>.tab-row</code>. Each tab is a <code>.tab-gap</code> that flexes and shows the leader; the right indent tab is <code>.tab-gap--right-indent</code> (flex: 1). Stops and leaders come from the style's <code>TabList</code>.</li>
-      <li>GREP styles: translated from the style's <code>AllGREPStyles</code> and applied as <code>data-grep="CHARACTER STYLE"</code> on atoms and gaps. Supports the ~ space/marker codes, <code>\n</code>, <code>(?s)/(?i)</code>, <code>[[:digit:]]</code>-style classes and <code>\&lt; \&gt;</code>; anything else is skipped and logged.</li>
-      <li>Typography per paragraph style and the RULE / WINE DESCRIPTION character styles are hand-copied into styles.css (“Menu typography”) for this prototype; real values would come from the style data.</li>
-      <li><code>FieldTypesPanel</code> → <code>.field-panel</code>. <code>data-match</code> decides how a field matches across a pattern.</li>
-      <li><code>HiddenCharacterTray</code> → <code>.char-tray</code>. Same chip vocabulary as the style-field-mapping tool.</li>
-      <li>Simulated in JS (would become Angular state/services): parsing, geometry, pattern discovery, mapping (regex built from the example paragraph), item grouping and type, text edits, counts.</li>
-      <li>Optional parts: icon areas (any number of icons, plus the spaces around them) and price columns (a tab followed by a number) are left out of a pattern's structure and matched when present. A field used twice in a pattern is numbered by position: Icon group 1/2, Price 1/2/3.</li>
-      <li>Pattern = paragraph style + order of text (with character style), hidden characters, icons and “|”. Mapping model: <code>{ patternId → { exampleId, ranges: [{ start, end, field }] } }</code>.</li>
-    </ul>
+  <!-- ============ Design Decision Log (newest first) ============ -->
+  <details class="decision-log">
+    <summary class="decision-log__summary">Design decisions</summary>
+    <ol class="decision-log__list">
+
+      <!-- Decision -->
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Patterns can have variants</h3>
+        <p class="decision__text">A pattern can hold several variants, each with its own example. A line takes the most specific variant it fits: number, year and code fields count most, then the amount of fixed text. Mapping a line that fits no variant starts a new one; “New variant from this line” starts one from a line that already fits a looser variant.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> One paragraph style often holds differently built lines (Omni bar menu: “Vodka | Tito’s” and “Craft brands | 13 per drink”). With one example per pattern, mapping the second line wiped the first mapping. Specific-first matching stops a text-only variant from swallowing price lines.</p>
+        <p class="decision__open">Open: two text-only variants can’t be told apart (“Caesar salad | Romaine…” vs “Vodka | Tito’s”). That needs separate paragraph styles or section context.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field types</p>
+        <h3 class="decision__title">General Type and Brand fields</h3>
+        <p class="decision__text">Type covers what Varietal does for wine and Brew type does for beer, across spirits, coffee and the rest (Chardonnay, Vodka, IPA). Brand covers the maker (Tito’s, Whispering Angel). Varietal and Brew type stay for now.</p>
+        <p class="decision__open">Open: retire Varietal and Brew type in favor of Type? “Item type” in the library (General, Wine, Beer) may need another name if Type stays.</p>
+      </li>
+
+      <!-- Decision -->
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Editable text: the part that changes between fixed words</h3>
+        <p class="decision__text">Under Pattern, Editable text marks a value that isn’t a named field. In “14 per person | maximum 300 people”, 300 is editable and “| maximum … people” stays fixed. In the library and edit flyout it’s labelled by the fixed words around it: “maximum … people”.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Banquet prices carry conditions (maximums, minimums, durations) that aren’t a price or a size. Making the whole tail a text field would let users rewrite the wording; Editable text keeps the wording and opens only the number.</p>
+        <p class="decision__open">Open: lines with different fixed words (“minimum 25 people”, “maximum of four hours”) don’t fit this example. Separate patterns, or a way to offer a few wordings?</p>
+      </li>
+
+      <!-- Decision -->
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Back to free text selection</h3>
+        <p class="decision__text">Select text in a paragraph, then choose a field type, as before. Unmap with Remove in the inspector. The click targets, hover, double-click phrases and click-to-unmap are gone.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> After trying it, click targets had more drawbacks than free selection: word-sized targets made multi-word fields a drag, and one click unmapped with no confirmation. Free selection already trims spaces and hidden characters at the edges.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Icon fields can be text</h3>
+        <p class="decision__text">An Icon field takes inline graphics or text that works as an icon: dietary codes “(v, gf)”, flags like “NEW”, favorites, sale callouts. If the example’s icon is text, other lines match any text in that spot; if it’s graphics, only graphics. Optional either way. In the library, text icons split at commas into chips (v, gf).</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Menus use letter codes as icons. Left unmapped, the codes are literal text in the example, so every line with different codes is flagged (the Omni description pattern: 8+ different endings over 277 lines). Mapped as an icon, all 277 fit.</p>
+        <p class="decision__open">Open: the library’s Icons section lists graphic icons only; text icons show on item cards and in the edit flyout.</p>
+      </li>
+
+      <!-- Decision -->
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Map by clicking segments instead of selecting text (reversed: see “Back to free text selection”)</h3>
+        <p class="decision__text">Text is pre-split into segments. Hover shows what a click picks; click picks a word; double-click picks the phrase between separators; drag picks a run, separators included. Pick, then choose a field type. Clicking a mapped field unmaps it. Option-drag still selects freely (for the hidden-character tray and odd cases).</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Free text selection made people aim for exact character edges and over-select spaces. Word-sized targets are easy to hit and predictable: a click is one word, a drag is a run of words, separators included (“Côtes de Provence, France”).</p>
+        <p class="decision__text">A drag can’t cross a hidden character or an icon, since a field can’t contain those.</p>
+        <p class="decision__open">Open: one click unmaps with no confirmation. Fine while remapping is one click; revisit if mapped fields start carrying more (rules, library links).</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">Punctuation joins “|” as a separator, for clicking only (reversed with click targets)</h3>
+        <p class="decision__text">Segments end at | , ; : / · • – — (not at a comma between digits, as in 1,200), and at spaces and soft returns, so each word is its own target and a drag joins words. Pattern grouping still treats only “|” as structure; spaces stay ignored there.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Punctuation is a separator only sometimes. If commas counted in a pattern’s structure, every description with a different number of commas would become its own pattern. As literal text between mapped fields, a comma is still matched exactly.</p>
+        <p class="decision__open">Open: should any of these also count as structure in patterns, like “|”?</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Field Mapping</p>
+        <h3 class="decision__title">No page art in Field Mapping; neutral gray sheet</h3>
+        <p class="decision__text">Background art is hidden and the page is light gray. Text is black. Icons get a thin dark outline so white icons still show.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Art competes with the field highlights, and a white page would hide white icons. The Rules preview keeps the art, since it’s about the finished menu.</p>
+        <p class="decision__open">Open: the outline is a guess at handling white icons; a darker tile behind each icon is the fallback if it isn’t enough.</p>
+      </li>
+
+      <!-- Decision -->
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Library</p>
+        <h3 class="decision__title">Clicking a library item opens an edit flyout</h3>
+        <p class="decision__text">A non-modal side panel that pushes the grid aside instead of covering it. Clicking another card swaps the item; Esc, Close or Cancel close it.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Items get edited in runs, so the grid stays visible as context. Too many fields to edit inside a card; a modal would block the grid for no reason; a full page loses the list. The edited card stays visible and updates on save.</p>
+        <p class="decision__text"><span class="decision__label">Revisit if:</span> items grow history, usage across menus or rules. That's when a full item page earns its place.</p>
+        <p class="decision__open">Open: icons show in the flyout but can't be edited yet. Does an edit change only the library item, or also menus already using it?</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Library</p>
+        <h3 class="decision__title">Removed “Show on menu” from library cards</h3>
+        <p class="decision__text"><span class="decision__label">Why:</span> The card itself is now the edit target; one action per card.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Library</p>
+        <h3 class="decision__title">Soft returns don’t carry into library text</h3>
+        <p class="decision__text">A soft return becomes a space, or nothing when a space is already next to it. A run of soft returns counts as one.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> Soft returns are line breaks for one layout; library content gets reused in others.</p>
+        <p class="decision__open">Open: other hidden characters (tabs, special spaces) still show as labels like [tab]. Same treatment?</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Settings</p>
+        <h3 class="decision__title">Storefront Setup and Settings merged into one Settings tab</h3>
+        <p class="decision__text">Section list on the left (Storefront, Availability, Delivery, Pricing, Ordering, Approval, Menu Editor, QR Code), one card per section.</p>
+        <p class="decision__text"><span class="decision__label">Why:</span> One place for everything about how the product is set up and ordered, instead of splitting it by an internal distinction users don’t see.</p>
+        <p class="decision__open">Open: Menu Editor and QR Code are TBD; they hold the existing editor and QR settings for now.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Settings</p>
+        <h3 class="decision__title">“Bypass approval on reorder with no changes” lives under Approval only</h3>
+        <p class="decision__text"><span class="decision__label">Why:</span> The sketch had it in both Ordering and Approval; one control shouldn’t appear twice.</p>
+        <p class="decision__open">Open: confirm Approval is the right home.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta"><time datetime="2026-12-09">Dec 9, 2026</time> · Settings</p>
+        <h3 class="decision__title">Fields not in the sketch were kept and placed</h3>
+        <p class="decision__text">Job ticket (master job ID, job detail number, attention, print comparison report) sits under Ordering. Product group and “Show existing menus on product details” sit under Storefront.</p>
+        <p class="decision__open">Open: keep, move or drop these.</p>
+      </li>
+
+      <!-- Earlier decisions, carried over from the old notes -->
+      <li class="decision">
+        <p class="decision__meta">Earlier · Rules</p>
+        <h3 class="decision__title">Price and text checks moved from Settings to Rules → Project checks</h3>
+        <p class="decision__text">Settings that a Rule could replace are flagged with an “Overlaps Rules” badge (prototype only) until each is decided.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta">Earlier · Field Mapping</p>
+        <h3 class="decision__title">Patterns are discovered, not authored</h3>
+        <p class="decision__text">Grouped by paragraph style; spaces and soft returns are ignored when matching. Map one example and the rest of the pattern follows.</p>
+      </li>
+
+      <li class="decision">
+        <p class="decision__meta">Earlier · Rules</p>
+        <h3 class="decision__title">Menu structure is inferred from the layout</h3>
+        <p class="decision__text">Sections start at header paragraphs; name-style paragraphs start items. Rules attach to project, page, section or item.</p>
+      </li>
+    </ol>
   </details>
-  <!-- ============ /Implementation notes ============ -->
+  <!-- ============ /Design Decision Log ============ -->
 
   <!-- ============ Templates (cloned by app.js) ============ -->
 
@@ -307,38 +1008,75 @@
     <span class="field-mark"></span>
   </template>
 
-  <!-- LibraryGroup: one item type. Field columns are inserted before the last header cell -->
-  <template id="tpl-library-group">
-    <section class="library-group">
-      <h2 class="library-group__heading">
-        <span class="library-group__title"></span>
-        <span class="library-group__count"></span>
+  <!-- LibrarySection: one group of cards -->
+  <template id="tpl-library-section">
+    <section class="library-section">
+      <h2 class="library-section__title">
+        <span class="library-section__name"></span>
+        <span class="library-section__tag"></span>
+        <span class="library-section__count"></span>
       </h2>
-      <div class="library-table__scroll">
-        <table class="library-table">
-          <thead>
-            <tr class="library-table__head-row">
-              <th class="library-table__head" scope="col">Item</th>
-              <th class="library-table__head library-table__head--action" scope="col"><span class="visually-hidden">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody class="library-table__body"></tbody>
-        </table>
-      </div>
+      <ul class="library-grid"></ul>
     </section>
   </template>
-  <template id="tpl-library-head-cell">
-    <th class="library-table__head" scope="col"></th>
+
+  <!-- LibraryItemCard: a mapped menu item. Fields other than name / price / description go in .library-card__fields -->
+  <template id="tpl-library-item-card">
+    <li class="library-card library-card--item" data-kind="item">
+      <div class="library-card__body">
+        <p class="library-card__name">
+          <button class="library-card__title" type="button" data-action="edit-item"></button>
+          <span class="library-card__price"></span>
+        </p>
+        <p class="library-card__description"></p>
+        <dl class="library-card__fields"></dl>
+        <div class="library-card__icons"></div>
+        <ul class="tag-list"></ul>
+      </div>
+    </li>
   </template>
-  <!-- LibraryRow: field cells are inserted before the action cell -->
-  <template id="tpl-library-row">
-    <tr class="library-table__row">
-      <th class="library-table__title" scope="row"></th>
-      <td class="library-table__action"><button class="text-button" type="button" data-action="show-on-menu">Show on menu</button></td>
-    </tr>
+  <template id="tpl-library-field">
+    <div class="library-card__field">
+      <dt class="library-card__field-name"></dt>
+      <dd class="library-card__field-value"></dd>
+    </div>
   </template>
-  <template id="tpl-library-cell">
-    <td class="library-table__cell"></td>
+  <template id="tpl-library-card-icon">
+    <img class="library-card__icon" alt="">
+  </template>
+  <!-- LibraryCardIconText: one code of an Icon field mapped on text ("v", "gf") -->
+  <template id="tpl-library-card-icon-text">
+    <span class="library-card__icon-text"></span>
+  </template>
+
+  <!-- FlyoutField: one mapped field in the item flyout. -long is for descriptions -->
+  <template id="tpl-flyout-field">
+    <label class="form-field">
+      <span class="form-field__label"></span>
+      <input class="input" type="text">
+    </label>
+  </template>
+  <template id="tpl-flyout-field-long">
+    <label class="form-field">
+      <span class="form-field__label"></span>
+      <textarea class="input" rows="3"></textarea>
+    </label>
+  </template>
+
+  <!-- LibraryAssetCard: an icon or an image (data-kind and the --icon / --image modifier are set in app.js) -->
+  <template id="tpl-library-asset-card">
+    <li class="library-card">
+      <img class="library-card__thumb" alt="">
+      <div class="library-card__body">
+        <p class="library-card__name"></p>
+        <p class="library-card__meta"></p>
+        <ul class="tag-list"></ul>
+      </div>
+    </li>
+  </template>
+
+  <template id="tpl-tag">
+    <li class="tag"></li>
   </template>
 
   <!-- PatternGroup: one paragraph style in the pattern list -->
@@ -367,6 +1105,22 @@
     <li class="pattern-part"></li>
   </template>
 
+  <!-- VariantRow: one way of building lines in a pattern, with its own example -->
+  <template id="tpl-variant">
+    <li class="variant">
+      <p class="variant__label">
+        <span class="variant__name"></span>
+        <span class="variant__meta"></span>
+      </p>
+      <ol class="pattern" aria-label="Variant"></ol>
+      <p class="variant__example"></p>
+      <div class="variant__actions">
+        <button class="text-button" type="button" data-action="go-to-example">Go to example</button>
+        <button class="text-button" type="button" data-action="remove-variant">Remove variant</button>
+      </div>
+    </li>
+  </template>
+
   <!-- FieldListRow: a mapped field in the inspector -->
   <template id="tpl-field-row">
     <li class="field-row">
@@ -384,6 +1138,44 @@
     </div>
   </template>
 
+  <!-- TreeBranch: a page or a section in the structure tree; children go in the nested list -->
+  <template id="tpl-tree-branch">
+    <li>
+      <details class="structure-tree__branch">
+        <summary class="structure-tree__summary">
+          <button class="structure-tree__node" type="button">
+            <span class="structure-tree__name"></span>
+          </button>
+        </summary>
+        <ul class="structure-tree__list structure-tree__list--nested"></ul>
+      </details>
+    </li>
+  </template>
+
+  <!-- TreeLeaf: an item in the structure tree -->
+  <template id="tpl-tree-leaf">
+    <li>
+      <button class="structure-tree__node structure-tree__node--item" type="button">
+        <span class="structure-tree__name"></span>
+      </button>
+    </li>
+  </template>
+
+  <!-- RuleCard: added by Save rule (setup.js) -->
+  <template id="tpl-rule-card">
+    <li class="rule-card">
+      <p class="rule-card__type"></p>
+      <p class="rule-card__summary"></p>
+      <p class="rule-card__meta"></p>
+    </li>
+  </template>
+
+  <!-- RuleCount: badge on a structure-tree node -->
+  <template id="tpl-rule-count">
+    <span class="rule-count"></span>
+  </template>
+
   <script src="app.js"></script>
+  <script src="setup.js"></script>
 </body>
 </html>

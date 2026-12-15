@@ -1,0 +1,393 @@
+/* Generated from 289531 Omni Banquet Menu.idml by mapping/idml-to-css/idml_to_css.py.
+   Don't edit by hand: change the InDesign styles (or the converter) and run it again. */
+
+/* ---------- Swatches ---------- */
+:root {
+  --swatch-black: rgb(0 0 0);
+  --swatch-c-0-m-100-y-0-k-0: rgb(255 0 255);
+  --swatch-c-100-m-0-y-0-k-0: rgb(0 255 255);
+  --swatch-cyan: rgb(0 255 255);
+  --swatch-magenta: rgb(255 0 255);
+  --swatch-omni-acorn: rgb(164 125 0);
+  --swatch-omni-text-gray: rgb(77 77 77);
+  --swatch-paper: rgb(255 255 255);
+  --swatch-registration: rgb(0 0 0);
+  --swatch-yellow: rgb(255 255 0);
+  --swatch-u8c: rgb(0 0 0);
+  --swatch-u8e: rgb(255 255 255);
+}
+
+/* ---------- Frames ----------
+   Paragraphs stack in a flex column so space before and space after add up
+   (as in InDesign) instead of collapsing into one margin. */
+.text-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+/* InDesign ignores space before on the first paragraph in a frame */
+.text-frame > .menu-paragraph:first-child { margin-top: 0; }
+
+/* Vertical justification: the frame keeps its height and the text sits at its foot or middle */
+.text-frame[data-valign="BottomAlign"],
+.text-frame[data-valign="CenterAlign"] {
+  height: calc(var(--frame-height) * 1px);
+}
+.text-frame[data-valign="BottomAlign"] { justify-content: flex-end; }
+.text-frame[data-valign="CenterAlign"] { justify-content: center; }
+
+/* ---------- Paragraph styles ---------- */
+
+/* [No paragraph style]: document defaults */
+.menu-paragraph {
+  font-family: "Minion Pro", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0em;
+  text-transform: none;
+  font-variant-caps: normal;
+  color: var(--swatch-black);
+  margin-top: 0px;
+  margin-bottom: 0px;
+  padding-left: 0px;
+  padding-right: 0px;
+  text-indent: 0px;
+  text-align: left;
+  hyphens: auto;
+}
+
+/* NormalParagraphStyle */
+.menu-paragraph[data-pstyle="NormalParagraphStyle"] {
+  line-height: 14px;
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* HOTEL */
+.menu-paragraph[data-pstyle="HOTEL"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 17px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #fff;
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* MENU TITLE */
+.menu-paragraph[data-pstyle="MENU TITLE"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+  font-size: 30px;
+  line-height: 31.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #fff;
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* HEADER */
+.menu-paragraph[data-pstyle="HEADER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 22px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--swatch-omni-acorn) 80%, white);
+  font-variant-ligatures: none;
+  margin-bottom: 9px;
+  hyphens: manual;
+}
+
+/* SUB HEADER */
+.menu-paragraph[data-pstyle="SUB HEADER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--swatch-omni-acorn) 80%, white);
+  font-variant-ligatures: none;
+  margin-top: 14px;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* HEADER-NOTE */
+.menu-paragraph[data-pstyle="HEADER-NOTE"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 8px;
+  line-height: 9.5px;
+  color: color-mix(in srgb, var(--swatch-black) 95%, white);
+  font-variant-ligatures: none;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* ICON */
+.menu-paragraph[data-pstyle="ICON"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 8px;
+  line-height: 8px;
+  color: color-mix(in srgb, var(--swatch-omni-text-gray) 95%, white);
+  font-variant-ligatures: none;
+  margin-bottom: 1.5px;
+  hyphens: manual;
+}
+
+/* BACKPAGE HEADER */
+.menu-paragraph[data-pstyle="BACKPAGE HEADER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 10px;
+  line-height: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--swatch-omni-acorn) 80%, white);
+  font-variant-ligatures: none;
+  margin-top: 8px;
+  text-align: center;
+  hyphens: manual;
+}
+
+/* NODESC NAME */
+.menu-paragraph[data-pstyle="NODESC NAME"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--swatch-black);
+  font-variant-ligatures: none;
+  margin-top: 4.5px;
+  margin-bottom: 3.5px;
+  hyphens: manual;
+}
+
+/* NAME */
+.menu-paragraph[data-pstyle="NAME"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--swatch-black);
+  font-variant-ligatures: none;
+  margin-top: 4.5px;
+  hyphens: manual;
+}
+
+/* WINE NAME */
+.menu-paragraph[data-pstyle="WINE NAME"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--swatch-omni-text-gray);
+  font-variant-ligatures: none;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* DESCRIPTION */
+.menu-paragraph[data-pstyle="DESCRIPTION"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--swatch-omni-text-gray);
+  font-variant-ligatures: none;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* PRICE DESCRIPTION */
+.menu-paragraph[data-pstyle="PRICE DESCRIPTION"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--swatch-omni-text-gray);
+  font-variant-ligatures: none;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* PRICE */
+.menu-paragraph[data-pstyle="PRICE"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 9px;
+  line-height: 10.5px;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--swatch-black) 95%, white);
+  font-variant-ligatures: none;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* CONTACT */
+.menu-paragraph[data-pstyle="CONTACT"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 8px;
+  letter-spacing: 0.1em;
+  font-variant-caps: small-caps;
+  color: var(--swatch-omni-acorn);
+  font-variant-ligatures: none;
+  margin-top: 8px;
+  text-align: center;
+  hyphens: manual;
+}
+
+/* DISCLAIMER */
+.menu-paragraph[data-pstyle="DISCLAIMER"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 8px;
+  line-height: 9.5px;
+  color: color-mix(in srgb, var(--swatch-omni-text-gray) 95%, white);
+  font-variant-ligatures: none;
+  margin-top: 4px;
+  margin-bottom: 4.5px;
+  hyphens: manual;
+}
+
+/* TOC:TOC HEADER */
+.menu-paragraph[data-pstyle="TOC:TOC HEADER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--swatch-omni-acorn) 80%, white);
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* TOC:TOC ENTRY */
+.menu-paragraph[data-pstyle="TOC:TOC ENTRY"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 350;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 17px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+  margin-top: 22px;
+  hyphens: manual;
+}
+
+/* TOC:SECTION FOOTER */
+.menu-paragraph[data-pstyle="TOC:SECTION FOOTER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 350;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* TOC:HOTEL FOOTER */
+.menu-paragraph[data-pstyle="TOC:HOTEL FOOTER"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 350;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+  hyphens: manual;
+}
+
+/* TOC:RETURN */
+.menu-paragraph[data-pstyle="TOC:RETURN"] {
+  font-family: "Arquitecta", "Avenir Next", "Montserrat", sans-serif;
+  font-weight: 350;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+  text-align: right;
+  hyphens: manual;
+}
+
+
+/* ---------- Character styles ---------- */
+
+/* PIPE */
+.menu-page [data-cstyle="PIPE"],
+.menu-page [data-grep="PIPE"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 9px;
+  color: var(--swatch-omni-text-gray);
+  font-variant-ligatures: none;
+}
+
+/* PRICE */
+.menu-page [data-cstyle="PRICE"],
+.menu-page [data-grep="PRICE"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--swatch-black) 95%, white);
+  font-variant-ligatures: none;
+}
+
+/* GF */
+.menu-page [data-cstyle="GF"],
+.menu-page [data-grep="GF"] {
+  font-family: "Caecilia Com", "Caecilia LT Std", "Rockwell", "Roboto Slab", Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 8px;
+  text-transform: none;
+  font-variant-caps: normal;
+  color: color-mix(in srgb, var(--swatch-omni-text-gray) 95%, white);
+}
+
+/* TOC NUMBER */
+.menu-page [data-cstyle="TOC NUMBER"],
+.menu-page [data-grep="TOC NUMBER"] {
+  color: transparent;
+}

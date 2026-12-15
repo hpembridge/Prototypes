@@ -1,0 +1,109 @@
+/* ==========================================================
+   Graffito typography — hand-copied from the Graffito paragraph and
+   character styles. Loaded by index.html only.
+   Other menus get generated CSS instead (idml_to_css.py → e.g. omni-banquet.css).
+   ========================================================== */
+
+/* ---------- Character styles applied by GREP styles ----------
+   Hand-copied from Graffito's character styles. */
+
+/* RULE: Underline, weight 1pt, offset -7pt (above the baseline) */
+[data-grep="RULE"].text-run,
+[data-grep="RULE"] .tab-gap__leader {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: -7px;
+  text-decoration-skip-ink: none;
+}
+
+/* WINE DESCRIPTION: Axiforma Regular 9pt, no tracking, normal case */
+[data-grep="WINE DESCRIPTION"].text-run {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 9px;
+}
+
+/* ---------- Menu typography (from Graffito paragraph styles) ----------
+   pt = px at 100%. Tracking is /1000 em. Fonts fall back when Axiforma or
+   AnoStencil aren't installed. GREP styles are not applied. */
+.menu-paragraph {
+  font-family: "Axiforma", "Avenir Next", "Montserrat", var(--font-ui);
+  font-size: 9px;
+  line-height: 13px;
+  color: #000;
+}
+
+.menu-paragraph[data-pstyle="HEADER"],
+.menu-paragraph[data-pstyle="COCKTAIL HEADER"] {
+  font-family: "AnoStencil-Bold", "AnoStencil", "Stencil", "Impact", var(--font-ui);
+  font-size: 18px;
+  line-height: 19px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.menu-paragraph[data-pstyle="COCKTAIL HEADER"] { margin-top: 32px; margin-bottom: 0; }
+
+.menu-paragraph[data-pstyle="HEADER-NOTE"] {
+  font-weight: 700;
+  font-size: 9px;
+  line-height: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.menu-paragraph[data-pstyle="WINE HEADER-NOTE"] {
+  font-family: "AnoStencil-Bold", "AnoStencil", "Stencil", "Impact", var(--font-ui);
+  font-size: 8px;
+  line-height: 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.menu-paragraph[data-pstyle="NAME"] {
+  font-weight: 700;
+  font-size: 9.5px;
+  line-height: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.menu-paragraph[data-pstyle="COFFEE NAME"] {
+  font-weight: 500;
+  font-size: 9px;
+  line-height: 6.5px;
+  margin-top: 8px;
+}
+
+.menu-paragraph[data-pstyle="WINE NAME"] {
+  font-weight: 700;
+  font-size: 9px;
+  line-height: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 3px 0;
+}
+
+.menu-paragraph[data-pstyle="DESCRIPTION"] {
+  font-size: 9px;
+  line-height: 13px;
+  letter-spacing: -0.002em;
+}
+
+.menu-paragraph[data-pstyle="DISCLAIMER"] {
+  font-size: 7px;
+  line-height: 9px;
+  letter-spacing: 0.02em;
+}
+
+.menu-paragraph:first-child { margin-top: 0; }
+
+/* Character styles applied directly in the text */
+.text-run[data-cstyle="WINE DESCRIPTION"] {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}

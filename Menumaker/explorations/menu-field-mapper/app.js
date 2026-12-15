@@ -9,6 +9,8 @@
       characters, icons and "|". Text carries its character style.
       Spaces and soft returns are ignored.
    2. Map: select text in any paragraph and choose a field type.
+      A pattern can have several variants (each with its own example);
+      a line takes the most specific variant it fits.
       That paragraph becomes the example for its pattern, and the
       mapping is applied to every paragraph in the pattern.
    3. Items start at any paragraph that holds a Name.
@@ -23,8 +25,10 @@
    rendering becomes nested @for blocks.
    ========================================================== */
 
-const JSON_URL = '../Graffito Menu/Graffito_Menu-240305 hp.idml.json';
-const ASSET_FOLDER = '../Graffito Menu/Web/';
+/* Which menu to load: set on .mapper-app by each page (data-json, data-assets). Graffito is the default. */
+const MENU_CONFIG = document.querySelector('.mapper-app').dataset;
+const JSON_URL = MENU_CONFIG.json || '../Graffito Menu/Graffito_Menu-240305 hp.idml.json';
+const ASSET_FOLDER = MENU_CONFIG.assets || '../Graffito Menu/Web/';
 /* Placed PDFs/AI files → web-ready PNGs in Graffito Menu/Web */
 const WEB_ASSET_FOR_LINK = { 'Front.pdf': 'BG Front.png', 'Back.pdf': 'BG Back.png' };
 
@@ -80,6 +84,7 @@ const MATCHERS = {
   year: '\\d{4}|NV',
   code: `[^\\s${ICON_CHAR}]+`,
   icon: ICON_RUN,
+  literal: `[^${ICON_CHAR}${MARKER_CLASS}]+`, // Optional text: only used to check the selection; matching uses the example's own words
 };
 
 /* InDesign GREP metacharacters → JavaScript regex source */
@@ -118,6 +123,15 @@ const el = {
   libraryGroups: document.getElementById('library-groups'),
   librarySummary: document.getElementById('library-summary'),
   libraryEmpty: document.getElementById('library-empty'),
+  libraryGroupBy: document.getElementById('library-group-by'),
+  libraryView: document.querySelector('.library-view'),
+  flyout: document.getElementById('item-flyout'),
+  flyoutTitle: document.getElementById('item-flyout-title'),
+  flyoutForm: document.getElementById('item-flyout-form'),
+  flyoutTags: document.getElementById('item-flyout-tags'),
+  flyoutFields: document.getElementById('item-flyout-fields'),
+  flyoutIcons: document.getElementById('item-flyout-icons'),
+  flyoutIconsSection: document.getElementById('item-flyout-icons-section'),
 };
 const tpl = (id) => document.getElementById(id).content.firstElementChild;
 const clone = (id) => tpl(id).cloneNode(true);
@@ -137,7 +151,7 @@ let sourceJson = null;
 let model = null; // { pages, paragraphs, storyParagraphs, storyOrder, pstyles }
 let patterns = new Map(); // patternId → { id, style, tokens, memberIds }
 let patternOf = new Map(); // paragraphId → patternId
-let mappings = new Map(); // patternId → { exampleId, ranges: [{ start, end, field }] }
+let mappings = new Map(); // patternId → [variant]; variant = { exampleId, ranges: [{ start, end, field }] }
 let results = new Map(); // paragraphId → { status, fields }
 let items = [];
 let itemOf = new Map();
@@ -145,13 +159,15 @@ let activeParagraphId = null;
 let activePatternId = null;
 let selection = null; // { paragraphId, start, end, raw: { start, end } }
 let templateChanged = false;
+let newVariantFor = null; // paragraphId: its next mapping starts a new variant ("New variant from this line")
 
 /* ==========================================================
    Parsing (.idml.json → pages, frames, paragraphs, styles)
    ========================================================== */
 
 const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
-const shortName = (id) => String(id || '').replace(/^(Paragraph|Character)Style\//, '').replace('$ID/', '');
+// Style names are URL-encoded in IDML ("TOC%3aRETURN" is "TOC:RETURN")
+const shortName = (id) => decodeURIComponent(String(id || '').replace(/^(Paragraph|Character)Style\//, '').replace('$ID/', ''));
 const linkName = (uri) => decodeURIComponent(String(uri || '').split('/').pop());
 const propText = (v) => (v && typeof v === 'object' ? v['#text'] ?? '' : v ?? '');
 
@@ -299,7 +315,12 @@ function collectItems(node, parent, out) {
     for (const child of asList(node[kind])) {
       const m = multiply(parseMatrix(child['@ItemTransform']), parent);
       if (kind === 'TextFrame') {
-        out.frames.push({ id: child['@Self'], storyId: child['@ParentStory'], bounds: boundsOf(child, m) });
+        out.frames.push({
+          id: child['@Self'],
+          storyId: child['@ParentStory'],
+          bounds: boundsOf(child, m),
+          valign: child.TextFramePreference?.['@VerticalJustification'] || 'TopAlign', // TopAlign, CenterAlign, BottomAlign, JustifyAlign
+        });
       } else if (kind === 'Rectangle') {
         const placed = ['PDF', 'Image', 'EPS'].map((k) => asList(child[k])[0]).find(Boolean);
         const link = linkName(placed?.Link?.['@LinkResourceURI']);
@@ -441,7 +462,7 @@ function partsOf(mapping) {
   mapping.ranges.forEach((r, index) => {
     const text = literal(pos, r.start);
     if (hasContent(text)) parts.push({ kind: 'literal', text });
-    parts.push({ kind: 'field', field: r.field, index, ...ordinalOf(mapping, index) });
+    parts.push({ kind: 'field', field: r.field, index, text: example.text.slice(r.start, r.end), ...ordinalOf(mapping, index) });
     pos = r.end;
   });
   const tail = literal(pos, example.text.length);
@@ -500,7 +521,10 @@ function compile(mapping) {
     const isIcon = part.kind === 'field' && FIELDS.get(part.field).match === 'icon';
     const prevIsIcon = k > 0 && parts[k - 1].kind === 'field' && FIELDS.get(parts[k - 1].field).match === 'icon';
     if (!isIcon && !prevIsIcon) source += GAP + ICON_SLOT + GAP;
-    if (isIcon) source += `(?:${AREA_FILLER}(${ICON_RUN})${AREA_FILLER})?`;
+    // Icon: graphics if the example's icon is graphics, else text that works as an icon. Optional either way.
+    if (isIcon) source += `(?:${AREA_FILLER}(${part.text.includes(ICON_CHAR) ? ICON_RUN : MATCHERS.text})${AREA_FILLER})?`;
+    // Optional text: the example's own words, present or not ("add" in "add 7 per person")
+    else if (part.kind === 'field' && FIELDS.get(part.field).match === 'literal') source += `(${literalSource(part.text)})?`;
     else if (part.optionalColumn) source += `(?:${GAP}\\t${GAP}(${MATCHERS[FIELDS.get(part.field).match]}))?`;
     else if (followsTextField(parts, k)) source += `(?:[ \\u2028]+(${MATCHERS[FIELDS.get(part.field).match]}))?`;
     else if (part.kind === 'field') source += `(${MATCHERS[FIELDS.get(part.field).match]})`;
@@ -518,31 +542,54 @@ function trimRange(text, start, end) {
   return [start, end];
 }
 
+/** A pattern's variants (empty when it isn't mapped). */
+const variantsOf = (patternId) => mappings.get(patternId) || [];
+
+/**
+ * Matching order: the most specific variant first, so a line takes the variant that says the most about it.
+ * Number, year and code fields count most (they reject text); then the amount of fixed text. Ties: the order added.
+ */
+function matchOrder(variants) {
+  const strict = new Set(['number', 'year', 'code']);
+  const score = (variant) => partsOf(variant).reduce((n, part) => n + (part.kind === 'field'
+    ? (strict.has(FIELDS.get(part.field).match) ? 1000 : 0)
+    : part.text.length), 0);
+  return variants
+    .map((variant, index) => ({ variant, index, score: score(variant), regex: compile(variant) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+}
+
 function matchAll() {
   discoverPatterns();
   results = new Map();
   for (const pattern of patterns.values()) {
-    const mapping = mappings.get(pattern.id);
-    const regex = mapping && compile(mapping);
+    const variants = variantsOf(pattern.id);
+    const order = matchOrder(variants);
     for (const id of pattern.memberIds) {
       const p = model.paragraphs.get(id);
-      let result = { status: 'unmapped', fields: [] };
-      if (mapping && mapping.exampleId === id) {
-        result = { status: 'example', fields: mapping.ranges.map((r, i) => ({ ...r, ...ordinalOf(mapping, i) })) };
-      } else if (mapping) {
-        const m = regex.exec(p.text);
-        result = m
-          ? {
+      let result = { status: 'unmapped', variant: null, fields: [] };
+      const own = variants.findIndex((v) => v.exampleId === id);
+      if (own >= 0) {
+        const v = variants[own];
+        result = { status: 'example', variant: own, fields: v.ranges.map((r, i) => ({ ...r, ...ordinalOf(v, i) })) };
+      } else if (variants.length) {
+        result = { status: 'flagged', variant: null, fields: [] }; // fits no variant
+        for (const { variant: v, index, regex } of order) {
+          const m = regex.exec(p.text);
+          if (!m) continue;
+          result = {
             status: 'matched',
-            fields: mapping.ranges
+            variant: index,
+            fields: v.ranges
               .map((r, i) => {
-                if (!m.indices[i + 1]) return null; // an optional icon area that isn't there
+                if (!m.indices[i + 1]) return null; // an optional part that isn't there
                 const [s, e] = trimRange(p.text, ...m.indices[i + 1]);
-                return { start: s, end: e, field: r.field, ...ordinalOf(mapping, i) };
+                return { start: s, end: e, field: r.field, ...ordinalOf(v, i) };
               })
               .filter(Boolean),
-          }
-          : { status: 'flagged', fields: [] };
+          };
+          break;
+        }
       }
       results.set(id, result);
     }
@@ -570,7 +617,13 @@ function buildItems() {
       }
       if (!current) continue;
       current.paragraphIds.push(p.id);
-      fields.forEach((f) => current.fields.push({ field: f.field, label: fieldLabel(f.field, f.ordinal, f.count), value: displayText(p, f.start, f.end) }));
+      fields.filter((f) => FIELDS.get(f.field).match !== 'literal').forEach((f) => current.fields.push({
+        field: f.field,
+        label: f.field === 'editable' ? editableLabel(p, f, fields) : fieldLabel(f.field, f.ordinal, f.count),
+        value: displayText(p, f.start, f.end),
+        text: libraryText(p, f.start, f.end),
+        icons: p.icons.filter((x) => x.offset >= f.start && x.offset < f.end).map((x) => x.link),
+      }));
       itemOf.set(p.id, current);
     }
   }
@@ -578,25 +631,123 @@ function buildItems() {
     const groups = new Set(item.fields.map((f) => FIELDS.get(f.field).group));
     item.type = groups.has('wine') ? 'Wine' : groups.has('beer') ? 'Beer' : 'General';
     item.title = itemTitle(item);
+    item.libraryTitle = itemTitle(item, 'text');
   }
 }
 
-/** Name if there is one; otherwise the item's first two text fields (a wine: “Chardonnay | Kessler, California”). */
-function itemTitle(item) {
-  const name = item.fields.find((f) => f.field === 'name');
-  if (name) return name.value;
-  const text = item.fields.filter((f) => FIELDS.get(f.field).match === 'text').slice(0, 2).map((f) => f.value);
-  return text.join(' | ') || item.fields[0]?.value || 'Untitled item';
+/* ==========================================================
+   Menu structure (Rules tab): sections inferred from headers
+   ========================================================== */
+
+const isHeaderStyle = (style) => style === 'HEADER' || style.endsWith(' HEADER');
+const SECTION_GAP = 36; // pt: a content frame joins a header that ends at most this far above it
+
+/** Paragraph text without hidden characters or icons, spaces collapsed. */
+function plainText(text) {
+  return [...text].map((ch) => (HIDDEN_CHARS[ch] || ch === ICON_CHAR ? ' ' : ch)).join('').replace(/\s+/g, ' ').trim();
 }
 
-/** Set the pattern's mapping from this paragraph (it becomes the example). */
+/** Item name: the text before the first tab, without a trailing price. */
+function itemName(p) {
+  return plainText(p.text.split(/[\t\b]/)[0]).replace(/\s*\$?\d+(?:\.\d+)?$/, '') || 'Untitled item';
+}
+
+/**
+ * Pages → sections → items, inferred from the layout (not from Field Mapping):
+ *   - a text frame whose first paragraph is a header style (HEADER, COCKTAIL HEADER) starts a section
+ *   - a content frame belongs to the nearest header frame that ends just above it (within SECTION_GAP)
+ *     and overlaps it horizontally, so a full-width header picks up both columns under it
+ *   - inside a section, a name-style paragraph starts an item; following non-header paragraphs join it
+ *   - frames with no header above them (the disclaimer) aren't in a section
+ * Node ids are slugs of the text (section-starters, item-garlic-knots), numbered when repeated.
+ */
+function inferStructure() {
+  const used = new Map();
+  const slugId = (prefix, text) => {
+    const base = `${prefix}-${text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+    const n = (used.get(base) || 0) + 1;
+    used.set(base, n);
+    return n > 1 ? `${base}-${n}` : base;
+  };
+  const overlaps = (a, b) => a.left < b.right && b.left < a.right;
+  const column = (bounds) => Math.round(bounds.left / 36);
+
+  return model.pages.map((page, index) => {
+    const frames = page.frames.map((f) => ({ ...f, paragraphs: model.storyParagraphs.get(f.storyId) || [] }));
+    const sections = frames
+      .filter((f) => f.paragraphs[0] && isHeaderStyle(f.paragraphs[0].style))
+      .sort((a, b) => column(a.bounds) - column(b.bounds) || a.bounds.top - b.bounds.top)
+      .map((f) => {
+        const title = plainText(f.paragraphs[0].text);
+        return { id: slugId('section', title), title, frame: f, paragraphIds: f.paragraphs.map((p) => p.id), items: [] };
+      });
+
+    for (const f of frames) {
+      if (sections.some((s) => s.frame === f)) continue;
+      const owner = sections
+        .filter((s) => overlaps(s.frame.bounds, f.bounds) && f.bounds.top >= s.frame.bounds.bottom && f.bounds.top - s.frame.bounds.bottom <= SECTION_GAP)
+        .sort((a, b) => b.frame.bounds.bottom - a.frame.bounds.bottom)[0];
+      if (!owner) continue;
+      owner.paragraphIds.push(...f.paragraphs.map((p) => p.id));
+      let item = null;
+      for (const p of f.paragraphs) {
+        if (isNameStyle(p.style)) {
+          const title = itemName(p);
+          item = { id: slugId('item', title), title, paragraphIds: [p.id] };
+          owner.items.push(item);
+        } else if (item && !p.style.includes('HEADER')) {
+          item.paragraphIds.push(p.id);
+        } else {
+          item = null;
+        }
+      }
+    }
+    return { id: `page-${index + 1}`, title: page.label, sections };
+  });
+}
+
+/**
+ * Editable text has no meaning of its own, so it's labelled by the fixed words around it,
+ * up to the nearest field or separator: "14 per person | maximum 300 people" → "maximum … people".
+ */
+function editableLabel(p, f, fields) {
+  const prevEnd = Math.max(0, ...fields.filter((o) => o.end <= f.start).map((o) => o.end));
+  const nextStart = Math.min(p.text.length, ...fields.filter((o) => o.start >= f.end).map((o) => o.start));
+  const before = plainText(p.text.slice(prevEnd, f.start)).split(/[|,;:]/).pop().trim();
+  const after = plainText(p.text.slice(f.end, nextStart)).split(/[|,;:]/)[0].trim();
+  return before || after ? [before, '…', after].filter(Boolean).join(' ') : 'Editable text';
+}
+
+/** Name if there is one; otherwise the item's first two text fields (a wine: “Chardonnay | Kessler, California”).
+    key: 'value' (with hidden-character labels) or 'text' (library text). */
+function itemTitle(item, key = 'value') {
+  const name = item.fields.find((f) => f.field === 'name');
+  if (name) return name[key];
+  const text = item.fields.filter((f) => FIELDS.get(f.field).match === 'text').slice(0, 2).map((f) => f[key]);
+  return text.join(' | ') || item.fields[0]?.[key] || 'Untitled item';
+}
+
+/**
+ * Set a variant's mapping from this paragraph (it becomes that variant's example).
+ * Which variant: the one the paragraph is the example of, else the one it follows;
+ * a paragraph that fits no variant starts a new one, so mapping it never wipes the others.
+ * Returns the variant's index.
+ */
 function teach(paragraphId, ranges) {
   const patternId = patternOf.get(paragraphId);
+  const variants = [...variantsOf(patternId)];
   const sorted = [...ranges].sort((a, b) => a.start - b.start);
-  if (sorted.length) mappings.set(patternId, { exampleId: paragraphId, ranges: sorted });
+  const own = variants.findIndex((v) => v.exampleId === paragraphId);
+  const startNew = newVariantFor === paragraphId;
+  newVariantFor = null;
+  const index = startNew ? variants.length : own >= 0 ? own : results.get(paragraphId)?.variant ?? variants.length;
+  if (sorted.length) variants[index] = { exampleId: paragraphId, ranges: sorted };
+  else variants.splice(index, 1);
+  if (variants.length) mappings.set(patternId, variants);
   else mappings.delete(patternId);
   templateChanged = true;
   refresh();
+  return index;
 }
 
 /* ==========================================================
@@ -613,8 +764,10 @@ function mapSelection(fieldKey) {
   const { start, end } = selection;
   const text = p.text.slice(start, end);
 
-  if (field.match === 'icon' && !new RegExp(`^${ICON_RUN}$`, 'su').test(text)) {
-    say('Select one or more icons (and nothing else) to map an icon group.');
+  // Icon takes inline graphics, or text that works as an icon ("(v, gf)", "NEW") — but not both at once
+  const isTextIcon = field.match === 'icon' && !text.includes(ICON_CHAR);
+  if (field.match === 'icon' && !isTextIcon && !new RegExp(`^${ICON_RUN}$`, 'su').test(text)) {
+    say('Select icons on their own, or text with no icons in it, to map an icon group.');
     return;
   }
   if (field.match !== 'icon' && text.includes(ICON_CHAR)) {
@@ -626,25 +779,32 @@ function mapSelection(fieldKey) {
     say(`The selection includes a hidden character (${HIDDEN_CHARS[marker].label}). Hidden characters mark where GREP styles change, so they sit between fields, not inside one.`);
     return;
   }
-  if (!new RegExp(`^(?:${MATCHERS[field.match]})$`, 'su').test(text)) {
+  if (!new RegExp(`^(?:${isTextIcon ? MATCHERS.text : MATCHERS[field.match]})$`, 'su').test(text)) {
     say(`“${displayText(p, start, end)}” doesn't look like a ${field.label.toLowerCase()} value.`);
     return;
   }
 
-  const kept = results.get(p.id).fields.filter((f) => f.end <= start || f.start >= end);
+  // A new variant starts from nothing; otherwise the line keeps its other fields
+  const startsNew = newVariantFor === p.id;
+  const kept = startsNew ? [] : results.get(p.id).fields.filter((f) => f.end <= start || f.start >= end);
+  const startsVariant = results.get(p.id).status === 'flagged' || startsNew;
   activeParagraphId = p.id;
   activePatternId = patternOf.get(p.id);
   selection = null;
-  teach(p.id, [...kept, { start, end, field: fieldKey }]);
+  const variantIndex = teach(p.id, [...kept, { start, end, field: fieldKey }]);
   const count = patterns.get(activePatternId).memberIds.length;
-  const parts = partsOf(mappings.get(activePatternId));
+  const parts = partsOf(variantsOf(activePatternId)[variantIndex]);
+  const variantNote = startsNew ? ` Started variant ${variantIndex + 1} from this line.`
+    : startsVariant ? ` This line didn't fit the pattern, so it starts variant ${variantIndex + 1}.` : '';
   const guessed = parts.findIndex((part, k) => followsTextField(parts, k));
   const guessNote = guessed > 0
     ? ` ${fieldLabel(parts[guessed - 1].field, parts[guessed - 1].ordinal, parts[guessed - 1].count)} and ${fieldLabel(parts[guessed].field, parts[guessed].ordinal, parts[guessed].count)} are separated only by a space, so where one ends is a guess. A hidden character between them would make it exact.`
     : '';
   const mapped = results.get(p.id).fields.find((f) => f.start === start && f.field === fieldKey);
   const label = mapped ? fieldLabel(fieldKey, mapped.ordinal, mapped.count) : field.label;
-  say(`Mapped “${displayText(p, start, end)}” to ${label}. Applied to ${count} paragraph${count === 1 ? '' : 's'} with this pattern.${guessNote}`);
+  say(field.match === 'literal'
+    ? `Marked “${displayText(p, start, end)}” as optional text: lines in this pattern can have it or not. Applied to ${count} paragraph${count === 1 ? '' : 's'}.`
+    : `Mapped “${displayText(p, start, end)}” to ${label}.${variantNote} Applied to ${count} paragraph${count === 1 ? '' : 's'} with this pattern.${guessNote}`);
 }
 
 function removeField(paragraphId, index) {
@@ -672,18 +832,21 @@ function editText(insert) {
   p.icons = p.icons.filter((i) => i.offset < start || i.offset >= end).map((i) => ({ ...i, offset: move(i.offset) }));
   p.runs = p.runs.map((r) => ({ ...r, start: move(r.start), end: r.end === start ? r.end + insert.length : move(r.end) })).filter((r) => r.end > r.start);
 
-  // An example paragraph carries its mapping with it, to whichever pattern it now belongs to
-  const mapping = mappings.get(oldPatternId);
-  if (mapping?.exampleId === p.id) {
-    mapping.ranges = mapping.ranges
+  // An example paragraph carries its variant with it, to whichever pattern it now belongs to
+  const variants = variantsOf(oldPatternId);
+  const own = variants.findIndex((v) => v.exampleId === p.id);
+  if (own >= 0) {
+    const variant = variants[own];
+    variant.ranges = variant.ranges
       .filter((r) => r.end <= start || r.start >= end || (start >= r.start && end <= r.end))
       .map((r) => (r.end <= start ? r : r.start >= end ? { ...r, start: r.start + delta, end: r.end + delta } : { ...r, end: r.end + delta }));
     const newPatternId = patternIdOf(p);
-    if (newPatternId !== oldPatternId) {
-      mappings.delete(oldPatternId);
-      if (!mappings.has(newPatternId)) mappings.set(newPatternId, mapping);
+    if (newPatternId !== oldPatternId || !variant.ranges.length) {
+      const rest = variants.filter((_, i) => i !== own);
+      if (rest.length) mappings.set(oldPatternId, rest);
+      else mappings.delete(oldPatternId);
+      if (variant.ranges.length) mappings.set(newPatternId, [...variantsOf(newPatternId), variant]);
     }
-    if (!mapping.ranges.length) mappings.delete(newPatternId);
   }
 
   activeParagraphId = p.id;
@@ -715,9 +878,16 @@ function say(text) {
    ========================================================== */
 
 function renderPages() {
-  el.pages.textContent = '';
-  for (const page of model.pages) {
+  renderMenuPages(el.pages);
+  updateActiveClasses();
+}
+
+/** Render every menu page into a container. Field Mapping and the Rules preview both use this. */
+function renderMenuPages(container) {
+  container.textContent = '';
+  model.pages.forEach((page, index) => {
     const pageEl = clone('tpl-menu-page');
+    pageEl.dataset.page = `page-${index + 1}`;
     pageEl.querySelector('.menu-page__label').textContent = page.label;
     pageEl.style.setProperty('--page-width', page.width);
     pageEl.style.setProperty('--page-height', page.height);
@@ -735,13 +905,13 @@ function renderPages() {
     for (const frame of page.frames) {
       const frameEl = clone('tpl-text-frame');
       frameEl.dataset.story = frame.storyId;
+      frameEl.dataset.valign = frame.valign;
       setBox(frameEl, 'frame', frame.bounds);
       for (const p of model.storyParagraphs.get(frame.storyId) || []) frameEl.append(renderParagraph(p));
       sheet.append(frameEl);
     }
-    el.pages.append(pageEl);
-  }
-  updateActiveClasses();
+    container.append(pageEl);
+  });
 }
 
 function setBox(node, prefix, bd) {
@@ -850,8 +1020,8 @@ function renderTabGap(ctx, index, leader, isRightIndent) {
 /** Atoms between `from` and `to`, with mapped fields wrapped in field marks. */
 function renderSpan(parent, ctx, from, to) {
   let pos = from;
-  for (const f of ctx.fields) {
-    if (f.end <= from || f.start >= to) continue;
+  ctx.fields.forEach((f) => {
+    if (f.end <= from || f.start >= to) return;
     const s = Math.max(f.start, from);
     const e = Math.min(f.end, to);
     renderAtoms(parent, ctx, pos, s);
@@ -861,7 +1031,7 @@ function renderSpan(parent, ctx, from, to) {
     renderAtoms(mark, ctx, s, e);
     parent.append(mark);
     pos = e;
-  }
+  });
   renderAtoms(parent, ctx, pos, to);
 }
 
@@ -924,17 +1094,46 @@ function displayText(p, start, end) {
   return out;
 }
 
+/**
+ * Field text for the library: like displayText, but soft returns aren't shown.
+ * A run of soft returns becomes one space, or nothing when a space already sits next to it.
+ */
+function libraryText(p, start, end) {
+  const isSpace = (ch) => ch != null && ch !== SOFT_RETURN && /\s/.test(ch);
+  let out = '';
+  for (let i = start; i < end; i += 1) {
+    if (p.text[i] !== SOFT_RETURN) {
+      out += displayText(p, i, i + 1);
+      continue;
+    }
+    if (p.text[i - 1] === SOFT_RETURN) continue; // already handled with the start of the run
+    let last = i;
+    while (p.text[last + 1] === SOFT_RETURN) last += 1;
+    if (!isSpace(p.text[i - 1]) && !isSpace(p.text[last + 1])) out += ' ';
+  }
+  return out.trim();
+}
+
+/**
+ * Text icons: an Icon field mapped on text, split into its codes for the library.
+ * Outer brackets go, commas split: "(v, gf)" → ["v", "gf"]; "NEW" → ["NEW"].
+ */
+function textIcons(field) {
+  if (field.field !== 'icon' || field.icons.length) return [];
+  return field.text.replace(/^[\s([{]+|[\s)\]}]+$/g, '').split(/\s*,\s*/).filter(Boolean);
+}
+
 /* ==========================================================
    Rendering — pattern list, status, inspector
    ========================================================== */
 
-/** Chips for a pattern: its mapped structure if it has one, otherwise its discovered tokens. */
-function fillPatternChips(list, pattern) {
+/** Chips for a pattern: a variant's mapped structure (the first by default), otherwise its discovered tokens. */
+function fillPatternChips(list, pattern, variant = variantsOf(pattern.id)[0]) {
   list.textContent = '';
-  const mapping = mappings.get(pattern.id);
-  if (mapping) {
-    for (const part of partsOf(mapping)) {
-      if (part.kind === 'field') list.append(patternPart('field', fieldLabel(part.field, part.ordinal, part.count), part.field));
+  if (variant) {
+    for (const part of partsOf(variant)) {
+      if (part.kind === 'field' && FIELDS.get(part.field).match === 'literal') list.append(patternPart('optional', `${part.text.trim()}?`, part.field));
+      else if (part.kind === 'field') list.append(patternPart('field', fieldLabel(part.field, part.ordinal, part.count), part.field));
       else literalPieces(part.text).forEach((piece) => list.append(patternPart(piece.kind, piece.text)));
     }
     return;
@@ -1002,7 +1201,9 @@ function renderPatternList() {
       let state = 'mapped';
       if (!mappings.has(pattern.id)) state = 'unmapped';
       else if (flagged) state = 'flagged';
-      statusEl.textContent = { mapped: 'Mapped', unmapped: 'Not mapped', flagged: `${flagged} don't fit` }[state];
+      const count = variantsOf(pattern.id).length;
+      const variantsNote = count > 1 ? ` · ${count} variants` : '';
+      statusEl.textContent = { mapped: 'Mapped', unmapped: 'Not mapped', flagged: `${flagged} don't fit` }[state] + variantsNote;
       statusEl.classList.add(`pattern-row__status--${state}`);
       button.setAttribute('aria-label', `${style} pattern, ${pattern.memberIds.length} paragraphs, ${statusEl.textContent}`);
       rows.append(row);
@@ -1039,7 +1240,7 @@ function renderInspector() {
 
   const result = results.get(p.id);
   const pattern = patterns.get(patternOf.get(p.id));
-  const mapping = mappings.get(pattern.id);
+  const variants = variantsOf(pattern.id);
   inspector('style').textContent = p.style;
   const statusEl = inspector('status');
   statusEl.className = `pattern-status pattern-status--${result.status}`;
@@ -1055,18 +1256,41 @@ function renderInspector() {
   el.inspectorSelection.hidden = !hasSelection;
   if (hasSelection) inspector('selection').textContent = `“${displayText(p, selection.start, selection.end)}”`;
 
-  // Pattern
-  fillPatternChips(inspector('pattern'), pattern);
+  // Pattern: its discovered structure when unmapped, else one row per variant
   const { fit } = patternCounts(pattern);
   const n = pattern.memberIds.length;
-  if (mapping) {
-    const example = model.paragraphs.get(mapping.exampleId);
-    inspector('pattern-meta').textContent = `Mapped from “${displayText(example, 0, example.text.length)}”. ${fit} of ${n} paragraph${n === 1 ? '' : 's'} fit.`;
+  const tokens = inspector('pattern');
+  tokens.hidden = variants.length > 0;
+  if (!variants.length) fillPatternChips(tokens, pattern);
+  const variantList = inspector('variants');
+  variantList.textContent = '';
+  variantList.hidden = !variants.length;
+  variants.forEach((v, i) => {
+    const row = clone('tpl-variant');
+    row.dataset.variant = i;
+    row.classList.toggle('variant--current', result.variant === i);
+    const fitHere = pattern.memberIds.filter((id) => results.get(id).variant === i).length;
+    row.querySelector('.variant__name').textContent = variants.length > 1 ? `Variant ${i + 1}` : 'Mapped';
+    row.querySelector('.variant__meta').textContent = `${fitHere} fit`;
+    fillPatternChips(row.querySelector('.pattern'), pattern, v);
+    const example = model.paragraphs.get(v.exampleId);
+    row.querySelector('.variant__example').textContent = `Example: “${displayText(example, 0, example.text.length)}”`;
+    row.querySelector('[data-action="go-to-example"]').hidden = v.exampleId === p.id;
+    variantList.append(row);
+  });
+  if (variants.length) {
+    const across = variants.length > 1 ? ` across ${variants.length} variants` : '';
+    const note = newVariantFor === p.id ? ` Your next mapping in this line starts variant ${variants.length + 1}.`
+      : result.status === 'flagged' ? ' This line fits no variant: map a field in it to add a variant.' : '';
+    inspector('pattern-meta').textContent = `${fit} of ${n} paragraph${n === 1 ? '' : 's'} fit${across}.${note}`;
   } else {
     inspector('pattern-meta').textContent = `${n} paragraph${n === 1 ? '' : 's'} share this pattern. Select text and choose a field type to map it.`;
   }
-  el.inspectorBody.querySelector('[data-action="go-to-example"]').hidden = !mapping || result.status === 'example';
-  el.inspectorBody.querySelector('[data-action="clear-mapping"]').hidden = !mapping;
+  el.inspectorBody.querySelector('[data-action="clear-mapping"]').hidden = !variants.length;
+  // A line that follows a variant can still start its own (fields that a looser variant matched wrongly)
+  const newVariant = el.inspectorBody.querySelector('[data-action="new-variant"]');
+  newVariant.hidden = result.status !== 'matched';
+  newVariant.textContent = newVariantFor === p.id ? 'Cancel new variant' : 'New variant from this line';
 
   // Fields
   const list = inspector('fields');
@@ -1104,68 +1328,221 @@ function renderInspector() {
    ========================================================== */
 
 const ITEM_TYPES = ['General', 'Beer', 'Wine'];
+const CARD_FIELDS = new Set(['name', 'price', 'description', 'icon']); // shown in the card's own slots
+const iconSrc = (link) => ASSET_FOLDER + link.replace(/\.(ai|pdf|eps)$/i, '.png');
+const assetName = (link) => link.replace(/\.\w+$/, '');
+const tagFor = (title) => `#${title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
-/** Columns for a type: field labels in reading order (the order they appear in items),
-    merged across items. Name is left out: it's already the Item column. */
-function libraryColumns(list) {
-  const columns = [];
-  for (const item of list) {
-    let after = -1;
-    for (const f of item.fields) {
-      if (f.field === 'name') continue;
-      let index = columns.findIndex((c) => c.label === f.label);
-      if (index === -1) {
-        columns.splice(after + 1, 0, { label: f.label, field: f.field });
-        index = after + 1;
-      }
-      after = Math.max(after, index);
-    }
-  }
-  return columns;
-}
-
+/**
+ * Library, built from the current mapping:
+ *   - menu content: one card per item (buildItems), grouped by section (inferStructure) or item type
+ *   - icons: each icon file used in a mapped icon field, grouped by the field's label (Icon group 1, 2…)
+ *   - images: the page backgrounds
+ * Filtering (content type, search) is in setup.js and re-run after each render.
+ */
 function renderLibrary() {
   el.libraryGroups.textContent = '';
   el.libraryEmpty.hidden = items.length > 0;
-  el.librarySummary.textContent = items.length
-    ? `${items.length} items from ${ITEM_TYPES.map((t) => [t, items.filter((i) => i.type === t).length]).filter(([, n]) => n).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(', ')}`
-    : '';
 
-  for (const type of ITEM_TYPES) {
-    const list = items.filter((i) => i.type === type);
-    if (!list.length) continue;
-    const group = clone('tpl-library-group');
-    group.querySelector('.library-group__title').textContent = type;
-    group.querySelector('.library-group__count').textContent = list.length;
-    const columns = libraryColumns(list);
+  const sectionOf = new Map();
+  const sections = inferStructure().flatMap((page) => page.sections);
+  sections.forEach((section) => section.paragraphIds.forEach((id) => sectionOf.set(id, section)));
+  const itemSection = (item) => sectionOf.get(item.paragraphIds[0]);
 
-    const headRow = group.querySelector('.library-table__head-row');
-    for (const col of columns) {
-      const th = clone('tpl-library-head-cell');
-      th.dataset.field = col.field;
-      th.textContent = col.label;
-      headRow.insertBefore(th, headRow.lastElementChild);
-    }
-
-    const body = group.querySelector('.library-table__body');
-    for (const item of list) {
-      const row = clone('tpl-library-row');
-      row.dataset.item = item.id;
-      row.querySelector('.library-table__title').textContent = item.title;
-      const action = row.lastElementChild;
-      for (const col of columns) {
-        const td = clone('tpl-library-cell');
-        // A label can repeat within an item (e.g. a Price on an add-on line that joined it)
-        const values = item.fields.filter((f) => f.label === col.label).map((f) => f.value);
-        td.textContent = values.join(' · ');
-        if (!values.length) td.classList.add('library-table__cell--empty');
-        if (values.length > 1) td.classList.add('library-table__cell--multiple');
-        row.insertBefore(td, action);
-      }
-      body.append(row);
-    }
-    el.libraryGroups.append(group);
+  // Menu content
+  const groups = el.libraryGroupBy.value === 'type'
+    ? ITEM_TYPES.map((type) => ({ title: type, tag: '', list: items.filter((i) => i.type === type) }))
+    : [
+      ...sections.map((section) => ({ title: section.title, tag: tagFor(section.title), list: items.filter((i) => itemSection(i) === section) })),
+      { title: 'No section', tag: '', list: items.filter((i) => !itemSection(i)) },
+    ];
+  for (const group of groups) {
+    if (!group.list.length) continue;
+    const sectionEl = librarySection(group.title, group.tag, group.list.length);
+    group.list.forEach((item) => sectionEl.querySelector('.library-grid').append(itemCard(item, itemSection(item))));
+    el.libraryGroups.append(sectionEl);
   }
+
+  // Icons: label → link → number of items using it
+  const iconGroups = new Map();
+  for (const item of items) {
+    for (const f of item.fields.filter((x) => x.field === 'icon')) {
+      const label = f.label === 'Icon group' ? 'Icons' : f.label;
+      if (!iconGroups.has(label)) iconGroups.set(label, new Map());
+      const used = iconGroups.get(label);
+      new Set(f.icons).forEach((link) => used.set(link, (used.get(link) || 0) + 1));
+    }
+  }
+  for (const [label, used] of [...iconGroups].sort(([a], [b]) => a.localeCompare(b))) {
+    const sectionEl = librarySection(label, '', used.size);
+    for (const [link, count] of used) {
+      sectionEl.querySelector('.library-grid').append(assetCard('icon', iconSrc(link), assetName(link), `Used on ${count} item${count === 1 ? '' : 's'}`, ['Icon', label]));
+    }
+    el.libraryGroups.append(sectionEl);
+  }
+
+  // Images: page backgrounds
+  const backgrounds = model.pages.flatMap((page) => page.art.slice(0, 1).map((art) => ({ page, art })));
+  if (backgrounds.length) {
+    const sectionEl = librarySection('Backgrounds', '#backgrounds', backgrounds.length);
+    backgrounds.forEach(({ page, art }) => {
+      const file = WEB_ASSET_FOR_LINK[art.link];
+      sectionEl.querySelector('.library-grid').append(assetCard('image', ASSET_FOLDER + file, assetName(file), page.label, ['Image', '#backgrounds']));
+    });
+    el.libraryGroups.append(sectionEl);
+  }
+
+  const iconCount = [...iconGroups.values()].reduce((n, used) => n + used.size, 0);
+  el.librarySummary.textContent = `${items.length} item${items.length === 1 ? '' : 's'} · ${iconCount} icon${iconCount === 1 ? '' : 's'} · ${backgrounds.length} image${backgrounds.length === 1 ? '' : 's'}`;
+
+  filterLibrary(); // setup.js
+
+  if (flyoutItemId && !items.some((i) => i.id === flyoutItemId)) closeItemFlyout();
+  markFlyoutCard();
+}
+
+function librarySection(title, tag, count) {
+  const section = clone('tpl-library-section');
+  section.querySelector('.library-section__name').textContent = title;
+  section.querySelector('.library-section__tag').textContent = tag;
+  section.querySelector('.library-section__count').textContent = count;
+  return section;
+}
+
+function itemCard(item, section) {
+  const card = clone('tpl-library-item-card');
+  card.dataset.item = item.id;
+  const values = (field) => item.fields.filter((f) => f.field === field).map((f) => f.text).filter(Boolean);
+
+  card.querySelector('.library-card__title').textContent = item.libraryTitle;
+  card.querySelector('.library-card__price').textContent = values('price').join(' · ');
+  const description = card.querySelector('.library-card__description');
+  description.textContent = values('description').join(' ');
+  description.hidden = !description.textContent;
+
+  const list = card.querySelector('.library-card__fields');
+  for (const f of item.fields.filter((x) => !CARD_FIELDS.has(x.field))) {
+    const row = clone('tpl-library-field');
+    row.dataset.field = f.field;
+    row.querySelector('.library-card__field-name').textContent = f.label;
+    row.querySelector('.library-card__field-value').textContent = f.text;
+    list.append(row);
+  }
+  list.hidden = !list.children.length;
+
+  const icons = card.querySelector('.library-card__icons');
+  [...new Set(item.fields.flatMap((f) => f.icons))].forEach((link) => {
+    const img = clone('tpl-library-card-icon');
+    img.src = iconSrc(link);
+    img.alt = assetName(link);
+    img.title = img.alt;
+    icons.append(img);
+  });
+  item.fields.flatMap(textIcons).forEach((code) => {
+    const chip = clone('tpl-library-card-icon-text');
+    chip.textContent = code;
+    icons.append(chip);
+  });
+  icons.hidden = !icons.children.length;
+
+  item.libraryTags = [item.type === 'General' ? 'Menu item' : item.type, ...(section ? [tagFor(section.title)] : [])];
+  fillTags(card, item.libraryTags);
+  return card;
+}
+
+/* ---------- ItemFlyout: edit one library item ---------- */
+let flyoutItemId = null;
+
+function openItemFlyout(itemId) {
+  const item = items.find((i) => i.id === itemId);
+  if (!item) return;
+  flyoutItemId = itemId;
+  el.flyoutTitle.textContent = item.libraryTitle;
+
+  el.flyoutTags.textContent = '';
+  fillTags(el.flyout, item.libraryTags);
+
+  // One row per mapped field; icon fields are shown below, not edited
+  el.flyoutFields.textContent = '';
+  item.fields.forEach((f, index) => {
+    if (f.field === 'icon') return;
+    const row = clone(f.field === 'description' ? 'tpl-flyout-field-long' : 'tpl-flyout-field');
+    row.querySelector('.form-field__label').textContent = f.label;
+    const input = row.querySelector('.input');
+    input.value = f.text;
+    input.dataset.index = index;
+    el.flyoutFields.append(row);
+  });
+
+  el.flyoutIcons.textContent = '';
+  [...new Set(item.fields.flatMap((f) => f.icons))].forEach((link) => {
+    const img = clone('tpl-library-card-icon');
+    img.src = iconSrc(link);
+    img.alt = assetName(link);
+    img.title = img.alt;
+    el.flyoutIcons.append(img);
+  });
+  item.fields.flatMap(textIcons).forEach((code) => {
+    const chip = clone('tpl-library-card-icon-text');
+    chip.textContent = code;
+    el.flyoutIcons.append(chip);
+  });
+  el.flyoutIconsSection.hidden = !el.flyoutIcons.children.length;
+
+  el.flyout.hidden = false;
+  el.libraryView.classList.add('library-view--flyout-open');
+  markFlyoutCard();
+  el.flyoutFields.querySelector('.input')?.focus();
+}
+
+function closeItemFlyout({ returnFocus = false } = {}) {
+  if (!flyoutItemId) return;
+  const id = flyoutItemId;
+  flyoutItemId = null;
+  el.flyout.hidden = true;
+  el.libraryView.classList.remove('library-view--flyout-open');
+  markFlyoutCard();
+  if (returnFocus) el.libraryGroups.querySelector(`[data-item="${id}"] .library-card__title`)?.focus();
+}
+
+function markFlyoutCard() {
+  el.libraryGroups.querySelectorAll('.library-card--item').forEach((card) => {
+    card.classList.toggle('library-card--selected', card.dataset.item === flyoutItemId);
+  });
+}
+
+/** Save: write the edited text back to the item (in memory only) and re-render the cards. */
+function saveItemFlyout(event) {
+  event.preventDefault();
+  const item = items.find((i) => i.id === flyoutItemId);
+  el.flyoutFields.querySelectorAll('.input').forEach((input) => {
+    item.fields[input.dataset.index].text = input.value.trim();
+  });
+  item.libraryTitle = itemTitle(item, 'text');
+  closeItemFlyout();
+  renderLibrary();
+  el.libraryGroups.querySelector(`[data-item="${item.id}"] .library-card__title`)?.focus();
+  say(`Saved ${item.libraryTitle}.`);
+}
+
+function assetCard(kind, src, name, meta, tags) {
+  const card = clone('tpl-library-asset-card');
+  card.dataset.kind = kind;
+  card.classList.add(`library-card--${kind}`);
+  card.querySelector('.library-card__thumb').src = src;
+  card.querySelector('.library-card__name').textContent = name;
+  card.querySelector('.library-card__meta').textContent = meta;
+  fillTags(card, tags);
+  return card;
+}
+
+function fillTags(card, tags) {
+  const list = card.querySelector('.tag-list');
+  tags.forEach((text) => {
+    const tag = clone('tpl-tag');
+    tag.textContent = text;
+    list.append(tag);
+  });
 }
 
 function showView(view) {
@@ -1175,7 +1552,9 @@ function showView(view) {
     tab.classList.toggle('project-tabs__tab--active', active);
     tab.setAttribute('aria-selected', String(active));
   });
+  if (view !== 'library') closeItemFlyout();
   if (view === 'library') renderLibrary();
+  if (view === 'rules') renderRulesView(); // setup.js
 }
 
 function refresh() {
@@ -1237,10 +1616,16 @@ function readSelection() {
     while (end > start && (isIgnorable(p.text[end - 1]) || HIDDEN_CHARS[p.text[end - 1]])) end -= 1;
   }
 
-  selection = { paragraphId: p.id, start, end, raw };
-  if (activeParagraphId !== p.id) {
-    activeParagraphId = p.id;
-    activePatternId = patternOf.get(p.id);
+  setSelection(p.id, start, end, raw);
+}
+
+/** Make a range the selection and point the inspector at its paragraph. */
+function setSelection(paragraphId, start, end, raw = { start, end }) {
+  selection = { paragraphId, start, end, raw };
+  if (newVariantFor !== paragraphId) newVariantFor = null;
+  if (activeParagraphId !== paragraphId) {
+    activeParagraphId = paragraphId;
+    activePatternId = patternOf.get(paragraphId);
     updateActiveClasses();
     renderPatternList();
   }
@@ -1259,6 +1644,7 @@ function updateActiveClasses() {
 }
 
 function goToParagraph(id) {
+  if (newVariantFor !== id) newVariantFor = null;
   activeParagraphId = id;
   activePatternId = patternOf.get(id);
   selection = null;
@@ -1279,9 +1665,8 @@ el.patternGroups.addEventListener('click', (event) => {
   const row = event.target.closest('.pattern-row');
   if (!row) return;
   const pattern = patterns.get(row.dataset.pattern);
-  const mapping = mappings.get(pattern.id);
-  // Go to the first paragraph that needs attention: one that doesn't fit, else the example, else the first
-  const target = pattern.memberIds.find((id) => results.get(id).status === 'flagged') || mapping?.exampleId || pattern.memberIds[0];
+  // Go to the first paragraph that needs attention: one that doesn't fit, else the first example, else the first
+  const target = pattern.memberIds.find((id) => results.get(id).status === 'flagged') || variantsOf(pattern.id)[0]?.exampleId || pattern.memberIds[0];
   goToParagraph(target);
 });
 
@@ -1313,9 +1698,22 @@ el.inspectorBody.addEventListener('click', (event) => {
     mappings.delete(patternId);
     templateChanged = true;
     refresh();
-    say('Cleared the mapping for this pattern.');
-  } else if (action === 'go-to-example' && mappings.has(patternId)) {
-    goToParagraph(mappings.get(patternId).exampleId);
+    say('Cleared the mapping for this pattern, all variants.');
+  } else if (action === 'go-to-example') {
+    const variant = variantsOf(patternId)[Number(event.target.closest('.variant').dataset.variant)];
+    if (variant) goToParagraph(variant.exampleId);
+  } else if (action === 'new-variant') {
+    newVariantFor = newVariantFor === activeParagraphId ? null : activeParagraphId;
+    renderInspector();
+    say(newVariantFor ? 'Select text in this line and choose a field type: it starts a new variant, from nothing.' : 'Cancelled the new variant.');
+  } else if (action === 'remove-variant') {
+    const index = Number(event.target.closest('.variant').dataset.variant);
+    const rest = variantsOf(patternId).filter((_, i) => i !== index);
+    if (rest.length) mappings.set(patternId, rest);
+    else mappings.delete(patternId);
+    templateChanged = true;
+    refresh();
+    say(`Removed variant ${index + 1}. Lines that followed it now try the other variants.`);
   }
 });
 
@@ -1329,17 +1727,24 @@ el.nextFlagged.addEventListener('click', () => {
 el.tabs.forEach((tab) => tab.addEventListener('click', () => showView(tab.dataset.view)));
 
 el.libraryGroups.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-action="show-on-menu"]');
-  if (!button) return;
-  const item = items.find((i) => i.id === button.closest('.library-table__row').dataset.item);
-  showView('mapping');
-  goToParagraph(item.paragraphIds[0]);
+  const button = event.target.closest('[data-action="edit-item"]');
+  if (button) openItemFlyout(button.closest('.library-card').dataset.item);
 });
+
+el.flyout.addEventListener('click', (event) => {
+  if (event.target.closest('[data-action="close-flyout"]')) closeItemFlyout({ returnFocus: true });
+});
+el.flyoutForm.addEventListener('submit', saveItemFlyout);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && flyoutItemId) closeItemFlyout({ returnFocus: true });
+});
+
+el.libraryGroupBy.addEventListener('change', renderLibrary);
 
 el.zoom.addEventListener('change', () => document.documentElement.style.setProperty('--zoom', el.zoom.value));
 el.reset.addEventListener('click', resetAll);
 el.updateTemplate.addEventListener('click', () => say('Update Template isn’t built yet. It would write these patterns back to the source file as GREP styles and field tokens.'));
-el.loadLibrary.addEventListener('click', () => say(`Load Content into Library isn’t built yet. It would send ${items.length} items to the library. Project Libraries shows what they'd be.`));
+el.loadLibrary.addEventListener('click', () => say(`Load Content into Library isn’t built yet. It would send ${items.length} items to the library. The Library tab shows what they'd be.`));
 
 el.fieldSearch.addEventListener('input', () => {
   const q = el.fieldSearch.value.trim().toLowerCase();
