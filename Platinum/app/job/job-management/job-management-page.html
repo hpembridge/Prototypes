@@ -36,6 +36,9 @@
   <link rel="stylesheet" href="shipping-distribution-management.component.css" />
   <link rel="stylesheet" href="job-management-page.css" />
 
+  <!-- Linked Jobs flyout: reuses the Shipment Tracker flyout's styles as-is -->
+  <link rel="stylesheet" href="../../customer/customer-jobs-page/shipment-tracker.css" />
+
   <!-- Duplicate Job flyout (app/job/create-new-job) -->
   <link rel="stylesheet" href="../create-new-job/detail-edit-modal.css" />
   <link rel="stylesheet" href="../create-new-job/proof-contacts-modal.css" />
@@ -217,6 +220,7 @@
                     <button class="btn-secondary" type="button" data-open-aside="jobContacts">Job Contacts</button>
                     <button class="btn-secondary" type="button" data-open-aside="activityLog">Activity Log</button>
                     <button class="btn-secondary" type="button" data-open-aside="billingInfo">Billing Details</button>
+                    <button class="btn-secondary" type="button" data-open-linked-jobs>Linked Jobs</button>
                   </div>
                   <p class="job-header-modified type-body-sm">Last modified by <span data-field="job.lastModifiedBy"></span> on <span data-field="job.lastModifiedOn"></span></p>
                 </div>
@@ -555,6 +559,184 @@
               </div>
             </div>
           </div>
+
+          <!-- ══ LinkedJobsFlyout (new work) ═════════════════════════════
+               Groups this job with other jobs. Same flow and layout as the
+               ShipmentTrackerFlyout (customer jobs page), with linked-jobs
+               wording; this job is pinned to the group and can't be removed.
+               Shell: Core <aside-flyout> (.aside-*).
+               HTML: this block + #linkedJobTemplate
+               CSS:  ../../customer/customer-jobs-page/shipment-tracker.css
+                     (+ shared .aside-*, .form-*, .btn-*, .pill)
+               JS:   linked-jobs.js
+               ═══════════════════════════════════════════════════════════════ -->
+          <div class="aside-overlay" id="modal-linkedJobs" onclick="handleOverlayClick(event, 'linkedJobs')">
+            <div class="aside-panel st-panel" role="dialog" aria-modal="true" aria-labelledby="lj-title">
+
+              <div class="aside-header">
+                <div class="aside-header-content">
+                  <span class="modal-title" id="lj-title">Linked Jobs</span>
+                </div>
+                <button type="button" class="aside-close" onclick="closeModal('linkedJobs')" aria-label="Close panel">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+
+              <div class="aside-body st-body">
+                <div class="form-stack">
+
+                  <!-- GroupNameField -->
+                  <div class="form-group">
+                    <label class="form-label" for="lj-name">Group Name</label>
+                    <input class="form-input" id="lj-name" type="text" placeholder="e.g. Spring Menu Rollout" autocomplete="off" />
+                  </div>
+
+                  <!-- ══ HostNotice: shows during Review when other customers' jobs were found ══ -->
+                  <div class="st-host-notice" id="lj-multi" hidden>
+                    <!-- MultiCustomerNotice -->
+                    <div class="st-notice" id="lj-notice-multi" role="alert">
+                      <h4 class="st-notice__title"><i class="fa-regular fa-triangle-exclamation"></i> Multiple Customers Detected</h4>
+                      <!-- HostPicker -->
+                      <div class="form-group host-picker">
+                        <label class="form-label" for="lj-host-review">Keep group under</label>
+                        <select class="form-select" id="lj-host-review" aria-describedby="lj-host-review-help"></select>
+                        <p class="form-help" id="lj-host-review-help">Choosing another customer moves this group to their account.</p>
+                      </div>
+                    </div>
+                    <!-- SingleCustomerNotice -->
+                    <div class="st-notice st-notice--success is-inactive" id="lj-notice-single" role="status">
+                      <h4 class="st-notice__title"><i class="fa-regular fa-circle-check"></i> All jobs belong to current customer</h4>
+                      <p class="st-notice__text">This group stays with <span data-lj="currentName"></span>.</p>
+                    </div>
+                  </div>
+                  <!-- ══ /HostNotice ══ -->
+
+                  <!-- ══ BulkJobEntry ══ -->
+                  <div class="form-group bulk-entry" id="lj-entry">
+                    <label class="form-label" for="lj-paste">Link jobs by number</label>
+                    <textarea class="form-input bulk-entry__textarea" id="lj-paste" aria-describedby="lj-paste-help"
+                      placeholder="e.g. 118392, 118381, 118388"></textarea>
+                    <div class="bulk-entry__meta">
+                      <p class="form-help" id="lj-paste-help">Enter one or more. Separate with commas, spaces, or line breaks.</p>
+                      <span class="bulk-entry__count" id="lj-paste-count">0 job numbers</span>
+                    </div>
+                    <!-- Shown only while the field has text -->
+                    <div class="bulk-entry__actions" id="lj-paste-actions" hidden>
+                      <button class="btn-secondary" type="button" id="lj-paste-clear">Clear</button>
+                      <button class="btn-primary" type="button" id="lj-paste-add" disabled>Add All</button>
+                    </div>
+                  </div>
+                  <!-- ══ /BulkJobEntry ══ -->
+
+                  <!-- ══ BulkJobReview (replaces BulkJobEntry when the pasted list needs a decision) ══ -->
+                  <div class="bulk-review" id="lj-review" hidden>
+                    <div class="bulk-review__header">
+                      <h3 class="bulk-review__title">Review</h3>
+                      <button class="link-btn" type="button" id="lj-review-edit">Edit list</button>
+                    </div>
+
+                    <ul class="review-summary">
+                      <li class="review-summary__item review-summary__item--ready" id="lj-sum-ready">
+                        <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> ready to link</span>
+                          <span class="review-summary__detail">From <span data-lj="currentShortName"></span></span>
+                        </span>
+                        <label class="add-toggle">
+                          <input type="checkbox" id="lj-toggle-ready" checked />
+                          <span>Add</span>
+                        </label>
+                      </li>
+                      <li class="review-summary__item review-summary__item--other" id="lj-sum-other">
+                        <i class="fa-regular fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> from other customers</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                        <label class="add-toggle">
+                          <input type="checkbox" id="lj-toggle-other" checked />
+                          <span>Add</span>
+                        </label>
+                      </li>
+                      <li class="review-summary__item review-summary__item--error" id="lj-sum-missing">
+                        <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> not found</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                      </li>
+                      <li class="review-summary__item review-summary__item--skipped" id="lj-sum-dupe">
+                        <i class="fa-regular fa-circle-minus" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> already linked</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                      </li>
+                    </ul>
+
+                    <div class="bulk-review__actions">
+                      <button class="btn-primary" type="button" id="lj-review-add">Add 0</button>
+                    </div>
+                  </div>
+                  <!-- ══ /BulkJobReview ══ -->
+
+                  <!-- ══ GroupHostBar: shows once the group holds jobs from more than one customer ══ -->
+                  <div class="host-bar" id="lj-host-bar" hidden>
+                    <div class="host-bar__text">
+                      <span class="host-bar__label">Group under</span>
+                      <span class="host-bar__name" id="lj-host-name"></span>
+                      <span class="host-bar__meta" id="lj-host-meta"></span>
+                    </div>
+                    <button class="btn-secondary" type="button" id="lj-host-change">Change customer</button>
+                    <!-- HostPicker (inline, shown by "Change customer") -->
+                    <div class="form-group host-picker" id="lj-host-edit" hidden>
+                      <label class="form-label" for="lj-host-bar-select">Keep group under</label>
+                      <select class="form-select" id="lj-host-bar-select" aria-describedby="lj-host-bar-help"></select>
+                      <p class="form-help" id="lj-host-bar-help">Choosing another customer moves this group to their account.</p>
+                    </div>
+                  </div>
+                  <!-- ══ /GroupHostBar ══ -->
+
+                  <!-- ══ LinkedJobList ══ -->
+                  <div class="st-jobs">
+                    <div class="job-search" role="search">
+                      <i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+                      <input class="form-input" type="search" id="lj-job-search" placeholder="Search linked jobs"
+                        aria-label="Search linked jobs" autocomplete="off" />
+                    </div>
+                    <!-- Rows cloned from #linkedJobTemplate. Angular: @for over linked jobs -->
+                    <ul class="tracker-jobs" id="lj-job-list" aria-label="Linked jobs"></ul>
+                    <p class="tracker-jobs__empty" id="lj-job-empty">No other jobs linked yet. Enter job numbers above to link them to this job.</p>
+                    <p class="tracker-jobs__empty" id="lj-job-nomatch" hidden>No jobs match “<span data-query></span>”.</p>
+                  </div>
+                  <!-- ══ /LinkedJobList ══ -->
+                </div>
+              </div>
+
+              <div class="aside-footer st-footer">
+                <button class="btn-secondary" type="button" onclick="closeModal('linkedJobs')">Cancel</button>
+                <button class="btn-primary" type="button" id="lj-submit" disabled>Save Links</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linked job row: one per job. "This job" marks the page's job (no
+               remove button); the customer pill shows for jobs that aren't
+               from the group's customer. -->
+          <template id="linkedJobTemplate">
+            <li class="tracker-job">
+              <div class="tracker-job__main">
+                <span class="tracker-job__number" data-job-number></span>
+                <span class="tracker-job__name" data-job-name></span>
+                <span class="pill pill-info" data-job-current hidden>This job</span>
+                <span class="pill pill-warning" data-job-customer hidden></span>
+              </div>
+              <button class="icon-btn" type="button" data-job-remove aria-label="Unlink job">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </li>
+          </template>
+          <!-- ══ /LinkedJobsFlyout ══ -->
 
           <!-- Edit Job Information -->
           <div class="aside-overlay" id="modal-editJob" onclick="handleOverlayClick(event, 'editJob')">
@@ -932,6 +1114,7 @@
   <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
   <script src="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.js"></script>
   <script src="job-management-page.js"></script>
+  <script src="linked-jobs.js"></script>
   <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
@@ -955,6 +1138,14 @@
     .job-header-customer in job-management-page.css (new; not in Core). Job Contacts aside is a read-only stand-in for
     <job-contacts-manager>. Duplicate Job opens the redesigned
     flyout from app/job/create-new-job (new work, not Core's aside).
+    Linked Jobs → #modal-linkedJobs + #linkedJobTemplate / linked-jobs.js
+    (new work, not in Core). Same flow as the customer jobs page's
+    ShipmentTrackerFlyout and styled by its shipment-tracker.css; ids use
+    an lj- prefix. If linked jobs replaces the tracker flow, the .st-* /
+    .tracker-* classes become the shared names for both. Simulated in JS:
+    job-number lookup, the review step, the group's customer, and saving
+    (kept in memory so reopening shows the saved group). In Angular this
+    is component state + an API call to save the group.
   ═══════════════════════════════════════════════════════════════════ -->
 </body>
 </html>

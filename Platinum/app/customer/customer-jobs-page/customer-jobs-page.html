@@ -556,133 +556,135 @@
               </div>
 
               <div class="aside-body st-body">
+                <div class="form-stack">
 
-                <!-- TrackerNameField -->
-                <div class="form-group">
-                  <label class="form-label" for="st-name">Tracker Name</label>
-                  <input class="form-input" id="st-name" type="text" placeholder="e.g. Spring Menu Rollout" autocomplete="off" />
-                </div>
+                  <!-- TrackerNameField -->
+                  <div class="form-group">
+                    <label class="form-label" for="st-name">Tracker Name</label>
+                    <input class="form-input" id="st-name" type="text" placeholder="e.g. Spring Menu Rollout" autocomplete="off" />
+                  </div>
 
-                <!-- ══ HostNotice: shows during Review when other customers' jobs were found.
-                     Both variants share one grid cell so swapping them never shifts the UI. ══ -->
-                <div class="st-host-notice" id="st-multi" hidden>
-                  <!-- MultiCustomerNotice -->
-                  <div class="st-notice" id="st-notice-multi" role="alert">
-                    <h4 class="st-notice__title"><i class="fa-regular fa-triangle-exclamation"></i> Multiple Customers Detected</h4>
-                    <!-- HostPicker -->
-                    <div class="host-picker">
-                      <label class="form-label" for="st-host-review">Host tracker under</label>
-                      <select class="form-select" id="st-host-review" aria-describedby="st-host-review-help"></select>
-                      <p class="st-helper" id="st-host-review-help">Choosing another customer moves this tracker to their account.</p>
+                  <!-- ══ HostNotice: shows during Review when other customers' jobs were found.
+                       Both variants share one grid cell so swapping them never shifts the UI. ══ -->
+                  <div class="st-host-notice" id="st-multi" hidden>
+                    <!-- MultiCustomerNotice -->
+                    <div class="st-notice" id="st-notice-multi" role="alert">
+                      <h4 class="st-notice__title"><i class="fa-regular fa-triangle-exclamation"></i> Multiple Customers Detected</h4>
+                      <!-- HostPicker -->
+                      <div class="form-group host-picker">
+                        <label class="form-label" for="st-host-review">Host tracker under</label>
+                        <select class="form-select" id="st-host-review" aria-describedby="st-host-review-help"></select>
+                        <p class="form-help" id="st-host-review-help">Choosing another customer moves this tracker to their account.</p>
+                      </div>
+                    </div>
+                    <!-- SingleCustomerNotice -->
+                    <div class="st-notice st-notice--success is-inactive" id="st-notice-single" role="status">
+                      <h4 class="st-notice__title"><i class="fa-regular fa-circle-check"></i> All jobs belong to current customer</h4>
+                      <p class="st-notice__text">This tracker stays with <span data-st="currentName"></span>.</p>
                     </div>
                   </div>
-                  <!-- SingleCustomerNotice -->
-                  <div class="st-notice st-notice--success is-inactive" id="st-notice-single" role="status">
-                    <h4 class="st-notice__title"><i class="fa-regular fa-circle-check"></i> All jobs belong to current customer</h4>
-                    <p class="st-helper">This tracker stays with <span data-st="currentName"></span>.</p>
+                  <!-- ══ /HostNotice ══ -->
+
+                  <!-- ══ BulkJobEntry ══ -->
+                  <div class="form-group bulk-entry" id="st-entry">
+                    <label class="form-label" for="st-paste">Add jobs by number</label>
+                    <textarea class="form-input bulk-entry__textarea" id="st-paste" aria-describedby="st-paste-help"
+                      placeholder="e.g. 118392, 118381, 118388"></textarea>
+                    <div class="bulk-entry__meta">
+                      <p class="form-help" id="st-paste-help">Enter one or more. Separate with commas, spaces, or line breaks.</p>
+                      <span class="bulk-entry__count" id="st-paste-count">0 job numbers</span>
+                    </div>
+                    <!-- Shown only while the field has text -->
+                    <div class="bulk-entry__actions" id="st-paste-actions" hidden>
+                      <button class="btn-secondary" type="button" id="st-paste-clear">Clear</button>
+                      <button class="btn-primary" type="button" id="st-paste-add" disabled>Add All</button>
+                    </div>
                   </div>
+                  <!-- ══ /BulkJobEntry ══ -->
+
+                  <!-- ══ BulkJobReview (replaces BulkJobEntry when the pasted list needs a decision) ══ -->
+                  <div class="bulk-review" id="st-review" hidden>
+                    <div class="bulk-review__header">
+                      <h3 class="bulk-review__title">Review</h3>
+                      <button class="link-btn" type="button" id="st-review-edit">Edit list</button>
+                    </div>
+
+                    <ul class="review-summary">
+                      <li class="review-summary__item review-summary__item--ready" id="st-sum-ready">
+                        <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> ready to add</span>
+                          <span class="review-summary__detail">From <span data-st="currentShortName"></span></span>
+                        </span>
+                        <label class="add-toggle">
+                          <input type="checkbox" id="st-toggle-ready" checked />
+                          <span>Add</span>
+                        </label>
+                      </li>
+                      <li class="review-summary__item review-summary__item--other" id="st-sum-other">
+                        <i class="fa-regular fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> from other customers</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                        <label class="add-toggle">
+                          <input type="checkbox" id="st-toggle-other" checked />
+                          <span>Add</span>
+                        </label>
+                      </li>
+                      <li class="review-summary__item review-summary__item--error" id="st-sum-missing">
+                        <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> not found</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                      </li>
+                      <li class="review-summary__item review-summary__item--skipped" id="st-sum-dupe">
+                        <i class="fa-regular fa-circle-minus" aria-hidden="true"></i>
+                        <span class="review-summary__text">
+                          <span class="review-summary__label"><span data-count>0</span> already on this tracker</span>
+                          <span class="review-summary__detail" data-detail></span>
+                        </span>
+                      </li>
+                    </ul>
+
+                    <div class="bulk-review__actions">
+                      <button class="btn-primary" type="button" id="st-review-add">Add 0</button>
+                    </div>
+                  </div>
+                  <!-- ══ /BulkJobReview ══ -->
+
+                  <!-- ══ TrackerHostBar: shows once the tracker holds jobs from more than one customer ══ -->
+                  <div class="host-bar" id="st-host-bar" hidden>
+                    <div class="host-bar__text">
+                      <span class="host-bar__label">Hosted under</span>
+                      <span class="host-bar__name" id="st-host-name"></span>
+                      <span class="host-bar__meta" id="st-host-meta"></span>
+                    </div>
+                    <button class="btn-secondary" type="button" id="st-host-change">Change host</button>
+                    <!-- HostPicker (inline, shown by "Change host") -->
+                    <div class="form-group host-picker" id="st-host-edit" hidden>
+                      <label class="form-label" for="st-host-bar-select">Host tracker under</label>
+                      <select class="form-select" id="st-host-bar-select" aria-describedby="st-host-bar-help"></select>
+                      <p class="form-help" id="st-host-bar-help">Choosing another customer moves this tracker to their account.</p>
+                    </div>
+                  </div>
+                  <!-- ══ /TrackerHostBar ══ -->
+
+                  <!-- ══ TrackerJobList ══ -->
+                  <div class="st-jobs">
+                    <div class="job-search" role="search">
+                      <i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+                      <input class="form-input" type="search" id="st-job-search" placeholder="Search jobs on this tracker"
+                        aria-label="Search jobs on this tracker" autocomplete="off" />
+                    </div>
+                    <!-- Rows cloned from #trackerJobTemplate. Angular: @for over tracker jobs -->
+                    <ul class="tracker-jobs" id="st-job-list" aria-label="Jobs on this tracker"></ul>
+                    <p class="tracker-jobs__empty" id="st-job-empty">No jobs on this tracker yet. Select rows in the table or paste job numbers above.</p>
+                    <p class="tracker-jobs__empty" id="st-job-nomatch" hidden>No jobs match “<span data-query></span>”.</p>
+                  </div>
+                  <!-- ══ /TrackerJobList ══ -->
                 </div>
-                <!-- ══ /HostNotice ══ -->
-
-                <!-- ══ BulkJobEntry ══ -->
-                <div class="bulk-entry" id="st-entry">
-                  <label class="form-label" for="st-paste">Add jobs by number</label>
-                  <textarea class="form-input bulk-entry__textarea" id="st-paste" aria-describedby="st-paste-help"
-                    placeholder="e.g. 118392, 118381, 118388"></textarea>
-                  <div class="bulk-entry__meta">
-                    <p class="st-helper" id="st-paste-help">Enter one or more. Separate with commas, spaces, or line breaks.</p>
-                    <span class="bulk-entry__count" id="st-paste-count">0 job numbers</span>
-                  </div>
-                  <!-- Shown only while the field has text -->
-                  <div class="bulk-entry__actions" id="st-paste-actions" hidden>
-                    <button class="btn-secondary" type="button" id="st-paste-clear">Clear</button>
-                    <button class="btn-primary" type="button" id="st-paste-add" disabled>Add All</button>
-                  </div>
-                </div>
-                <!-- ══ /BulkJobEntry ══ -->
-
-                <!-- ══ BulkJobReview (replaces BulkJobEntry when the pasted list needs a decision) ══ -->
-                <div class="bulk-review" id="st-review" hidden>
-                  <div class="bulk-review__header">
-                    <h3 class="bulk-review__title">Review</h3>
-                    <button class="link-btn" type="button" id="st-review-edit">Edit list</button>
-                  </div>
-
-                  <ul class="review-summary">
-                    <li class="review-summary__item review-summary__item--ready" id="st-sum-ready">
-                      <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
-                      <span class="review-summary__text">
-                        <span class="review-summary__label"><span data-count>0</span> ready to add</span>
-                        <span class="review-summary__detail">From <span data-st="currentShortName"></span></span>
-                      </span>
-                      <label class="add-toggle">
-                        <input type="checkbox" id="st-toggle-ready" checked />
-                        <span>Add</span>
-                      </label>
-                    </li>
-                    <li class="review-summary__item review-summary__item--other" id="st-sum-other">
-                      <i class="fa-regular fa-triangle-exclamation" aria-hidden="true"></i>
-                      <span class="review-summary__text">
-                        <span class="review-summary__label"><span data-count>0</span> from other customers</span>
-                        <span class="review-summary__detail" data-detail></span>
-                      </span>
-                      <label class="add-toggle">
-                        <input type="checkbox" id="st-toggle-other" checked />
-                        <span>Add</span>
-                      </label>
-                    </li>
-                    <li class="review-summary__item review-summary__item--error" id="st-sum-missing">
-                      <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
-                      <span class="review-summary__text">
-                        <span class="review-summary__label"><span data-count>0</span> not found</span>
-                        <span class="review-summary__detail" data-detail></span>
-                      </span>
-                    </li>
-                    <li class="review-summary__item review-summary__item--skipped" id="st-sum-dupe">
-                      <i class="fa-regular fa-circle-minus" aria-hidden="true"></i>
-                      <span class="review-summary__text">
-                        <span class="review-summary__label"><span data-count>0</span> already on this tracker</span>
-                        <span class="review-summary__detail" data-detail></span>
-                      </span>
-                    </li>
-                  </ul>
-
-                  <div class="bulk-review__actions">
-                    <button class="btn-primary" type="button" id="st-review-add">Add 0</button>
-                  </div>
-                </div>
-                <!-- ══ /BulkJobReview ══ -->
-
-                <!-- ══ TrackerHostBar: shows once the tracker holds jobs from more than one customer ══ -->
-                <div class="host-bar" id="st-host-bar" hidden>
-                  <div class="host-bar__text">
-                    <span class="host-bar__label">Hosted under</span>
-                    <span class="host-bar__name" id="st-host-name"></span>
-                    <span class="host-bar__meta" id="st-host-meta"></span>
-                  </div>
-                  <button class="btn-secondary" type="button" id="st-host-change">Change host</button>
-                  <!-- HostPicker (inline, shown by "Change host") -->
-                  <div class="host-picker" id="st-host-edit" hidden>
-                    <label class="form-label" for="st-host-bar-select">Host tracker under</label>
-                    <select class="form-select" id="st-host-bar-select" aria-describedby="st-host-bar-help"></select>
-                    <p class="st-helper" id="st-host-bar-help">Choosing another customer moves this tracker to their account.</p>
-                  </div>
-                </div>
-                <!-- ══ /TrackerHostBar ══ -->
-
-                <!-- ══ TrackerJobList ══ -->
-                <div class="st-jobs">
-                  <div class="job-search" role="search">
-                    <i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i>
-                    <input class="form-input" type="search" id="st-job-search" placeholder="Search jobs on this tracker"
-                      aria-label="Search jobs on this tracker" autocomplete="off" />
-                  </div>
-                  <!-- Rows cloned from #trackerJobTemplate. Angular: @for over tracker jobs -->
-                  <ul class="tracker-jobs" id="st-job-list" aria-label="Jobs on this tracker"></ul>
-                  <p class="tracker-jobs__empty" id="st-job-empty">No jobs on this tracker yet. Select rows in the table or paste job numbers above.</p>
-                  <p class="tracker-jobs__empty" id="st-job-nomatch" hidden>No jobs match “<span data-query></span>”.</p>
-                </div>
-                <!-- ══ /TrackerJobList ══ -->
               </div>
 
               <div class="aside-footer st-footer">

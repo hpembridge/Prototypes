@@ -1,40 +1,32 @@
 /* ==================================================================
    ShipmentTrackerFlyout — bulk-add version (new work, not Core)
+   Also styles LinkedJobsFlyout (job-management page): both panels
+   share this file so they can't drift.
    From prototypes/customer-management (components/shipment-tracker).
-   Shell is Core's <aside-flyout> (.aside-*, shared/components/modal-shell);
-   this file styles what goes inside it.
-   Flag: warning text uses --color-copper-600 directly (no semantic token).
+   Shell is Core's <aside-flyout> (.aside-*, shared/components/modal-shell).
+   Fields, help text and the content stack come from forms.css
+   (.form-stack, .form-group, .form-label, .form-input, .form-help);
+   this file styles only what forms.css doesn't cover.
+   Flag: 13px and 11px font sizes have no token (body-sm is 12px,
+   label is 10px).
    ================================================================== */
 
 .st-panel { width: var(--container-aside); }
 
-.st-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--scale-600);
-  padding: var(--scale-600);
-}
-.st-body .form-group { margin-bottom: 0; }
+.st-body { padding: var(--scale-600); }
 
 .st-footer { justify-content: space-between; padding: var(--scale-400) var(--scale-600); }
 
-.st-helper {
-  margin: 0;
-  font-size: 12px;
+/* ── BulkJobEntry (a .form-group) ──────────────────────────── */
+.bulk-entry__textarea { min-height: 96px; line-height: 1.6; }
+.bulk-entry__meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--scale-300); }
+.bulk-entry__count {
+  flex: none;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-tertiary);
 }
-
-/* ── BulkJobEntry ──────────────────────────────────────────── */
-.bulk-entry { display: flex; flex-direction: column; gap: var(--scale-200); }
-.bulk-entry__textarea {
-  min-height: 96px;
-  resize: vertical;
-  line-height: 1.6;
-  font-family: inherit;
-}
-.bulk-entry__meta { display: flex; justify-content: space-between; gap: var(--scale-300); }
-.bulk-entry__count { flex: none; font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
-.bulk-entry__actions { display: flex; justify-content: flex-end; gap: var(--scale-200); }
+.bulk-entry__actions { display: flex; justify-content: flex-end; gap: var(--scale-200); margin-top: var(--scale-200); }
 
 /* ── BulkJobReview ─────────────────────────────────────────── */
 .bulk-review {
@@ -47,7 +39,7 @@
   background: var(--bg-muted);
 }
 .bulk-review__header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--scale-300); }
-.bulk-review__title { margin: 0; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.bulk-review__title { margin: 0; font-size: 13px; font-weight: var(--font-weight-bold); color: var(--text-primary); }
 .bulk-review__actions { display: flex; justify-content: flex-end; }
 
 .link-btn {
@@ -55,8 +47,8 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-interactive);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -80,39 +72,37 @@
   gap: var(--scale-200);
   margin: 0;
   font-size: 13px;
-  font-weight: 700;
-  color: var(--color-copper-600);
+  font-weight: var(--font-weight-bold);
+  color: var(--status-warning-text);
 }
-
-/* HostPicker (also used inside TrackerHostBar) */
-.host-picker { display: flex; flex-direction: column; gap: var(--scale-100); }
-.host-picker .form-label { margin-bottom: 0; }
+.st-notice__text { margin: 0; font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
 
 /* ReviewSummary */
 .review-summary { display: flex; flex-direction: column; gap: var(--scale-200); margin: 0; padding: 0; list-style: none; }
 .review-summary__item { display: flex; align-items: flex-start; gap: var(--scale-200); font-size: 13px; }
 .review-summary__item > i { width: 16px; margin-top: 2px; text-align: center; }
-.review-summary__item--ready > i   { color: var(--color-green-600); }
-.review-summary__item--other > i   { color: var(--color-copper-600); }
-.review-summary__item--error > i   { color: var(--color-red-300); }
+.review-summary__item--ready > i   { color: var(--status-success-border); }
+.review-summary__item--other > i   { color: var(--status-warning-text); }
+.review-summary__item--error > i   { color: var(--status-error-border); }
 .review-summary__item--skipped > i { color: var(--text-tertiary); }
 .review-summary__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.review-summary__label { font-weight: 600; color: var(--text-primary); }
-.review-summary__detail { font-size: 12px; color: var(--text-tertiary); overflow-wrap: anywhere; }
+.review-summary__label { font-weight: var(--font-weight-semibold); color: var(--text-primary); }
+.review-summary__detail { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); overflow-wrap: anywhere; }
 
-/* AddToggle: checkbox + "Add" label, checked by default */
+/* AddToggle: checkbox + "Add" label, checked by default.
+   Checkbox color matches forms.css (.check-option). */
 .add-toggle {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--scale-200);
   min-height: 32px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-bold);
   color: var(--interactive-default);
   cursor: pointer;
 }
-.add-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--interactive-default); cursor: pointer; }
+.add-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--status-info-border); cursor: pointer; }
 
 /* ── TrackerHostBar ────────────────────────────────────────── */
 .host-bar {
@@ -127,9 +117,10 @@
   background: var(--bg-muted);
 }
 .host-bar__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.host-bar__label { font-size: 12px; color: var(--text-tertiary); }
-.host-bar__name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
-.host-bar__meta { font-size: 12px; font-weight: 600; color: var(--color-copper-600); }
+.host-bar__label { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.host-bar__name { font-size: 13px; font-weight: var(--font-weight-bold); color: var(--text-primary); }
+.host-bar__meta { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--status-warning-text); }
+/* HostPicker (a .form-group) takes the full row under the host bar's text */
 .host-bar .host-picker { flex: 1 1 100%; }
 
 /* ── JobSearch ─────────────────────────────────────────────── */
@@ -140,7 +131,7 @@
   top: 50%;
   left: var(--scale-300);
   transform: translateY(-50%);
-  font-size: 12px;
+  font-size: var(--fontsize-body-sm);
   color: var(--text-tertiary);
   pointer-events: none;
 }
@@ -155,9 +146,8 @@
   padding: var(--scale-100) 0;
   border-top: 1px solid var(--border-subtle);
 }
-.tracker-job[hidden] { display: none; }
 .tracker-job__main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--scale-200); }
-.tracker-job__number { flex: none; font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+.tracker-job__number { flex: none; font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-tertiary); }
 .tracker-job__name {
   flex: 0 1 auto;
   min-width: 0;
@@ -183,7 +173,7 @@
 
 /* While the flyout is open, the toasts sit beside the panel
    instead of covering it */
-body:has(#modal-shipmentTracker.open) .global-toastr { right: calc(var(--container-aside) + var(--scale-600)); }
+body:has(.aside-overlay.open .st-panel) .global-toastr { right: calc(var(--container-aside) + var(--scale-600)); }
 
 /* ── HostNotice: Multiple / Single customer variants ───────────
    Both variants sit in one grid cell; the inactive one is
@@ -198,16 +188,4 @@ body:has(#modal-shipmentTracker.open) .global-toastr { right: calc(var(--contain
   border-color: var(--status-success-border);
 }
 .st-notice--success .st-notice__title { color: var(--text-primary); }
-.st-notice--success .st-notice__title i { color: var(--color-green-600); }
-
-/* ── Inside Core's <aside-flyout> ─────────────────────────────
-   Core's modal.css sets `.aside-body > div { display: flex;
-   flex-direction: column; gap: 24px }` (for projected content), which
-   outranks the single-class rules above. Restore this panel's own
-   layout for its direct children. */
-.st-body > .st-host-notice { display: grid; gap: 0; }
-.st-body > .host-bar { flex-direction: row; gap: var(--scale-300); }
-.st-body > .bulk-entry { gap: var(--scale-200); }
-.st-body > .bulk-review { gap: var(--scale-400); }
-.st-body > .st-jobs { gap: var(--scale-300); }
-.st-body > .form-group { gap: 0; }
+.st-notice--success .st-notice__title i { color: var(--status-success-border); }
