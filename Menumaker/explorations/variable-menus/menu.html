@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variable Menu Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+</head>
+<body class="app">
+
+  <!-- ===================================================== -->
+  <!-- LayoutControls (sidebar) — START                       -->
+  <!-- ===================================================== -->
+  <aside class="layout-controls" aria-label="Menu layout controls">
+
+    <header class="layout-controls__header">
+      <h1 class="layout-controls__title">Variable Menu</h1>
+      <p class="layout-controls__hint">Click into the menu and type <kbd class="kbd">/</kbd> to add content or change a line’s style. <kbd class="kbd">Enter</kbd> moves name → price → description → next item.</p>
+      <p class="layout-controls__hint">Hover a section for its <span class="kbd">⠿</span> grip to drag it into another row/column or a new one. Drag a section’s right or bottom edge to resize it; double-click the edge to reset.</p>
+    </header>
+
+    <!-- MenuSizeControl -->
+    <fieldset class="control-group">
+      <legend class="control-group__label">Page size (inches)</legend>
+      <div class="size-fields">
+        <label class="field">
+          <span class="field__label">Width</span>
+          <input class="field__input" type="number" id="menu-width" value="8.5" min="2" max="24" step="0.25">
+        </label>
+        <span class="size-fields__times" aria-hidden="true">×</span>
+        <label class="field">
+          <span class="field__label">Height</span>
+          <input class="field__input" type="number" id="menu-height" value="11" min="2" max="24" step="0.25">
+        </label>
+      </div>
+      <div class="chip-list" role="group" aria-label="Size presets">
+        <button type="button" class="chip" data-preset-width="8.5" data-preset-height="11">Letter</button>
+        <button type="button" class="chip" data-preset-width="8.5" data-preset-height="14">Legal</button>
+        <button type="button" class="chip" data-preset-width="11" data-preset-height="17">Tabloid</button>
+        <button type="button" class="chip" data-preset-width="11" data-preset-height="8.5">Landscape</button>
+        <button type="button" class="chip" data-preset-width="4.25" data-preset-height="11">Panel</button>
+        <button type="button" class="chip" data-preset-width="5.5" data-preset-height="8.5">Half letter</button>
+        <button type="button" class="chip" data-preset-width="4" data-preset-height="6">Table tent</button>
+      </div>
+      <p class="control-group__help">You can also drag the page’s right edge, bottom edge or corner.</p>
+    </fieldset>
+
+    <!-- SectionFlowControl -->
+    <fieldset class="control-group">
+      <legend class="control-group__label">Section flow</legend>
+      <div class="segmented">
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="flow" value="rows" checked>
+          <span class="segmented__text">Rows</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="flow" value="columns">
+          <span class="segmented__text">Columns</span>
+        </label>
+      </div>
+      <p class="control-group__help"><strong>Rows:</strong> <code>flex-wrap: wrap</code> — sections sit side by side and wrap when they run out of width. <strong>Columns:</strong> <code>flex-direction: column</code> + wrap — sections fill top to bottom, then start a new column.</p>
+    </fieldset>
+
+    <!-- FillControl -->
+    <fieldset class="control-group">
+      <legend class="control-group__label">Use leftover space</legend>
+      <div class="segmented">
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="fill" value="start" checked>
+          <span class="segmented__text">Top</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="fill" value="spread">
+          <span class="segmented__text">Spread</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="fill" value="stretch">
+          <span class="segmented__text">Stretch</span>
+        </label>
+      </div>
+      <p class="control-group__help"><strong>Spread:</strong> <code>align-content: space-evenly</code> between sections. <strong>Stretch:</strong> sections grow and space their items evenly.</p>
+    </fieldset>
+
+    <!-- SectionWidthControl -->
+    <div class="control-group">
+      <label class="control-group__label" for="section-basis">Minimum section width</label>
+      <div class="range">
+        <input class="range__input" type="range" id="section-basis" min="15" max="100" step="5" value="45">
+        <output class="range__value" id="section-basis-value" for="section-basis">45%</output>
+      </div>
+      <p class="control-group__help">Sets <code>flex-basis</code> as a % of the content area. A section set to 2 or 3 columns claims 2 or 3 of these widths.</p>
+    </div>
+
+    <!-- SpacingControls: the three spacing tokens used everywhere on the page -->
+    <fieldset class="control-group">
+      <legend class="control-group__label">Spacing</legend>
+
+      <div class="spacing-field">
+        <label class="spacing-field__label" for="gutter">Gutter</label>
+        <div class="range">
+          <input class="range__input" type="range" id="gutter" min="0" max="1" step="0.01" value="0.25" data-spacing="gutter">
+          <output class="range__value" for="gutter" data-spacing-output="gutter">0.25in</output>
+        </div>
+      </div>
+
+      <div class="spacing-field">
+        <label class="spacing-field__label" for="section-spacing">Section spacing</label>
+        <div class="range">
+          <input class="range__input" type="range" id="section-spacing" min="0" max="1" step="0.01" value="0.25" data-spacing="section">
+          <output class="range__value" for="section-spacing" data-spacing-output="section">0.25in</output>
+        </div>
+      </div>
+
+      <div class="spacing-field">
+        <label class="spacing-field__label" for="item-spacing">Item spacing</label>
+        <div class="range">
+          <input class="range__input" type="range" id="item-spacing" min="0" max="0.5" step="0.01" value="0.08" data-spacing="item">
+          <output class="range__value" for="item-spacing" data-spacing-output="item">0.08in</output>
+        </div>
+      </div>
+
+      <p class="control-group__help"><strong>Gutter:</strong> horizontal space between sections and between columns in a section. <strong>Section:</strong> vertical space between rows of sections and around the header and footer. <strong>Item:</strong> space between lines inside a section.</p>
+      <p class="control-group__help">Or hover any gap on the page and drag it, like Figma’s auto layout spacing. Hold <kbd class="kbd">Shift</kbd> to snap to 0.05in. Every gap of the same kind moves together.</p>
+    </fieldset>
+
+    <!-- ItemStyleControl -->
+    <fieldset class="control-group">
+      <legend class="control-group__label">Item price style</legend>
+      <div class="segmented segmented--wrap">
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="item-style" value="auto" checked>
+          <span class="segmented__text">Auto</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="item-style" value="leader">
+          <span class="segmented__text">Leader</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="item-style" value="split">
+          <span class="segmented__text">Split</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="item-style" value="inline">
+          <span class="segmented__text">Inline</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="item-style" value="stacked">
+          <span class="segmented__text">Stacked</span>
+        </label>
+      </div>
+      <p class="control-group__help"><strong>Auto</strong> uses a container query on each section: dotted leaders when the column is wide, price pushed right when it’s narrower, price under the name when it’s very narrow.</p>
+    </fieldset>
+
+    <!-- LayoutStatus -->
+    <section class="layout-status" aria-label="Layout status" aria-live="polite">
+      <div class="layout-status__row">
+        <span class="layout-status__label">Columns</span>
+        <span class="layout-status__value" id="status-columns">2</span>
+      </div>
+      <div class="layout-status__row">
+        <span class="layout-status__label">Base type size</span>
+        <span class="layout-status__value" id="status-font">10.7pt</span>
+      </div>
+      <p class="fit-badge" id="fit-badge">Content fits the page</p>
+    </section>
+
+    <!-- ImplementationNotes -->
+    <details class="implementation-notes">
+      <summary class="implementation-notes__summary">Implementation notes</summary>
+      <p class="implementation-notes__text">Components → where the HTML / CSS lives:</p>
+      <ul class="implementation-notes__list">
+        <li><code>LayoutControls</code> → <code>&lt;aside class="layout-controls"&gt;</code> + <code>.layout-controls</code>, <code>.control-group</code>, <code>.segmented</code>, <code>.chip</code>, <code>.range</code></li>
+        <li><code>MenuPage</code> → <code>&lt;article class="menu"&gt;</code> + <code>.menu</code> (page size vars, <code>container: menu / size</code>, layout data attributes)</li>
+        <li><code>MenuEditor</code> → <code>.menu__content[contenteditable]</code> (fluid type and margins in <code>cq*</code> units)</li>
+        <li><code>MenuHeader</code> / <code>MenuBody</code> / <code>MenuFooter</code> → <code>.menu-header</code>, <code>.menu-body</code> (flex container), <code>.menu-footer</code></li>
+        <li><code>MenuGroup</code> → <code>.menu-group</code>: a row in Rows flow, a column in Columns flow. Drag & drop decides which group a section is in.</li>
+        <li><code>MenuSection</code> → <code>.menu-section</code> (flex item + <code>container: section</code>). <code>data-columns</code> = chosen column count (<code>auto</code>/1/2/3); <code>data-column-count</code> = resolved count, set by JS. 2+ columns switch the section to CSS multi-column.</li>
+        <li><code>MenuItem</code> → <code>.menu-item</code>, <code>.menu-item__header</code> (name / leader / price flex row)</li>
+        <li>Text blocks → <code>.block--title</code>, <code>--heading</code>, <code>--subheading</code>, <code>--body</code>, <code>--description</code>, <code>--fine-print</code></li>
+        <li>Atomic blocks → <code>.block--divider</code>, <code>.block--spacer</code>, <code>.block--image</code></li>
+        <li><code>SpacingControls</code> → <code>.spacing-field</code>; tokens <code>--gutter</code>, <code>--section-spacing</code>, <code>--item-spacing</code> on <code>.menu</code></li>
+        <li><code>SpacingHandle</code> → <code>#spacing-handle</code> + <code>.spacing-handle</code></li>
+        <li><code>SectionGrip</code>, <code>DragPreview</code>, <code>DropIndicator</code>, <code>ResizeHandle</code> → fixed overlays after the canvas + section 9c in the CSS</li>
+        <li><code>SlashMenu</code> → <code>#slash-menu</code> + <code>.slash-menu</code></li>
+        <li>Insertable markup → <code>&lt;template&gt;</code> elements at the bottom of this file</li>
+      </ul>
+      <p class="implementation-notes__text">Simulated in JS (would become Angular state / events):</p>
+      <ul class="implementation-notes__list">
+        <li>Spacing handle: JS measures gaps between sibling elements (gaps aren’t elements), positions one overlay on the hovered gap, and converts drag distance to inches → an Angular directive with pointer events.</li>
+        <li>Drag & drop: pointer events move the <code>&lt;section&gt;</code> into a group (or a new one from the template); empty groups and empty sections are removed → CDK drag-drop over a <code>groups[].sections[]</code> model.</li>
+        <li>Edge resizing: stores <code>data-sized</code> + <code>--section-size</code> / <code>--group-size</code> (% of body) and <code>data-min-height</code> + <code>--section-min-height</code> per element; page edges update the size inputs.</li>
+        <li>Auto section columns: JS measures each section’s width against the minimum section width and sets <code>data-column-count</code> → an Angular computed value / ResizeObserver directive.</li>
+        <li>Layout radios, sliders and size inputs set <code>data-*</code> attributes and CSS variables on <code>.menu</code> → component inputs / host bindings.</li>
+        <li>Slash menu open, filter, highlight, run → a SlashMenu component with keyboard handling.</li>
+        <li>Enter / Backspace behavior, “turn into”, insert → operations on a block array.</li>
+        <li>The DOM <em>is</em> the data here. In production, keep a block model (<code>{ type, content }[]</code>) rendered with <code>@for</code>, or use an editor engine (ProseMirror / Tiptap) so undo, paste and structure stay reliable.</li>
+      </ul>
+    </details>
+  </aside>
+  <!-- LayoutControls — END -->
+
+
+  <!-- ===================================================== -->
+  <!-- MenuCanvas — START                                    -->
+  <!-- ===================================================== -->
+  <main class="menu-canvas" id="menu-canvas">
+
+    <!-- MenuPage: the sized page; container queries are measured against it -->
+    <article class="menu" id="menu" data-flow="rows" data-fill="start" data-item-style="auto">
+
+      <!-- MenuEditor: ONE contenteditable surface for the whole menu -->
+      <div class="menu__content" id="menu-editor" contenteditable="true" spellcheck="true" aria-label="Menu editor">
+
+        <!-- MenuHeader -->
+        <header class="menu-header">
+          <h1 class="block block--title">Harbor &amp; Vine</h1>
+          <p class="block block--description">Coastal kitchen · Dinner</p>
+        </header>
+
+        <!-- MenuBody: holds MenuGroups (a row in Rows flow, a column in Columns flow) -->
+        <div class="menu-body">
+
+          <!-- MenuGroup: Starters + Sides -->
+          <div class="menu-group">
+
+            <!-- MenuSection: Starters -->
+            <section class="menu-section" data-columns="auto">
+              <h2 class="block block--heading">Starters</h2>
+
+              <!-- MenuItem -->
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Charred Octopus</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">18</span>
+                </div>
+                <p class="menu-item__description">Smoked paprika, fingerling potato, salsa verde</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Burrata</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">16</span>
+                </div>
+                <p class="menu-item__description">Heirloom tomato, basil oil, grilled sourdough</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Crispy Brussels Sprouts</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">12</span>
+                </div>
+                <p class="menu-item__description">Calabrian chile honey, toasted almond</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Tuna Crudo</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">19</span>
+                </div>
+                <p class="menu-item__description">Yuzu, avocado, radish, sesame</p>
+              </div>
+            </section>
+
+            <!-- MenuSection: Sides -->
+            <section class="menu-section" data-columns="auto">
+              <h2 class="block block--heading">Sides</h2>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Truffle Fries</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">9</span>
+                </div>
+                <p class="menu-item__description"><br></p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Charred Broccolini</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">10</span>
+                </div>
+                <p class="menu-item__description"><br></p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Smoked Gouda Mac &amp; Cheese</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">11</span>
+                </div>
+                <p class="menu-item__description"><br></p>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- MenuGroup: Mains -->
+          <div class="menu-group">
+
+            <!-- MenuSection: Mains (forced to 2 columns) -->
+            <section class="menu-section" data-columns="2">
+              <h2 class="block block--heading">Mains</h2>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Pan-Roasted Halibut</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">38</span>
+                </div>
+                <p class="menu-item__description">Sweet corn purée, chanterelles, brown butter</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Braised Short Rib</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">42</span>
+                </div>
+                <p class="menu-item__description">Red wine jus, horseradish mashed potatoes</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Lobster Linguine</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">36</span>
+                </div>
+                <p class="menu-item__description">Cherry tomato, garlic, white wine, chile flake</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Wild Mushroom Risotto</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">26</span>
+                </div>
+                <p class="menu-item__description">Parmesan, black truffle, chive</p>
+              </div>
+
+              <h3 class="block block--subheading">Add to any entrée</h3>
+              <p class="block block--body">Grilled shrimp 9 · Seared scallops 14 · Crab cake 12</p>
+            </section>
+
+          </div>
+
+          <!-- MenuGroup: Desserts + Cocktails -->
+          <div class="menu-group">
+
+            <!-- MenuSection: Desserts -->
+            <section class="menu-section" data-columns="auto">
+              <h2 class="block block--heading">Desserts</h2>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Olive Oil Cake</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">11</span>
+                </div>
+                <p class="menu-item__description">Citrus curd, whipped mascarpone</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Chocolate Pot de Crème</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">12</span>
+                </div>
+                <p class="menu-item__description">Sea salt, toasted hazelnut</p>
+              </div>
+            </section>
+
+            <!-- MenuSection: Cocktails -->
+            <section class="menu-section" data-columns="auto">
+              <h2 class="block block--heading">Cocktails</h2>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Vine &amp; Tonic</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">14</span>
+                </div>
+                <p class="menu-item__description">Gin, elderflower, cucumber</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Harbor Old Fashioned</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">16</span>
+                </div>
+                <p class="menu-item__description">Bourbon, maple, black walnut bitters</p>
+              </div>
+
+              <div class="block block--item menu-item">
+                <div class="menu-item__header">
+                  <span class="menu-item__name">Seasonal Spritz</span>
+                  <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+                  <span class="menu-item__price">13</span>
+                </div>
+                <p class="menu-item__description">Aperitivo, prosecco, citrus</p>
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+        <!-- MenuBody — END -->
+
+        <!-- MenuFooter -->
+        <footer class="menu-footer">
+          <p class="block block--fine-print">Consuming raw or undercooked meats, poultry, seafood, shellfish or eggs may increase your risk of foodborne illness. Please tell your server about any allergies.</p>
+        </footer>
+
+      </div>
+      <!-- MenuEditor — END -->
+
+      <!-- SpacingHandle: Figma-style gap affordance. One element, moved onto
+           whichever gap is hovered (position set via CSS variables by JS). -->
+      <div class="spacing-handle" id="spacing-handle" data-kind="gutter" data-axis="x" hidden>
+        <span class="spacing-handle__label" id="spacing-handle-label">0.25in</span>
+      </div>
+    </article>
+    <!-- MenuPage — END -->
+
+  </main>
+  <!-- MenuCanvas — END -->
+
+
+  <!-- ===================================================== -->
+  <!-- Layout overlays (fixed position; placed by JS via CSS variables) -->
+  <!-- ===================================================== -->
+
+  <!-- SectionGrip: drag handle shown beside the hovered section -->
+  <button type="button" class="section-grip" id="section-grip" aria-label="Drag section" hidden>⠿</button>
+
+  <!-- DragPreview: follows the pointer while a section is dragged -->
+  <div class="drag-preview" id="drag-preview" hidden>Section</div>
+
+  <!-- DropIndicator: where the dragged section will land -->
+  <div class="drop-indicator" id="drop-indicator" data-target="into" hidden>
+    <span class="drop-indicator__label" id="drop-indicator-label">New row</span>
+  </div>
+
+  <!-- ResizeHandle: shown on the hovered page / section / column edge -->
+  <div class="resize-handle" id="resize-handle" data-axis="x" hidden>
+    <span class="resize-handle__label" id="resize-handle-label">50%</span>
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- SlashMenu — START (opened by typing "/" in the editor) -->
+  <!-- ===================================================== -->
+  <div class="slash-menu" id="slash-menu" role="listbox" aria-label="Commands" hidden>
+
+    <!-- SlashMenu group: Add content -->
+    <div class="slash-menu__group" role="group" aria-label="Add content">
+      <p class="slash-menu__group-label">Add content</p>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="insert" data-type="item" data-keywords="dish entree price food">
+        <span class="slash-menu__icon" aria-hidden="true">$</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Menu item</span>
+          <span class="slash-menu__desc">Name, price and description</span>
+        </span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="insert" data-type="section" data-keywords="category column group">
+        <span class="slash-menu__icon" aria-hidden="true">▦</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Section</span>
+          <span class="slash-menu__desc">New flexible column with a heading</span>
+        </span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="insert" data-type="divider" data-keywords="rule line hr separator">
+        <span class="slash-menu__icon" aria-hidden="true">—</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Divider</span>
+          <span class="slash-menu__desc">Horizontal rule</span>
+        </span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="insert" data-type="spacer" data-keywords="space push bottom flex grow">
+        <span class="slash-menu__icon" aria-hidden="true">↕</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Spacer</span>
+          <span class="slash-menu__desc">Pushes what follows to the bottom</span>
+        </span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="insert" data-type="image" data-keywords="photo picture graphic logo">
+        <span class="slash-menu__icon" aria-hidden="true">▢</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Image</span>
+          <span class="slash-menu__desc">Placeholder frame</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- SlashMenu group: Turn into -->
+    <div class="slash-menu__group" role="group" aria-label="Turn into">
+      <p class="slash-menu__group-label">Turn into</p>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="title" data-keywords="h1 restaurant name">
+        <span class="slash-menu__icon" aria-hidden="true">Aa</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Menu title</span>
+          <span class="slash-menu__desc">Large display type</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="heading" data-keywords="h2 section header">
+        <span class="slash-menu__icon" aria-hidden="true">H</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Section heading</span>
+          <span class="slash-menu__desc">Heading with a rule</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="subheading" data-keywords="h3 label caps">
+        <span class="slash-menu__icon" aria-hidden="true">h</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Subheading</span>
+          <span class="slash-menu__desc">Small caps label</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="body" data-keywords="text paragraph plain">
+        <span class="slash-menu__icon" aria-hidden="true">¶</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Body text</span>
+          <span class="slash-menu__desc">Plain paragraph</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="description" data-keywords="italic tagline note">
+        <span class="slash-menu__icon slash-menu__icon--italic" aria-hidden="true">i</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Description</span>
+          <span class="slash-menu__desc">Italic, muted</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="fine-print" data-keywords="small disclaimer advisory legal">
+        <span class="slash-menu__icon" aria-hidden="true">*</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Fine print</span>
+          <span class="slash-menu__desc">Small disclaimer text</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="turn" data-type="item" data-keywords="dish price">
+        <span class="slash-menu__icon" aria-hidden="true">$</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Menu item</span>
+          <span class="slash-menu__desc">Use this line as an item name</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+    </div>
+
+    <!-- SlashMenu group: Section columns (only shown when the caret is in a section) -->
+    <div class="slash-menu__group" role="group" aria-label="Section columns">
+      <p class="slash-menu__group-label">Section columns</p>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="columns" data-type="auto" data-keywords="columns cols split layout fit">
+        <span class="slash-menu__icon" aria-hidden="true">A</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">Auto columns</span>
+          <span class="slash-menu__desc">As many as the section’s width fits</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="columns" data-type="1" data-keywords="columns cols one single layout">
+        <span class="slash-menu__icon" aria-hidden="true">1</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">1 column</span>
+          <span class="slash-menu__desc">Single column</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="columns" data-type="2" data-keywords="columns cols two split layout">
+        <span class="slash-menu__icon" aria-hidden="true">2</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">2 columns</span>
+          <span class="slash-menu__desc">Section claims two widths</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+
+      <button type="button" class="slash-menu__option" role="option" data-action="columns" data-type="3" data-keywords="columns cols three split layout">
+        <span class="slash-menu__icon" aria-hidden="true">3</span>
+        <span class="slash-menu__text">
+          <span class="slash-menu__name">3 columns</span>
+          <span class="slash-menu__desc">Section claims three widths</span>
+        </span>
+        <span class="slash-menu__check" aria-hidden="true">✓</span>
+      </button>
+    </div>
+
+    <p class="slash-menu__empty" hidden>No matching commands</p>
+  </div>
+  <!-- SlashMenu — END -->
+
+
+  <!-- ===================================================== -->
+  <!-- Templates: markup inserted by slash commands           -->
+  <!-- (In Angular these become @for / @switch branches)       -->
+  <!-- ===================================================== -->
+
+  <!-- Template: MenuItem (empty) -->
+  <template id="template-menu-item">
+    <div class="block block--item menu-item">
+      <div class="menu-item__header">
+        <span class="menu-item__name"><br></span>
+        <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+        <span class="menu-item__price"><br></span>
+      </div>
+      <p class="menu-item__description"><br></p>
+    </div>
+  </template>
+
+  <!-- Template: MenuGroup (new row / column created by drag & drop) -->
+  <template id="template-menu-group">
+    <div class="menu-group"></div>
+  </template>
+
+  <!-- Template: MenuSection (heading + one empty item) -->
+  <template id="template-menu-section">
+    <section class="menu-section" data-columns="auto">
+      <h2 class="block block--heading"><br></h2>
+      <div class="block block--item menu-item">
+        <div class="menu-item__header">
+          <span class="menu-item__name"><br></span>
+          <span class="menu-item__leader" contenteditable="false" aria-hidden="true"></span>
+          <span class="menu-item__price"><br></span>
+        </div>
+        <p class="menu-item__description"><br></p>
+      </div>
+    </section>
+  </template>
+
+  <!-- Template: Divider -->
+  <template id="template-divider">
+    <hr class="block block--divider">
+  </template>
+
+  <!-- Template: Spacer (flex-grow: 1 inside its section) -->
+  <template id="template-spacer">
+    <div class="block block--spacer" contenteditable="false" aria-hidden="true"></div>
+  </template>
+
+  <!-- Template: Image placeholder -->
+  <template id="template-image">
+    <figure class="block block--image menu-image" contenteditable="false">
+      <div class="menu-image__placeholder">Image</div>
+    </figure>
+  </template>
+
+</body>
+</html>

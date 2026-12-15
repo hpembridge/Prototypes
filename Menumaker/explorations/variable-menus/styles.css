@@ -1,0 +1,1192 @@
+/* =========================================================
+   Variable Menu — styles
+   1. Tokens (prototype-local placeholders, NOT from the
+      Cleveland Menu design system — swap for real tokens)
+   2. App shell
+   3. LayoutControls (sidebar)
+   4. MenuPage + MenuEditor
+   5. Menu layout (flexbox)
+   6. Blocks (text, item, atomic)
+   7. Layout options (data attributes on .menu)
+   8. Container queries
+   9. Editor-only affordances (placeholders, selection)
+   10. SlashMenu
+   11. Print
+   ========================================================= */
+
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --ui-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-bg: #eceae6;
+  --ui-surface: #ffffff;
+  --ui-surface-muted: #f3f1ed;
+  --ui-border: #d9d6d0;
+  --ui-text: #1f1d1a;
+  --ui-text-muted: #6b665e;
+  --ui-accent: #2f5d50;
+  --ui-accent-soft: #e3eeea;
+  --ui-danger: #b3261e;
+  --ui-danger-soft: #fbe9e7;
+  --ui-radius: 8px;
+  --ui-spacing: #e5489b;          /* Figma-style spacing affordance */
+  --ui-spacing-hatch: rgb(229 72 155 / 0.45);
+  --ui-spacing-fill: rgb(229 72 155 / 0.08);
+  --ui-shadow: 0 8px 24px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.1);
+
+  --menu-font-display: "Cormorant Garamond", Georgia, serif;
+  --menu-font-body: "Lato", "Helvetica Neue", Arial, sans-serif;
+  --menu-ink: #1d1b18;
+  --menu-ink-muted: #5e5850;
+  --menu-paper: #fffdf8;
+  --menu-rule: #b9b2a6;
+  --menu-placeholder: rgb(29 27 24 / 0.3);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+
+/* ---------- 2. App shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  height: 100vh;
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+
+
+/* ---------- 3. LayoutControls ---------- */
+.layout-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--ui-surface);
+  border-right: 1px solid var(--ui-border);
+}
+
+.layout-controls__title {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.layout-controls__hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ui-text-muted);
+}
+
+.kbd {
+  padding: 0 5px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  background: var(--ui-surface-muted);
+  border: 1px solid var(--ui-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.control-group__label {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+
+.control-group__help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ui-text-muted);
+}
+
+.control-group__help code,
+.implementation-notes code {
+  font-size: 11px;
+  color: var(--ui-text);
+}
+
+/* Size fields */
+.size-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.size-fields__times {
+  padding-bottom: 7px;
+  color: var(--ui-text-muted);
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field__label {
+  font-size: 12px;
+  color: var(--ui-text-muted);
+}
+
+.field__input {
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+
+/* Preset chips */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--ui-accent);
+}
+
+.chip.is-active {
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent);
+}
+
+/* Segmented radio control */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ui-surface-muted);
+  border-radius: var(--ui-radius);
+}
+
+.segmented--wrap {
+  flex-wrap: wrap;
+}
+
+.segmented__option {
+  position: relative;
+  flex: 1 1 auto;
+}
+
+.segmented__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__text {
+  display: block;
+  padding: 5px 8px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--ui-text-muted);
+  border-radius: 6px;
+}
+
+.segmented__input:checked + .segmented__text {
+  font-weight: 600;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.segmented__input:focus-visible + .segmented__text {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+/* Range */
+.range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range__input {
+  flex: 1;
+  accent-color: var(--ui-accent);
+}
+
+.range__value {
+  min-width: 4.5ch;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Spacing fields */
+.spacing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spacing-field__label {
+  font-size: 12px;
+  color: var(--ui-text);
+}
+
+/* Layout status */
+.layout-status {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  font-size: 13px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+}
+
+.layout-status__row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.layout-status__label {
+  color: var(--ui-text-muted);
+}
+
+.layout-status__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fit-badge {
+  margin: 4px 0 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  border-radius: 6px;
+}
+
+.fit-badge.is-overflowing {
+  color: var(--ui-danger);
+  background: var(--ui-danger-soft);
+}
+
+/* Implementation notes */
+.implementation-notes {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ui-text-muted);
+  border-top: 1px solid var(--ui-border);
+}
+
+.implementation-notes__summary {
+  font-weight: 600;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+
+.implementation-notes__text {
+  margin: 10px 0 4px;
+}
+
+.implementation-notes__list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+
+/* ---------- 4. MenuPage + MenuEditor ---------- */
+.menu-canvas {
+  display: flex;
+  padding: 40px;
+  overflow: auto;
+}
+
+.menu {
+  --menu-width: 8.5in;
+  --menu-height: 11in;
+  --section-basis: 45; /* % of the content area (unitless so it can multiply cqi) */
+
+  /* Spacing tokens — the ONLY three spacing values inside the page.
+     Set from the sidebar sliders or by dragging a gap on the page. */
+  --gutter: 0.25in;          /* horizontal: between sections + between columns in a section */
+  --section-spacing: 0.25in; /* vertical: between rows of sections, header / body / footer */
+  --item-spacing: 0.08in;    /* vertical: between blocks inside a section, header or footer */
+
+  position: relative; /* anchors the spacing handle overlay */
+
+  /* Every size-based decision inside the page measures THIS box */
+  container: menu / size;
+
+  flex: none;
+  width: var(--menu-width);
+  height: var(--menu-height);
+  margin: auto; /* centers, but still scrolls when larger than the canvas */
+  overflow: hidden;
+  background: var(--menu-paper);
+  outline: 2px solid transparent;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08), 0 12px 40px rgb(0 0 0 / 0.12);
+  transition: outline-color 0.2s;
+}
+
+.menu.is-overflowing {
+  outline-color: var(--ui-danger);
+}
+
+/* cq units here resolve against .menu (the nearest container) */
+.menu__content {
+  --menu-margin: clamp(0.25in, 6cqmin, 0.75in);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-spacing);
+  height: 100%;
+  padding: var(--menu-margin);
+  overflow: auto;
+  font-family: var(--menu-font-body);
+  /* Fluid base size: driven by both page width and height */
+  font-size: clamp(7pt, 1.1cqi + 0.5cqb, 15pt);
+  line-height: 1.35;
+  color: var(--menu-ink);
+  caret-color: var(--ui-accent);
+  outline: none;
+}
+
+
+/* ---------- 5. Menu layout (flexbox) ---------- */
+.menu-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--item-spacing);
+  text-align: center;
+}
+
+/* MenuBody holds MenuGroups. A group is a ROW in Rows flow and a COLUMN in
+   Columns flow — the same markup, read along a different axis.
+   MenuBody is also a container, so sections can size in cqi (1cqi = 1% of its width). */
+.menu-body {
+  container: body / inline-size;
+
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--section-spacing);
+}
+
+/* MenuGroup (Rows flow): a row of sections that still wraps when it runs out of width */
+.menu-group {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--section-spacing);
+  column-gap: var(--gutter);
+}
+
+.menu-section {
+  container: section / inline-size;
+
+  display: flex;
+  flex: 1 1 calc(var(--section-basis) * 1cqi);
+  flex-direction: column;
+  gap: var(--item-spacing);
+  min-width: 0;
+}
+
+/* A section forced to N columns claims N section widths (+ the gutters between them) */
+.menu-section[data-columns="2"] {
+  flex-basis: calc(var(--section-basis) * 2cqi + var(--gutter));
+}
+
+.menu-section[data-columns="3"] {
+  flex-basis: calc(var(--section-basis) * 3cqi + 2 * var(--gutter));
+}
+
+/* Manually resized (edge drag): exact width as % of the body; --section-size set per section */
+.menu[data-flow="rows"] .menu-section[data-sized] {
+  flex: 0 1 calc(var(--section-size) * 1cqi);
+}
+
+/* Manually set minimum height (bottom-edge drag); --section-min-height set per section */
+.menu-section[data-min-height] {
+  min-height: var(--section-min-height);
+}
+
+/* Multi-column sections: items flow down, then across (CSS multi-column).
+   data-column-count is the resolved count — set by JS for both forced and auto. */
+.menu-section[data-column-count="2"],
+.menu-section[data-column-count="3"] {
+  display: block;
+  column-gap: var(--gutter);
+}
+
+.menu-section[data-column-count="2"] {
+  columns: 2;
+}
+
+.menu-section[data-column-count="3"] {
+  columns: 3;
+}
+
+.menu-section[data-column-count="2"] > .block,
+.menu-section[data-column-count="3"] > .block {
+  margin-bottom: var(--item-spacing);
+  break-inside: avoid;
+}
+
+/* The section heading spans every column */
+.menu-section[data-column-count="2"] > .block--heading,
+.menu-section[data-column-count="3"] > .block--heading {
+  column-span: all;
+}
+
+.menu-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--item-spacing);
+  text-align: center;
+}
+
+
+/* ---------- 6. Blocks ---------- */
+.block {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Text blocks */
+.block--title {
+  font-family: var(--menu-font-display);
+  font-size: clamp(1.8em, 7cqi, 4.2em);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.block--heading {
+  padding-bottom: 0.15em;
+  font-family: var(--menu-font-display);
+  font-size: 1.6em;
+  font-weight: 600;
+  line-height: 1.1;
+  border-bottom: 1px solid var(--menu-rule);
+}
+
+.block--subheading {
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--menu-ink-muted);
+}
+
+.block--body {
+  font-size: 0.92em;
+}
+
+.block--description {
+  font-family: var(--menu-font-display);
+  font-size: 1.15em;
+  font-style: italic;
+  color: var(--menu-ink-muted);
+}
+
+.block--fine-print {
+  font-size: 0.72em;
+  line-height: 1.4;
+  color: var(--menu-ink-muted);
+}
+
+/* MenuItem */
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+}
+
+.menu-item__header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+}
+
+.menu-item__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 700;
+}
+
+/* Dotted leader: an empty flex item that eats the free space */
+.menu-item__leader {
+  flex: 1 1 1.5em;
+  border-bottom: 1.5px dotted var(--menu-rule);
+  transform: translateY(-0.3em);
+}
+
+.menu-item__price {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-item__description {
+  margin: 0;
+  font-size: 0.88em;
+  color: var(--menu-ink-muted);
+}
+
+/* Atomic blocks */
+.block--divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--menu-rule);
+}
+
+.block--spacer {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0.75em;
+}
+
+.menu-image {
+  margin: 0;
+}
+
+.menu-image__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 2;
+  font-size: 0.75em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--menu-ink-muted);
+  background: repeating-linear-gradient(45deg, transparent 0 8px, rgb(0 0 0 / 0.03) 8px 16px);
+  border: 1px dashed var(--menu-rule);
+}
+
+
+/* ---------- 7. Layout options (data attributes on .menu) ---------- */
+
+/* Flow: columns — groups sit side by side; sections stack inside each group */
+.menu[data-flow="columns"] .menu-body {
+  flex: 1 1 0;
+  flex-direction: row;
+  min-height: 0;
+  column-gap: var(--gutter);
+}
+
+.menu[data-flow="columns"] .menu-group {
+  flex: 1 1 calc(var(--section-basis) * 1cqi);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--section-spacing);
+  min-width: 0;
+}
+
+/* A column holding a 2- or 3-column section claims that many widths */
+.menu[data-flow="columns"] .menu-group:has(> [data-columns="2"]) {
+  flex-basis: calc(var(--section-basis) * 2cqi + var(--gutter));
+}
+
+.menu[data-flow="columns"] .menu-group:has(> [data-columns="3"]) {
+  flex-basis: calc(var(--section-basis) * 3cqi + 2 * var(--gutter));
+}
+
+.menu[data-flow="columns"] .menu-group[data-sized] {
+  flex: 0 1 calc(var(--group-size) * 1cqi);
+}
+
+.menu[data-flow="columns"] .menu-section {
+  flex: none;
+}
+
+/* Fill: spread — leftover space goes between groups (rows) / between sections (columns) */
+.menu[data-fill="spread"] .menu-body {
+  justify-content: space-evenly;
+}
+
+.menu[data-flow="columns"][data-fill="spread"] .menu-body {
+  justify-content: flex-start;
+}
+
+.menu[data-flow="columns"][data-fill="spread"] .menu-group {
+  justify-content: space-evenly;
+}
+
+/* Fill: stretch — groups / sections grow, items spread out inside sections */
+.menu[data-fill="stretch"] .menu-group {
+  flex-grow: 1;
+}
+
+.menu[data-fill="stretch"] .menu-section {
+  justify-content: space-evenly;
+}
+
+.menu[data-flow="columns"][data-fill="stretch"] .menu-section {
+  flex-grow: 1;
+}
+
+/* Item style: manual overrides */
+.menu[data-item-style="split"] .menu-item__leader {
+  border-bottom-color: transparent;
+}
+
+.menu[data-item-style="inline"] .menu-item__header {
+  gap: 0.6em;
+}
+
+.menu[data-item-style="inline"] .menu-item__leader {
+  display: none;
+}
+
+.menu[data-item-style="stacked"] .menu-item__header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.menu[data-item-style="stacked"] .menu-item__leader {
+  display: none;
+}
+
+
+/* ---------- 8. Container queries ---------- */
+
+/* Item style: auto — decided by the width of each SECTION */
+@container section (max-width: 2.6in) {
+  .menu[data-item-style="auto"] .menu-item__leader {
+    border-bottom-color: transparent;
+  }
+}
+
+@container section (max-width: 1.9in) {
+  .menu[data-item-style="auto"] .menu-item__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .menu[data-item-style="auto"] .menu-item__leader {
+    display: none;
+  }
+}
+
+/* Landscape pages: header becomes one row (title left, tagline right) */
+@container menu (orientation: landscape) {
+  .menu-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.3em;
+    text-align: left;
+    border-bottom: 2px solid var(--menu-ink);
+  }
+}
+
+/* Short pages: tighter leading (spacing stays on the tokens) */
+@container menu (max-height: 7in) {
+  .menu__content {
+    line-height: 1.25;
+  }
+}
+
+/* Very narrow pages: center everything for a tall panel / table tent look */
+@container menu (max-width: 4.5in) {
+  .menu-section {
+    text-align: center;
+  }
+
+  .menu[data-item-style="auto"] .menu-item__header {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .menu[data-item-style="auto"] .menu-item__leader {
+    display: none;
+  }
+}
+
+
+/* ---------- 9. Editor-only affordances ---------- */
+
+/* Placeholders for empty editable fields (class toggled by JS) */
+.is-empty {
+  position: relative;
+}
+
+.is-empty::before {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  white-space: nowrap;
+  color: var(--menu-placeholder);
+  pointer-events: none;
+}
+
+.block--title.is-empty::before { content: "Menu title"; }
+.block--heading.is-empty::before { content: "Section heading"; }
+.block--subheading.is-empty::before { content: "Subheading"; }
+.block--description.is-empty::before { content: "Description"; }
+.block--fine-print.is-empty::before { content: "Fine print"; }
+.block--body.is-empty.is-current::before { content: "Type “/” for commands"; }
+.menu-item__name.is-empty::before { content: "Item name"; }
+.menu-item__price.is-empty::before { content: "Price"; }
+.menu-item.is-current .menu-item__description.is-empty::before { content: "Description (optional)"; }
+
+.menu-item__name.is-empty {
+  min-width: 5em;
+}
+
+.menu-item__price.is-empty {
+  min-width: 2.5em;
+}
+
+/* Empty item descriptions collapse unless you're editing that item */
+.menu-item:not(.is-current) .menu-item__description.is-empty {
+  display: none;
+}
+
+/* Spacer is invisible on paper; show it while editing */
+.block--spacer::after {
+  content: "spacer · flex-grow: 1";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 10px var(--ui-font);
+  color: var(--ui-accent);
+  background: rgb(47 93 80 / 0.05);
+  border: 1px dashed rgb(47 93 80 / 0.4);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.menu__content:focus-within .block--spacer::after,
+.block--spacer:hover::after {
+  opacity: 1;
+}
+
+/* Selected atomic block (click it, then Backspace to delete) */
+.block.is-selected {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 9b. SpacingHandle (Figma-style gap affordance) ---------- */
+/* One overlay element; JS sets its box with --handle-* variables */
+.spacing-handle {
+  position: absolute;
+  top: var(--handle-y, 0);
+  left: var(--handle-x, 0);
+  z-index: 5;
+  width: var(--handle-w, 0);
+  height: var(--handle-h, 0);
+  background:
+    repeating-linear-gradient(-45deg, var(--ui-spacing-hatch) 0 1px, transparent 1px 5px),
+    var(--ui-spacing-fill);
+}
+
+.spacing-handle[data-axis="x"] {
+  cursor: ew-resize;
+}
+
+.spacing-handle[data-axis="y"] {
+  cursor: ns-resize;
+}
+
+/* Center grip, like Figma's */
+.spacing-handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--ui-spacing);
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+}
+
+.spacing-handle[data-axis="x"]::before {
+  width: 2px;
+  height: 14px;
+}
+
+.spacing-handle[data-axis="y"]::before {
+  width: 14px;
+  height: 2px;
+}
+
+.spacing-handle__label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 1px 5px;
+  font: 600 10px/1.5 var(--ui-font);
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ui-spacing);
+  border-radius: 3px;
+  transform: translate(-50%, calc(-50% - 16px));
+  pointer-events: none;
+}
+
+/* While dragging: keep the resize cursor everywhere and stop text selection */
+body[data-dragging-axis] {
+  user-select: none;
+}
+
+body[data-dragging-axis="x"] {
+  cursor: ew-resize;
+}
+
+body[data-dragging-axis="y"] {
+  cursor: ns-resize;
+}
+
+
+/* ---------- 9c. Section drag & drop + edge resizing ---------- */
+/* These overlays are position: fixed; JS sets their box with --overlay-* variables */
+.section-grip,
+.resize-handle,
+.drop-indicator,
+.drag-preview {
+  position: fixed;
+  top: var(--overlay-y, 0);
+  left: var(--overlay-x, 0);
+  z-index: 20;
+}
+
+/* SectionGrip: appears beside the hovered section's heading */
+.section-grip {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 24px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ui-text-muted);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  cursor: grab;
+}
+
+.section-grip:hover {
+  color: var(--ui-text);
+  border-color: var(--ui-accent);
+}
+
+/* Section being dragged */
+.menu-section.is-dragging {
+  opacity: 0.3;
+}
+
+/* DragPreview: small chip that follows the pointer */
+.drag-preview {
+  padding: 4px 10px;
+  font: 600 12px/1.4 var(--ui-font);
+  color: #fff;
+  background: var(--ui-accent);
+  border-radius: 999px;
+  box-shadow: var(--ui-shadow);
+  transform: translate(12px, 12px);
+  pointer-events: none;
+}
+
+/* DropIndicator: a line where the section will land */
+.drop-indicator {
+  width: var(--overlay-w, 0);
+  height: var(--overlay-h, 0);
+  background: var(--ui-accent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.drop-indicator__label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 1px 6px;
+  font: 600 10px/1.5 var(--ui-font);
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ui-accent);
+  border-radius: 3px;
+  transform: translate(-50%, -50%);
+}
+
+/* Dropping into an existing row/column: no label, just the line */
+.drop-indicator[data-target="into"] .drop-indicator__label {
+  display: none;
+}
+
+/* ResizeHandle: wide invisible hit area, thin visible line */
+.resize-handle {
+  width: var(--overlay-w, 0);
+  height: var(--overlay-h, 0);
+}
+
+.resize-handle::before {
+  content: "";
+  position: absolute;
+  background: var(--ui-accent);
+  border-radius: 1px;
+}
+
+.resize-handle[data-axis="x"] {
+  cursor: ew-resize;
+}
+
+.resize-handle[data-axis="x"]::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+}
+
+.resize-handle[data-axis="y"] {
+  cursor: ns-resize;
+}
+
+.resize-handle[data-axis="y"]::before {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2px;
+  transform: translateY(-50%);
+}
+
+.resize-handle[data-axis="both"] {
+  cursor: nwse-resize;
+}
+
+.resize-handle[data-axis="both"]::before {
+  inset: 2px;
+  border-radius: 2px;
+}
+
+.resize-handle__label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 1px 6px;
+  font: 600 10px/1.5 var(--ui-font);
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ui-accent);
+  border-radius: 3px;
+  transform: translate(10px, -50%);
+  pointer-events: none;
+}
+
+.resize-handle[data-axis="y"] .resize-handle__label {
+  transform: translate(-50%, 8px);
+}
+
+/* While dragging anything: global cursor + no text selection */
+body[data-dragging-axis="both"] {
+  cursor: nwse-resize;
+  user-select: none;
+}
+
+body[data-dragging-section] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+
+/* ---------- 10. SlashMenu ---------- */
+.slash-menu {
+  position: fixed;
+  top: var(--slash-menu-y, 0);
+  left: var(--slash-menu-x, 0);
+  z-index: 10;
+  width: 280px;
+  max-height: 360px;
+  padding: 6px;
+  overflow-y: auto;
+  font-family: var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  box-shadow: var(--ui-shadow);
+}
+
+.slash-menu__group + .slash-menu__group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.slash-menu__group-label {
+  margin: 6px 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ui-text-muted);
+}
+
+.slash-menu__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.slash-menu__option.is-highlighted {
+  background: var(--ui-accent-soft);
+}
+
+.slash-menu__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-text-muted);
+  background: var(--ui-surface-muted);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+}
+
+.slash-menu__icon--italic {
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+
+.slash-menu__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.slash-menu__name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.slash-menu__desc {
+  font-size: 12px;
+  color: var(--ui-text-muted);
+}
+
+.slash-menu__check {
+  margin-left: auto;
+  color: var(--ui-accent);
+  visibility: hidden;
+}
+
+.slash-menu__option.is-current-type .slash-menu__check {
+  visibility: visible;
+}
+
+.slash-menu__empty {
+  margin: 0;
+  padding: 8px;
+  font-size: 13px;
+  color: var(--ui-text-muted);
+}
+
+
+/* ---------- 11. Print ---------- */
+@media print {
+  .app {
+    display: block;
+    height: auto;
+    background: none;
+  }
+
+  .layout-controls,
+  .slash-menu,
+  .spacing-handle,
+  .section-grip,
+  .resize-handle,
+  .drop-indicator,
+  .drag-preview {
+    display: none;
+  }
+
+  .menu-canvas {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .menu {
+    margin: 0;
+    box-shadow: none;
+    outline: none;
+  }
+
+  .is-empty,
+  .block--spacer::after {
+    display: none;
+  }
+
+  .block.is-selected {
+    outline: none;
+  }
+}

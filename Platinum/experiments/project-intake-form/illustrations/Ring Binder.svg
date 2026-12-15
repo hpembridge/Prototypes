@@ -1,0 +1,16 @@
+<svg width="226" height="140" viewBox="0 0 226 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 6C2 3.79086 3.79086 2 6 2H94C96.2091 2 98 3.79086 98 6V134C98 136.209 96.2091 138 94 138H6C3.79086 138 2 136.209 2 134V6Z" fill="white"/>
+<path d="M2 6C2 3.79086 3.79086 2 6 2H94C96.2091 2 98 3.79086 98 6V134C98 136.209 96.2091 138 94 138H6C3.79086 138 2 136.209 2 134V6Z" stroke="#2D2D2D" stroke-width="4"/>
+<rect x="98" y="2" width="30" height="136" fill="white"/>
+<rect x="98" y="2" width="30" height="136" stroke="#2D2D2D" stroke-width="4"/>
+<rect x="106" y="10" width="14" height="120" rx="7" fill="#2D2D2D"/>
+<path d="M128 6C128 3.79086 129.791 2 132 2H220C222.209 2 224 3.79086 224 6V134C224 136.209 222.209 138 220 138H132C129.791 138 128 136.209 128 134V6Z" fill="white"/>
+<path d="M128 6C128 3.79086 129.791 2 132 2H220C222.209 2 224 3.79086 224 6V134C224 136.209 222.209 138 220 138H132C129.791 138 128 136.209 128 134V6Z" stroke="#2D2D2D" stroke-width="4"/>
+<rect x="117.699" y="15.165" width="83" height="113" rx="2" fill="white"/>
+<rect x="117.699" y="15.165" width="83" height="113" rx="2" stroke="#2D2D2D" stroke-width="2"/>
+<rect x="114.699" y="12.165" width="83" height="113" rx="2" fill="white"/>
+<rect x="114.699" y="12.165" width="83" height="113" rx="2" stroke="#2D2D2D" stroke-width="2"/>
+<rect x="102.699" y="25.165" width="20" height="5" rx="2.5" fill="#2D2D2D"/>
+<rect x="102.699" y="67.5" width="20" height="5" rx="2.5" fill="#2D2D2D"/>
+<rect x="102.699" y="109.835" width="20" height="5" rx="2.5" fill="#2D2D2D"/>
+</svg>

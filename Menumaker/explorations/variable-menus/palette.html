@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variable Menu — Palette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lato:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Josefin+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="palette.css">
+  <script src="palette.js" defer></script>
+</head>
+<body class="app">
+
+  <!-- ===================================================== -->
+  <!-- Sidebar — START                                        -->
+  <!-- ===================================================== -->
+  <aside class="sidebar" aria-label="Menu builder">
+
+    <header class="sidebar__header">
+      <h1 class="sidebar__title">Variable Menu</h1>
+      <p class="sidebar__hint">Drag elements onto the page. Click to select, double-click text to edit, drag anything to move it. Drag edges to resize.</p>
+    </header>
+
+    <!-- SidebarTabs -->
+    <div class="sidebar-tabs" role="tablist" aria-label="Sidebar panels">
+      <button type="button" class="sidebar-tabs__tab is-active" role="tab" aria-selected="true" aria-controls="panel-elements" data-panel="panel-elements">Elements</button>
+      <button type="button" class="sidebar-tabs__tab" role="tab" aria-selected="false" aria-controls="panel-styles" data-panel="panel-styles">Styles</button>
+      <button type="button" class="sidebar-tabs__tab" role="tab" aria-selected="false" aria-controls="panel-page" data-panel="panel-page">Page</button>
+    </div>
+
+    <!-- ElementsPanel — START -->
+    <div class="sidebar-panel" id="panel-elements" role="tabpanel">
+
+      <!-- ContextLabel: where a click-to-add will go -->
+      <p class="context-label">
+        <span class="context-label__prefix">Adding to</span>
+        <span class="context-label__target" id="context-target">Page</span>
+      </p>
+
+      <!-- ElementPalette: data-context reorders groups (page | section | header | footer) -->
+      <div class="palette" id="palette" data-context="page">
+
+        <!-- PaletteGroup: Layout -->
+        <section class="palette__group palette__group--layout" aria-label="Layout elements">
+          <h2 class="palette__label">Layout</h2>
+          <div class="palette__grid">
+          <button type="button" class="palette-tile" data-kind="section" data-template="template-menu-section">
+            <span class="palette-tile__icon" aria-hidden="true">▦</span>
+            <span class="palette-tile__name">Section</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-image">
+            <span class="palette-tile__icon" aria-hidden="true">▢</span>
+            <span class="palette-tile__name">Image</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-divider">
+            <span class="palette-tile__icon" aria-hidden="true">—</span>
+            <span class="palette-tile__name">Divider</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-spacer">
+            <span class="palette-tile__icon" aria-hidden="true">↕</span>
+            <span class="palette-tile__name">Spacer</span>
+          </button>
+          </div>
+        </section>
+
+        <!-- PaletteGroup: Content -->
+        <section class="palette__group palette__group--content" aria-label="Content elements">
+          <h2 class="palette__label">Content</h2>
+          <div class="palette__grid">
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-menu-item">
+            <span class="palette-tile__icon" aria-hidden="true">$</span>
+            <span class="palette-tile__name">Menu item</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-subheading">
+            <span class="palette-tile__icon" aria-hidden="true">h</span>
+            <span class="palette-tile__name">Subheading</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-body">
+            <span class="palette-tile__icon" aria-hidden="true">¶</span>
+            <span class="palette-tile__name">Text</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-description">
+            <span class="palette-tile__icon" aria-hidden="true"><i>i</i></span>
+            <span class="palette-tile__name">Description</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-fine-print">
+            <span class="palette-tile__icon" aria-hidden="true">*</span>
+            <span class="palette-tile__name">Fine print</span>
+          </button>
+          <button type="button" class="palette-tile" data-kind="block" data-template="template-title">
+            <span class="palette-tile__icon" aria-hidden="true">Aa</span>
+            <span class="palette-tile__name">Title</span>
+          </button>
+          </div>
+        </section>
+      </div>
+      <p class="sidebar__help">Drag a tile onto the page, or click it to add it to the selection. Dropping content outside a section creates a new section.</p>
+
+      <!-- SelectionProperties: data-selection shows the matching group -->
+      <div class="properties" id="properties" data-selection="none">
+        <p class="properties__empty">Select something on the page to see its options.</p>
+
+        <!-- Properties: section -->
+        <fieldset class="control-group properties__group properties__group--section">
+          <legend class="control-group__label">Section columns</legend>
+          <div class="segmented">
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="section-columns" value="auto" checked>
+              <span class="segmented__text">Auto</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="section-columns" value="1">
+              <span class="segmented__text">1</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="section-columns" value="2">
+              <span class="segmented__text">2</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="section-columns" value="3">
+              <span class="segmented__text">3</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Properties: section width (the column's width in Columns flow) -->
+        <div class="control-group properties__group properties__group--section properties__group--width">
+          <span class="control-group__label" id="width-label">Width</span>
+          <div class="width-info">
+            <span class="width-info__value" id="width-value">50% · 3.75in</span>
+            <span class="width-info__mode" id="width-mode" data-mode="auto">Auto</span>
+          </div>
+          <button type="button" class="button button--secondary" id="reset-width">Reset to auto</button>
+          <p class="control-group__help">Drag the section’s right edge to set a fixed width.</p>
+        </div>
+
+        <!-- Properties: text style -->
+        <fieldset class="control-group properties__group properties__group--text">
+          <legend class="control-group__label">Text style</legend>
+          <div class="segmented segmented--wrap">
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="text-style" value="title">
+              <span class="segmented__text">Title</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="text-style" value="subheading">
+              <span class="segmented__text">Subheading</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="text-style" value="body">
+              <span class="segmented__text">Text</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="text-style" value="description">
+              <span class="segmented__text">Description</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="text-style" value="fine-print">
+              <span class="segmented__text">Fine print</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Properties: column span (any element inside a section) -->
+        <div class="control-group properties__group properties__group--span">
+          <span class="control-group__label">Column layout</span>
+          <label class="toggle">
+            <input class="toggle__input" type="checkbox" id="span-columns">
+            <span class="toggle__text">Span all columns</span>
+          </label>
+          <p class="control-group__help" id="span-columns-help">Spans the full width of a 2- or 3-column section, e.g. an add-ons line under the items. Items after it start a new set of columns.</p>
+        </div>
+
+        <!-- Properties: actions (any selection) -->
+        <div class="properties__group properties__group--actions">
+          <button type="button" class="button button--danger" id="delete-selection">Delete</button>
+          <span class="properties__shortcut"><kbd class="kbd">Del</kbd></span>
+        </div>
+      </div>
+    </div>
+    <!-- ElementsPanel — END -->
+
+    <!-- PagePanel — START -->
+    <div class="sidebar-panel" id="panel-page" role="tabpanel" hidden>
+        <!-- MenuSizeControl -->
+        <fieldset class="control-group">
+          <legend class="control-group__label">Page size (inches)</legend>
+          <div class="size-fields">
+            <label class="field">
+              <span class="field__label">Width</span>
+              <input class="field__input" type="number" id="menu-width" value="8.5" min="2" max="24" step="0.25">
+            </label>
+            <span class="size-fields__times" aria-hidden="true">×</span>
+            <label class="field">
+              <span class="field__label">Height</span>
+              <input class="field__input" type="number" id="menu-height" value="11" min="2" max="24" step="0.25">
+            </label>
+          </div>
+          <div class="chip-list" role="group" aria-label="Size presets">
+            <button type="button" class="chip" data-preset-width="8.5" data-preset-height="11">Letter</button>
+            <button type="button" class="chip" data-preset-width="8.5" data-preset-height="14">Legal</button>
+            <button type="button" class="chip" data-preset-width="11" data-preset-height="17">Tabloid</button>
+            <button type="button" class="chip" data-preset-width="11" data-preset-height="8.5">Landscape</button>
+            <button type="button" class="chip" data-preset-width="4.25" data-preset-height="11">Panel</button>
+            <button type="button" class="chip" data-preset-width="5.5" data-preset-height="8.5">Half letter</button>
+            <button type="button" class="chip" data-preset-width="4" data-preset-height="6">Table tent</button>
+          </div>
+          <p class="control-group__help">You can also drag the page’s right edge, bottom edge or corner.</p>
+        </fieldset>
+
+        <!-- SectionFlowControl -->
+        <fieldset class="control-group">
+          <legend class="control-group__label">Section flow</legend>
+          <div class="segmented">
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="flow" value="rows" checked>
+              <span class="segmented__text">Rows</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="flow" value="columns">
+              <span class="segmented__text">Columns</span>
+            </label>
+          </div>
+          <p class="control-group__help">Sections live in groups. <strong>Rows:</strong> each group is a row (<code>flex-wrap</code>, so it still wraps when sections run out of width). <strong>Columns:</strong> each group is a column and its sections stack. Drag a section to move it between groups.</p>
+        </fieldset>
+
+        <!-- FillControl -->
+        <fieldset class="control-group">
+          <legend class="control-group__label">Use leftover space</legend>
+          <div class="segmented">
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="fill" value="start" checked>
+              <span class="segmented__text">Top</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="fill" value="spread">
+              <span class="segmented__text">Spread</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="fill" value="stretch">
+              <span class="segmented__text">Stretch</span>
+            </label>
+          </div>
+          <p class="control-group__help"><strong>Spread:</strong> <code>align-content: space-evenly</code> between sections. <strong>Stretch:</strong> sections grow and space their items evenly.</p>
+        </fieldset>
+
+        <!-- SectionWidthControl -->
+        <div class="control-group">
+          <label class="control-group__label" for="section-basis">Minimum section width</label>
+          <div class="range">
+            <input class="range__input" type="range" id="section-basis" min="15" max="100" step="5" value="45">
+            <output class="range__value" id="section-basis-value" for="section-basis">45%</output>
+          </div>
+          <p class="control-group__help">Sets <code>flex-basis</code> as a % of the content area. A section set to 2 or 3 columns claims 2 or 3 of these widths.</p>
+        </div>
+
+        <!-- SpacingControls: the three spacing tokens used everywhere on the page -->
+        <fieldset class="control-group">
+          <legend class="control-group__label">Spacing</legend>
+
+          <div class="spacing-field">
+            <label class="spacing-field__label" for="gutter">Gutter</label>
+            <div class="range">
+              <input class="range__input" type="range" id="gutter" min="0" max="1" step="0.01" value="0.25" data-spacing="gutter">
+              <output class="range__value" for="gutter" data-spacing-output="gutter">0.25in</output>
+            </div>
+          </div>
+
+          <div class="spacing-field">
+            <label class="spacing-field__label" for="section-spacing">Section spacing</label>
+            <div class="range">
+              <input class="range__input" type="range" id="section-spacing" min="0" max="1" step="0.01" value="0.25" data-spacing="section">
+              <output class="range__value" for="section-spacing" data-spacing-output="section">0.25in</output>
+            </div>
+          </div>
+
+          <div class="spacing-field">
+            <label class="spacing-field__label" for="item-spacing">Item spacing</label>
+            <div class="range">
+              <input class="range__input" type="range" id="item-spacing" min="0" max="0.5" step="0.01" value="0.08" data-spacing="item">
+              <output class="range__value" for="item-spacing" data-spacing-output="item">0.08in</output>
+            </div>
+          </div>
+
+          <p class="control-group__help"><strong>Gutter:</strong> horizontal space between sections and between columns in a section. <strong>Section:</strong> vertical space between rows of sections and around the header and footer. <strong>Item:</strong> space between lines inside a section.</p>
+          <p class="control-group__help">Or hover any gap on the page and drag it, like Figma’s auto layout spacing. Hold <kbd class="kbd">Shift</kbd> to snap to 0.05in. Every gap of the same kind moves together.</p>
+        </fieldset>
+
+        <!-- ItemStyleControl -->
+        <fieldset class="control-group">
+          <legend class="control-group__label">Item price style</legend>
+          <div class="segmented segmented--wrap">
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="item-style" value="auto" checked>
+              <span class="segmented__text">Auto</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="item-style" value="leader">
+              <span class="segmented__text">Leader</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="item-style" value="split">
+              <span class="segmented__text">Split</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="item-style" value="inline">
+              <span class="segmented__text">Inline</span>
+            </label>
+            <label class="segmented__option">
+              <input class="segmented__input" type="radio" name="item-style" value="stacked">
+              <span class="segmented__text">Stacked</span>
+            </label>
+          </div>
+          <p class="control-group__help"><strong>Auto</strong> uses a container query on each section: dotted leaders when the column is wide, price pushed right when it’s narrower, price under the name when it’s very narrow.</p>
+        </fieldset>
+
+        <!-- LayoutStatus -->
+        <section class="layout-status" aria-label="Layout status" aria-live="polite">
+          <div class="layout-status__row">
+            <span class="layout-status__label">Columns</span>
+            <span class="layout-status__value" id="status-columns">2</span>
+          </div>
+          <div class="layout-status__row">
+            <span class="layout-status__label">Base type size</span>
+            <span class="layout-status__value" id="status-font">10.7pt</span>
+          </div>
+          <p class="fit-badge" id="fit-badge">Content fits the page</p>
+        </section>
+    </div>
+    <!-- PagePanel — END -->
+
+    <!-- StylesPanel — START -->
+    <div class="sidebar-panel" id="panel-styles" role="tabpanel" hidden>
+      <p class="sidebar__help">Pick a font and color for each text style. Everything using that style updates. The styles used by the selected element are highlighted.</p>
+
+      <!-- StyleList: a form so "Reset styles" can use native form reset -->
+      <form class="style-list" id="style-list">
+      <!-- StyleRow: Title -->
+      <div class="style-row" data-style="title">
+        <div class="style-row__header">
+          <span class="style-row__name">Title</span>
+          <span class="style-row__preview">Harbor &amp; Vine</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="title" aria-label="Title font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif" selected>Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif">Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#1d1b18" data-style-color="title" aria-label="Title color">
+        </div>
+      </div>
+      <!-- StyleRow: Section heading -->
+      <div class="style-row" data-style="heading">
+        <div class="style-row__header">
+          <span class="style-row__name">Section heading</span>
+          <span class="style-row__preview">Starters</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="heading" aria-label="Section heading font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif" selected>Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif">Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#1d1b18" data-style-color="heading" aria-label="Section heading color">
+        </div>
+      </div>
+      <!-- StyleRow: Subheading -->
+      <div class="style-row" data-style="subheading">
+        <div class="style-row__header">
+          <span class="style-row__name">Subheading</span>
+          <span class="style-row__preview">ADD TO ANY ENTRÉE</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="subheading" aria-label="Subheading font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#5e5850" data-style-color="subheading" aria-label="Subheading color">
+        </div>
+      </div>
+      <!-- StyleRow: Item name -->
+      <div class="style-row" data-style="item-name">
+        <div class="style-row__header">
+          <span class="style-row__name">Item name</span>
+          <span class="style-row__preview">Charred Octopus</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="item-name" aria-label="Item name font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#1d1b18" data-style-color="item-name" aria-label="Item name color">
+        </div>
+      </div>
+      <!-- StyleRow: Item price -->
+      <div class="style-row" data-style="item-price">
+        <div class="style-row__header">
+          <span class="style-row__name">Item price</span>
+          <span class="style-row__preview">18</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="item-price" aria-label="Item price font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#1d1b18" data-style-color="item-price" aria-label="Item price color">
+        </div>
+      </div>
+      <!-- StyleRow: Item description -->
+      <div class="style-row" data-style="item-description">
+        <div class="style-row__header">
+          <span class="style-row__name">Item description</span>
+          <span class="style-row__preview">Smoked paprika, salsa verde</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="item-description" aria-label="Item description font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#5e5850" data-style-color="item-description" aria-label="Item description color">
+        </div>
+      </div>
+      <!-- StyleRow: Text -->
+      <div class="style-row" data-style="body">
+        <div class="style-row__header">
+          <span class="style-row__name">Text</span>
+          <span class="style-row__preview">Grilled shrimp 9 · Crab cake 12</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="body" aria-label="Text font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#1d1b18" data-style-color="body" aria-label="Text color">
+        </div>
+      </div>
+      <!-- StyleRow: Description -->
+      <div class="style-row" data-style="description">
+        <div class="style-row__header">
+          <span class="style-row__name">Description</span>
+          <span class="style-row__preview">Coastal kitchen · Dinner</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="description" aria-label="Description font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif" selected>Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif">Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#5e5850" data-style-color="description" aria-label="Description color">
+        </div>
+      </div>
+      <!-- StyleRow: Fine print -->
+      <div class="style-row" data-style="fine-print">
+        <div class="style-row__header">
+          <span class="style-row__name">Fine print</span>
+          <span class="style-row__preview">Consuming raw or undercooked…</span>
+        </div>
+        <div class="style-row__controls">
+          <select class="style-row__font" data-style-font="fine-print" aria-label="Fine print font">
+            <optgroup label="Serif">
+              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+              <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+              <option value="'Libre Baskerville', Georgia, serif">Libre Baskerville</option>
+              <option value="'DM Serif Display', Georgia, serif">DM Serif Display</option>
+            </optgroup>
+            <optgroup label="Sans serif">
+              <option value="Lato, 'Helvetica Neue', Arial, sans-serif" selected>Lato</option>
+              <option value="Montserrat, 'Helvetica Neue', Arial, sans-serif">Montserrat</option>
+              <option value="'Josefin Sans', 'Helvetica Neue', Arial, sans-serif">Josefin Sans</option>
+              <option value="Oswald, 'Arial Narrow', sans-serif">Oswald</option>
+            </optgroup>
+          </select>
+          <input class="style-row__color" type="color" value="#5e5850" data-style-color="fine-print" aria-label="Fine print color">
+        </div>
+      </div>
+
+        <button type="reset" class="button button--secondary">Reset styles</button>
+      </form>
+    </div>
+    <!-- StylesPanel — END -->
+
+    <!-- ImplementationNotes -->
+    <details class="implementation-notes">
+      <summary class="implementation-notes__summary">Implementation notes</summary>
+      <p class="implementation-notes__text">Components → where the HTML / CSS lives:</p>
+      <ul class="implementation-notes__list">
+        <li><code>SidebarTabs</code> / <code>SidebarPanel</code> → <code>.sidebar-tabs</code>, <code>.sidebar-panel</code></li>
+        <li><code>ElementPalette</code> → <code>#palette</code> + <code>.palette</code>, <code>.palette-tile</code>. Each tile names the <code>&lt;template&gt;</code> it creates (<code>data-template</code>).</li>
+        <li><code>StylesPanel</code> → <code>#panel-styles</code>; one <code>.style-row</code> per text style with a font <code>&lt;select&gt;</code> and color input</li>
+        <li><code>SelectionProperties</code> → <code>#properties</code> + <code>.properties</code></li>
+        <li><code>MenuPage</code> → <code>.menu</code> / <code>.menu__content</code>; <code>MenuGroup</code> → <code>.menu-group</code>; <code>MenuSection</code> → <code>.menu-section</code>; <code>MenuItem</code> → <code>.menu-item</code>; blocks → <code>.block--*</code></li>
+        <li>Editable text → any element with <code>data-editable</code></li>
+        <li>Overlays → <code>.drag-preview</code>, <code>.drop-indicator</code>, <code>.resize-handle</code>, <code>.spacing-handle</code></li>
+      </ul>
+      <p class="implementation-notes__text">Simulated in JS (would become Angular state / events):</p>
+      <ul class="implementation-notes__list">
+        <li>Selection (<code>.is-selected</code>) → a selected-node signal; palette <code>data-context</code> and <code>#properties[data-selection]</code> derive from it.</li>
+        <li>Drag &amp; drop (palette → page, and moving anything on the page) → CDK drag-drop over a <code>groups[].sections[].blocks[]</code> model.</li>
+        <li>Text editing: <code>contenteditable="plaintext-only"</code> is switched on per field only while editing, so dragging and selecting never fight with text selection.</li>
+        <li>Span all columns: the toggle sets <code>data-span="all"</code> on the block → <code>column-span: all</code> in CSS. In Angular, a <code>span</code> flag on the block model bound to that attribute.</li>
+        <li>Styles: each control sets a <code>--style-{{name}}-font</code> / <code>--style-{{name}}-color</code> variable on <code>:root</code>; the menu CSS reads them. In Angular, a theme object bound to those variables.</li>
+        <li>Edge resizing and spacing handles work the same as in <code>menu.html</code>.</li>
+      </ul>
+    </details>
+  </aside>
+  <!-- Sidebar — END -->
+
+
+  <!-- ===================================================== -->
+  <!-- MenuCanvas — START                                    -->
+  <!-- ===================================================== -->
+  <main class="menu-canvas" id="menu-canvas">
+
+    <!-- MenuPage -->
+    <article class="menu" id="menu" data-flow="rows" data-fill="start" data-item-style="auto">
+
+      <!-- MenuContent: NOT contenteditable — fields become editable one at a time -->
+      <div class="menu__content" id="menu-page">
+
+          <!-- MenuHeader -->
+          <header class="menu-header">
+            <h1 class="block block--title" data-editable>Harbor &amp; Vine</h1>
+            <p class="block block--description" data-editable>Coastal kitchen · Dinner</p>
+          </header>
+
+          <!-- MenuBody: holds MenuGroups (a row in Rows flow, a column in Columns flow) -->
+          <div class="menu-body">
+
+            <!-- MenuGroup: Starters + Sides -->
+            <div class="menu-group">
+
+              <!-- MenuSection: Starters -->
+              <section class="menu-section" data-columns="auto">
+                <h2 class="block block--heading" data-editable>Starters</h2>
+
+                <!-- MenuItem -->
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Charred Octopus</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>18</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Smoked paprika, fingerling potato, salsa verde</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Burrata</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>16</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Heirloom tomato, basil oil, grilled sourdough</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Crispy Brussels Sprouts</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>12</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Calabrian chile honey, toasted almond</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Tuna Crudo</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>19</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Yuzu, avocado, radish, sesame</p>
+                </div>
+              </section>
+
+              <!-- MenuSection: Sides -->
+              <section class="menu-section" data-columns="auto">
+                <h2 class="block block--heading" data-editable>Sides</h2>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Truffle Fries</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>9</span>
+                  </div>
+                  <p class="menu-item__description" data-editable></p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Charred Broccolini</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>10</span>
+                  </div>
+                  <p class="menu-item__description" data-editable></p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Smoked Gouda Mac &amp; Cheese</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>11</span>
+                  </div>
+                  <p class="menu-item__description" data-editable></p>
+                </div>
+              </section>
+
+            </div>
+
+            <!-- MenuGroup: Mains -->
+            <div class="menu-group">
+
+              <!-- MenuSection: Mains (forced to 2 columns) -->
+              <section class="menu-section" data-columns="2">
+                <h2 class="block block--heading" data-editable>Mains</h2>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Pan-Roasted Halibut</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>38</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Sweet corn purée, chanterelles, brown butter</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Braised Short Rib</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>42</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Red wine jus, horseradish mashed potatoes</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Lobster Linguine</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>36</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Cherry tomato, garlic, white wine, chile flake</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Wild Mushroom Risotto</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>26</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Parmesan, black truffle, chive</p>
+                </div>
+
+                <!-- These two span both columns (data-span="all") -->
+                <h3 class="block block--subheading" data-editable data-span="all">Add to any entrée</h3>
+                <p class="block block--body" data-editable data-span="all">Grilled shrimp 9 · Seared scallops 14 · Crab cake 12</p>
+              </section>
+
+            </div>
+
+            <!-- MenuGroup: Desserts + Cocktails -->
+            <div class="menu-group">
+
+              <!-- MenuSection: Desserts -->
+              <section class="menu-section" data-columns="auto">
+                <h2 class="block block--heading" data-editable>Desserts</h2>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Olive Oil Cake</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>11</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Citrus curd, whipped mascarpone</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Chocolate Pot de Crème</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>12</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Sea salt, toasted hazelnut</p>
+                </div>
+              </section>
+
+              <!-- MenuSection: Cocktails -->
+              <section class="menu-section" data-columns="auto">
+                <h2 class="block block--heading" data-editable>Cocktails</h2>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Vine &amp; Tonic</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>14</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Gin, elderflower, cucumber</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Harbor Old Fashioned</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>16</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Bourbon, maple, black walnut bitters</p>
+                </div>
+
+                <div class="block block--item menu-item">
+                  <div class="menu-item__header">
+                    <span class="menu-item__name" data-editable>Seasonal Spritz</span>
+                    <span class="menu-item__leader" aria-hidden="true"></span>
+                    <span class="menu-item__price" data-editable>13</span>
+                  </div>
+                  <p class="menu-item__description" data-editable>Aperitivo, prosecco, citrus</p>
+                </div>
+              </section>
+
+            </div>
+
+          </div>
+          <!-- MenuBody — END -->
+
+          <!-- MenuFooter -->
+          <footer class="menu-footer">
+            <p class="block block--fine-print" data-editable>Consuming raw or undercooked meats, poultry, seafood, shellfish or eggs may increase your risk of foodborne illness. Please tell your server about any allergies.</p>
+          </footer>
+
+      </div>
+      <!-- MenuContent — END -->
+
+      <!-- SpacingHandle: Figma-style gap affordance (positioned by JS) -->
+      <div class="spacing-handle" id="spacing-handle" data-kind="gutter" data-axis="x" hidden>
+        <span class="spacing-handle__label" id="spacing-handle-label">0.25in</span>
+      </div>
+    </article>
+  </main>
+  <!-- MenuCanvas — END -->
+
+
+  <!-- ===================================================== -->
+  <!-- Overlays (fixed position; placed by JS via CSS variables) -->
+  <!-- ===================================================== -->
+
+  <!-- DragPreview: follows the pointer while dragging -->
+  <div class="drag-preview" id="drag-preview" hidden>Element</div>
+
+  <!-- DropIndicator: where the dragged element will land -->
+  <div class="drop-indicator" id="drop-indicator" data-target="into" hidden>
+    <span class="drop-indicator__label" id="drop-indicator-label">New row</span>
+  </div>
+
+  <!-- ResizeHandle: shown on the hovered page / section / column edge -->
+  <div class="resize-handle" id="resize-handle" data-axis="x" hidden>
+    <span class="resize-handle__label" id="resize-handle-label">50%</span>
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- Templates: markup created from the palette             -->
+  <!-- ===================================================== -->
+
+  <!-- Template: MenuGroup -->
+  <template id="template-menu-group">
+    <div class="menu-group"></div>
+  </template>
+
+  <!-- Template: MenuSection (heading only — content is dropped into it) -->
+  <template id="template-menu-section">
+    <section class="menu-section" data-columns="auto">
+      <h2 class="block block--heading" data-editable></h2>
+    </section>
+  </template>
+
+  <!-- Template: MenuItem -->
+  <template id="template-menu-item">
+    <div class="block block--item menu-item">
+      <div class="menu-item__header">
+        <span class="menu-item__name" data-editable></span>
+        <span class="menu-item__leader" aria-hidden="true"></span>
+        <span class="menu-item__price" data-editable></span>
+      </div>
+      <p class="menu-item__description" data-editable></p>
+    </div>
+  </template>
+
+  <!-- Templates: text blocks -->
+  <template id="template-title">
+    <h1 class="block block--title" data-editable></h1>
+  </template>
+
+  <template id="template-subheading">
+    <h3 class="block block--subheading" data-editable></h3>
+  </template>
+
+  <template id="template-body">
+    <p class="block block--body" data-editable></p>
+  </template>
+
+  <template id="template-description">
+    <p class="block block--description" data-editable></p>
+  </template>
+
+  <template id="template-fine-print">
+    <p class="block block--fine-print" data-editable></p>
+  </template>
+
+  <!-- Templates: layout blocks -->
+  <template id="template-divider">
+    <hr class="block block--divider">
+  </template>
+
+  <template id="template-spacer">
+    <div class="block block--spacer" aria-hidden="true"></div>
+  </template>
+
+  <template id="template-image">
+    <figure class="block block--image menu-image">
+      <div class="menu-image__placeholder">Image</div>
+    </figure>
+  </template>
+
+</body>
+</html>

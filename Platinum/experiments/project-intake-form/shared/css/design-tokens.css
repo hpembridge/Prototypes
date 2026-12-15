@@ -1,0 +1,593 @@
+/**
+ * Design Tokens
+ * Generated from Figma Design System
+ * Source: https://www.figma.com/design/L32frKuTuuQFhvUlWGBalf/Design-System
+ *
+ * Collections:
+ *   - _Primitives  → Raw palette + type/scale values (always available)
+ *   - responsive   → Font sizes, line-heights, spacing (always available)
+ *   - Mapped       → Semantic tokens, three themes:
+ *                    [data-theme="titanium"] (default)
+ *                    [data-theme="ivory"]
+ *                    [data-theme="dark"] / prefers-color-scheme: dark
+ */
+
+/*
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet">
+ 
+ */
+
+/* ============================================================
+   PRIMITIVES — Color Palette
+   ============================================================ */
+
+:root {
+  /* Patina */
+  --color-patina-00: #f9feff;
+  --color-patina-25: #F2FDFF;
+  --color-patina-150: #a1d4e0;
+  --color-patina-200: #8dc7d6;
+  --color-patina-300: #6cadc0;
+  --color-patina-400: #5294a9;
+  --color-patina-500: #3d7d93;
+  --color-patina-600: #2d677c;
+  --color-patina-700: #244f5f;
+  --color-patina-800: #1a3742;
+  --color-patina-900: #101f25;
+  /* Gold */
+  --color-gold-00: #fff7e6;
+  --color-gold-200: #ffdb8e;
+  --color-gold-300: #f3c768;
+  --color-gold-400: #e0b147;
+  --color-gold-500: #c8982c;
+  --color-gold-600: #a37f20;
+  --color-gold-700: #7a6217;
+  --color-gold-800: #4f420f;
+  --color-gold-900: #252008;
+  /* Titanium */
+  --color-titanium-00: #fcfcfc;
+  --color-titanium-50: #f9f9f9;
+  --color-titanium-100: #f4f4f4;
+  --color-titanium-150: #eeeeee;
+  --color-titanium-200: #e9e9e9;
+  --color-titanium-300: #dddddd;
+  --color-titanium-400: #d2d2d2;
+  --color-titanium-500: #d3d3d3;
+  --color-titanium-600: #c6c6c6;
+  --color-titanium-700: #aeaeae;
+  --color-titanium-800: #959595;
+  --color-titanium-900: #7e7e7e;
+  /* Copper */
+  --color-copper-00: #fffbf2;
+  --color-copper-150: #f0b160;
+  --color-copper-200: #ec9d46;
+  --color-copper-300: #d77d2b;
+  --color-copper-400: #d4742c;
+  --color-copper-500: #c76028;
+  --color-copper-600: #9f482e;
+  --color-copper-700: #773027;
+  --color-copper-800: #501213;
+  --color-copper-900: #280006;
+  /* Ivory */
+  --color-ivory-00: #f9f6f1;
+  --color-ivory-25: #F7F4ED;
+  --color-ivory-50: #F6F2E9;
+  --color-ivory-100: #f3eee2;
+  --color-ivory-200: #eae6de;
+  --color-ivory-300: #dedad1;
+  --color-ivory-400: #d1ccc4;
+  --color-ivory-500: #c2bfb6;
+  --color-ivory-700: #939188;
+  --color-ivory-800: #838078;
+  --color-ivory-900: #6A6861;
+  /* Carbon */
+  --color-carbon-100: #575757;
+  --color-carbon-200: #4c4c4c;
+  --color-carbon-300: #424242;
+  --color-carbon-400: #383838;
+  --color-carbon-500: #2d2d2d;
+  --color-carbon-600: #232323;
+  --color-carbon-700: #1c1c1c;
+  --color-carbon-800: #151515;
+  /* Green */
+  --color-green-50: #daf5e8;
+  --color-green-200: #85d8b8;
+  --color-green-600: #007f6a;
+  --color-green-800: #06433d;
+  /* Red */
+  --color-red-00: #fff4f5;
+  --color-red-100: #fc9090;
+  --color-red-300: #f44336;
+  --color-red-900: #630606;
+  /* Base */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  /* ============================================================
+    DATA COLORS
+    ============================================================ */
+  /*cherry*/
+  --datacolor-cherry-00: #fff1f5;
+  --datacolor-cherry-01: #ffc8d7;
+  --datacolor-cherry-02: #ff9bba;
+  --datacolor-cherry-03: #e280a0;
+  --datacolor-cherry-04: #bf6b86;
+  --datacolor-cherry-05: #9d576e;
+  --datacolor-cherry-06: #7c4456;
+  --datacolor-cherry-07: #5d3240;
+  /*orange*/
+  --datacolor-orange-00: #fff3e9;
+  --datacolor-orange-01: #ffcea7;
+  --datacolor-orange-02: #ffa659;
+  --datacolor-orange-03: #dc8f4b;
+  --datacolor-orange-04: #b9783e;
+  --datacolor-orange-05: #986232;
+  --datacolor-orange-06: #784c26;
+  --datacolor-orange-07: #5a381a;
+  /*lemon*/
+  --datacolor-lemon-00: #f2ffa2;
+  --datacolor-lemon-01: #d6e562;
+  --datacolor-lemon-02: #bbc855;
+  --datacolor-lemon-03: #a1ac48;
+  --datacolor-lemon-04: #87913c;
+  --datacolor-lemon-05: #6e7630;
+  --datacolor-lemon-06: #575d24;
+  --datacolor-lemon-07: #404519;
+  /*mint*/
+  --datacolor-mint-00: #dfffe4;
+  --datacolor-mint-01: #87f6a1;
+  --datacolor-mint-02: #75d78d;
+  --datacolor-mint-03: #64b978;
+  --datacolor-mint-04: #549c65;
+  --datacolor-mint-05: #448052;
+  --datacolor-mint-06: #346440;
+  --datacolor-mint-07: #254b2e;
+  /*blueberry*/
+  --datacolor-blueberry-00: #eef6ff;
+  --datacolor-blueberry-01: #bdddff;
+  --datacolor-blueberry-02: #89c3ff;
+  --datacolor-blueberry-03: #62a8ee;
+  --datacolor-blueberry-04: #528dc9;
+  --datacolor-blueberry-05: #4274a5;
+  --datacolor-blueberry-06: #335b83;
+  --datacolor-blueberry-07: #244362;
+  /*grape*/
+  --datacolor-grape-00: #f5f4ff;
+  --datacolor-grape-01: #d8d3ff;
+  --datacolor-grape-02: #bcb2ff;
+  --datacolor-grape-03: #a295ec;
+  --datacolor-grape-04: #887dc7;
+  --datacolor-grape-05: #6f66a4;
+  --datacolor-grape-06: #585082;
+  --datacolor-grape-07: #413b61;
+  /* ============================================================
+     PRIMITIVES — Spacing Scale
+     ============================================================ */
+
+  --scale-0: 0px;
+  --scale-25: 1px;
+  --scale-50: 2px;
+  --scale-100: 4px;
+  --scale-200: 8px;
+  --scale-300: 12px;
+  --scale-400: 16px;
+  --scale-500: 20px;
+  --scale-600: 24px;
+  --scale-700: 28px;
+  --scale-800: 32px;
+  --scale-900: 36px;
+  --scale-1000: 40px;
+  --scale-1100: 44px;
+  --scale-1200: 48px;
+  --scale-1600: 64px;
+  /* ============================================================
+     PRIMITIVES — Typography
+     ============================================================ */
+
+  --font-family-primary: "Google Sans Flex", sans-serif;
+  --font-family-mono: "Fira Code", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-light: 300;
+  --font-weight-book: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  /* ============================================================
+     RESPONSIVE — Font Size
+     ============================================================ */
+
+  --fontsize-label: 10px;
+  --fontsize-body-sm: 12px;
+  --fontsize-body-md: 14px;
+  --fontsize-body-lg: 16px;
+  --fontsize-heading-h6: 20px;
+  --fontsize-heading-h5: 24px;
+  --fontsize-heading-h4: 32px;
+  --fontsize-heading-h3: 40px;
+  --fontsize-heading-h2: 48px;
+  --fontsize-heading-h1: 60px;
+  /* ============================================================
+     RESPONSIVE — Line Height
+     ============================================================ */
+
+  --line-height-label: 14px;
+  --line-height-body-sm: 20px;
+  --line-height-body-md: 20px;
+  --line-height-body-lg: 24px;
+  --line-height-heading-h6: 24px;
+  --line-height-heading-h5: 28px;
+  --line-height-heading-h4: 40px;
+  --line-height-heading-h3: 48px;
+  --line-height-heading-h2: 56px;
+  --line-height-heading-h1: 72px;
+  /* ============================================================
+     RESPONSIVE — Paragraph Spacing
+     ============================================================ */
+
+  --paragraph-spacing-body-sm: 16px;
+  --paragraph-spacing-body-md: 16px;
+  --paragraph-spacing-body-lg: 20px;
+  --paragraph-spacing-heading-h6: 24px;
+  --paragraph-spacing-heading-h5: 28px;
+  --paragraph-spacing-heading-h4: 32px;
+  --paragraph-spacing-heading-h3: 36px;
+  --paragraph-spacing-heading-h2: 40px;
+  --paragraph-spacing-heading-h1: 44px;
+  /* ============================================================
+     BORDER RADIUS
+     ============================================================ */
+
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+  --border-radius-full: 9999px;
+}
+
+:root {
+  /* ============================================================
+    CONTENT WIDTH PRIMITIVES
+    ============================================================ */
+  /* sidebar */
+  --container-sidebar-sm: 280px;
+  --container-sidebar-md: 360px;
+  --container-sidebar-lg: 420px;
+  /* aside */
+  --container-aside-lg: 768px;
+  --container-aside-sm: 640px;
+}
+
+/* semantic tokens  */
+:root {
+  --container-sidebar: var(--container-sidebar-md);
+  --container-aside: var(--container-aside-sm);
+  --container-workspace: 1024px;
+  --container-data: 1408px;
+}
+
+@media (min-width: 2000px) {
+  :root {
+    --container-sidebar: var(--container-sidebar-lg);
+    --container-workspace: 1280px;
+    --container-data: 1600px;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --container-sidebar: var(--container-sidebar-sm);
+    --container-aside: var(--container-aside-sm);
+    --container-workspace: 768px;
+    --container-data: 100%;
+  }
+}
+
+
+
+
+/* ============================================================
+   BASE RESET
+   ============================================================ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  font-family: var(--font-family-primary);
+  font-style: normal;
+  font-variation-settings: "slnt" 0, "wdth" 10, "GRAD" 8, "ROND" 0;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-family-primary);
+  font-style: normal;
+}
+
+a {
+  color: var(--text-interactive);
+  text-decoration: underline;
+}
+
+a:hover {
+  color: var(--interactive-hover);
+  cursor: pointer;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0px 8px;
+  border-radius: var(--border-radius-full);
+  gap: 3px;
+  font-size: var(--fontsize-body-sm);
+  background: var(--status-neutral-bg);
+  color: var(--text-primary);
+  border: 0.5px solid var(--status-neutral-border)
+}
+
+.pill-success {
+  background: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
+  color: var(--text-primary);
+}
+
+.pill-warn {
+  background: var(--status-warning-bg);
+  border: solid 1px var(--status-warning-border)
+}
+
+
+/* ============================================================
+   HEADINGS
+   ============================================================ */
+
+.type-heading-h1,
+h1 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h1);
+  line-height: var(--line-height-heading-h1);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-heading-h2,
+h2 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h2);
+  line-height: var(--line-height-heading-h2);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-heading-h3,
+h3 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h3);
+  line-height: var(--line-height-heading-h3);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-heading-h4,
+h4 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h4);
+  line-height: var(--line-height-heading-h4);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-heading-h5,
+h5 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h5);
+  line-height: var(--line-height-heading-h5);
+  letter-spacing: 0;
+}
+
+.type-heading-h6,
+h6 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h6);
+  line-height: var(--line-height-heading-h6);
+  letter-spacing: 0;
+}
+
+.type-heading-h6,
+h6 {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--fontsize-heading-h6);
+  line-height: var(--line-height-heading-h6);
+  letter-spacing: 0;
+}
+
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.type-body-lg {
+  font-weight: var(--font-weight-light);
+  font-size: var(--fontsize-body-lg);
+  line-height: var(--line-height-body-lg);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-body-md {
+  font-weight: var(--font-weight-light);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-body-sm {
+  font-weight: var(--font-weight-light);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.type-body-label {
+  font-weight: var(--font-weight-light);
+  font-size: var(--fontsize-label);
+  line-height: var(--line-height-label);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+
+/* ============================================================
+   SEMANTIC TOKENS — Titanium Theme (default)
+   ============================================================ */
+
+:root,
+[data-theme="titanium"] {
+  /* Backgrounds */
+  --bg-page: var(--color-ivory-50);
+  --bg-surface: var(--color-white);
+  --bg-subtle: var(--color-titanium-200);
+  --bg-muted: var(--color-titanium-50);
+  --bg-inverse: var(--color-carbon-600);
+  /* Text */
+  --text-primary: var(--color-carbon-500);
+  --text-secondary: var(--color-carbon-100);
+  --text-tertiary: var(--color-titanium-900);
+  --text-interactive: var(--color-patina-600);
+  --text-on-dark: var(--color-titanium-00);
+  /* Borders */
+  --border-default: var(--color-carbon-100);
+  --border-subtle: var(--color-titanium-700);
+  --border-tertiary: var(--color-titanium-300);
+  --border-focus: var(--color-patina-400);
+  /* Interactive */
+  --interactive-default: var(--color-patina-500);
+  --interactive-hover: var(--color-patina-400);
+  --interactive-pressed: var(--color-patina-600);
+  --interactive-bg-subtle: var(--color-patina-25);
+  /* Accent */
+  --accent-default: var(--color-gold-500);
+  --accent-strong: var(--color-gold-700);
+  --accent-bg: var(--color-gold-00);
+  /* Status — Success */
+  --status-success-bg: var(--color-green-50);
+  --status-success-border: var(--color-green-600);
+  /* Status — Warning */
+  --status-warning-bg: var(--color-copper-00);
+  --status-warning-border: var(--color-copper-300);
+  /* Status — Error */
+  --status-error-bg: var(--color-red-00);
+  --status-error-border: var(--color-red-300);
+  /* Status — Neutral */
+  --status-neutral-bg: var(--color-titanium-100);
+  --status-neutral-border: var(--color-titanium-800);
+  /* Status — Info */
+  --status-info-bg: var(--color-patina-00);
+  --status-info-border: var(--color-patina-400);
+  /* Overlays */
+  --overlay-modal: rgb(from var(--color-black) r g b / 0.6);
+  --overlay-panel: rgb(from var(--color-black) r g b / 0.2);
+}
+
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.btn-primary {
+  background: var(--interactive-default);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius-full);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary:hover {
+  background: var(--interactive-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--interactive-default);
+  border: 1px solid var(--interactive-default);
+  border-radius: var(--border-radius-full);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: border-color 0.15s, color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: fit-content;
+}
+
+.btn-secondary:hover {
+  background-color: var(--interactive-bg-subtle);
+}
+
+.btn-ghost {
+  font-weight: var(--font-weight-semibold);
+  border: solid 1px transparent;
+  background: none;
+  color: var(--text-tertiary);
+  padding: 8px 12px;
+  font-size: var(--fontsize-body-sm);
+  gap: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.btn-ghost:hover {
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.submit-btn {
+  background: var(--interactive-default);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--border-radius-full);
+  padding: 10px 28px;
+  font-size: var(--fontsize-body-md);
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.15s;
+
+}
+
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  /*    background-color: var(--titanium-500);*/
+  pointer-events: none;
+}
+
+
+.submit-btn:hover {
+  background: var(--interactive-hover);
+}

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brief Received · Cleveland Menu</title>
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="shared/css/design-tokens.css" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: var(--container-workspace);
+      margin: 0 auto;
+      padding: 48px 32px 96px;
+    }
+
+    /* Header — same voice as the form's, one step calmer: the work of
+       answering is done, so this page leads with confirmation. */
+    .brief-header {
+      margin-bottom: 32px;
+    }
+
+    .eyebrow {
+      font-size: var(--fontsize-label);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .brief-header h1 {
+      font-size: var(--fontsize-heading-h3);
+      margin-bottom: 8px;
+    }
+
+    .brief-header p {
+      font-size: var(--fontsize-body-md);
+      color: var(--text-secondary);
+      font-weight: var(--font-weight-light);
+      max-width: 60ch;
+    }
+
+    /* Format sentence — the one answer stated in prose rather than as a
+       field, because it's the answer everything else hangs off. */
+    .format-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--interactive-bg-subtle);
+      border: 1px solid var(--border-focus);
+      border-radius: var(--border-radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      font-size: var(--fontsize-body-md);
+      color: var(--text-primary);
+    }
+
+    .format-callout i,
+    .format-callout svg {
+      color: var(--interactive-default);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Section shell — deliberately identical to the form's card so the
+       summary reads as the same document, reviewed rather than filled in. */
+    .section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--border-radius-full);
+      border: solid 1px var(--accent-default);
+      color: var(--text-primary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      font-size: var(--fontsize-heading-h6);
+      margin-bottom: 20px;
+    }
+
+    /* Answer rows. Two columns on a wide card — label left, answer right —
+       so the eye can run down either column on its own. Collapses to stacked
+       pairs when there isn't room for the label gutter. */
+    .answers {
+      display: grid;
+      grid-template-columns: minmax(160px, 240px) 1fr;
+      gap: 14px 24px;
+      margin: 0;
+    }
+
+    @media (max-width: 700px) {
+      .answers {
+        grid-template-columns: 1fr;
+        gap: 4px 0;
+      }
+
+      .answer-value {
+        margin-bottom: 14px;
+      }
+    }
+
+    .answer-label {
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .answer-value {
+      font-size: var(--fontsize-body-md);
+      color: var(--text-primary);
+      margin: 0;
+      /* Long free-text answers keep their line breaks. */
+      white-space: pre-wrap;
+    }
+
+    /* Answers that were left blank still get a row — a reviewer needs to see
+       what wasn't answered, not just what was. */
+    .answer-value.is-empty {
+      color: var(--text-tertiary);
+      font-weight: var(--font-weight-light);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .meta-stamp {
+      font-size: var(--fontsize-body-sm);
+      color: var(--text-tertiary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--border-radius-full);
+      padding: 8px 16px;
+      font-family: var(--font-family-primary);
+      font-size: var(--fontsize-body-sm);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+      text-decoration: none;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--interactive-default);
+      color: var(--interactive-default);
+    }
+
+    /* Shown when the page is opened directly, with no submission to read. */
+    .empty-note {
+      background: var(--bg-muted);
+      border: 1px dashed var(--border-default);
+      border-radius: var(--border-radius-lg);
+      padding: 24px;
+      font-size: var(--fontsize-body-sm);
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .empty-note a {
+      color: var(--interactive-default);
+    }
+
+    footer.page-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      padding-top: 20px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .actions,
+      footer.page-footer {
+        display: none;
+      }
+
+      .section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+
+    <div class="brief-header">
+      <div class="eyebrow">Creative Brief</div>
+      <h1>Thanks — we've got your brief.</h1>
+      <p>Here's everything you told us, in one place. Placeholder for now — nothing has been sent anywhere yet.</p>
+    </div>
+
+    <div class="meta-row">
+      <div class="meta-stamp" id="metaStamp"></div>
+      <div class="actions">
+        <a class="btn-ghost" href="index.html"><i class="fa-solid fa-pen"></i>Edit the brief</a>
+        <button type="button" class="btn-ghost" id="printBtn"><i class="fa-solid fa-print"></i>Print or save as PDF</button>
+      </div>
+    </div>
+
+    <div id="summaryBody"></div>
+
+    <footer class="page-footer">Cleveland Menu · Creative Brief</footer>
+  </div>
+
+  <script>
+    /* Reads the payload index.html stashes on submit and lays it out. This
+       page renders whatever it's handed — it holds no opinion about which
+       questions exist, so questions added to the form show up here for free. */
+
+    const bodyEl = document.getElementById('summaryBody');
+    const stampEl = document.getElementById('metaStamp');
+
+    function readSubmission() {
+      try {
+        const raw = sessionStorage.getItem('briefSubmission');
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function renderEmpty() {
+      // The confirmation headline would be a lie with nothing to confirm.
+      document.querySelector('.brief-header h1').textContent = 'Brief summary';
+      document.querySelector('.brief-header p').textContent =
+        'This page lays out a submitted brief for review.';
+      const note = el('div', 'empty-note');
+      note.innerHTML = 'No submitted brief to show. This page is filled in when you hit '
+        + '<strong>Submit brief</strong> at the bottom of the form — '
+        + '<a href="index.html">open the brief</a> and submit it to see a real summary here.';
+      bodyEl.appendChild(note);
+    }
+
+    function renderSection(section, index) {
+      const card = el('div', 'section');
+
+      const title = el('div', 'section-title');
+      title.appendChild(el('span', 'section-num', String(index + 1)));
+      title.appendChild(document.createTextNode(section.title || 'Section ' + (index + 1)));
+      card.appendChild(title);
+
+      const dl = el('dl', 'answers');
+      section.answers.forEach(answer => {
+        dl.appendChild(el('dt', 'answer-label', answer.label || '—'));
+        const value = el('dd', 'answer-value', answer.value || 'Not answered');
+        if (!answer.value) value.classList.add('is-empty');
+        dl.appendChild(value);
+      });
+      card.appendChild(dl);
+
+      return card;
+    }
+
+    function render() {
+      const data = readSubmission();
+
+      if (!data || !Array.isArray(data.sections) || !data.sections.length) {
+        stampEl.textContent = '';
+        renderEmpty();
+        return;
+      }
+
+      const when = new Date(data.submittedAt);
+      stampEl.textContent = isNaN(when)
+        ? ''
+        : 'Submitted ' + when.toLocaleString(undefined, {
+          dateStyle: 'long', timeStyle: 'short',
+        });
+
+      if (data.formatSummary) {
+        const callout = el('div', 'format-callout');
+        callout.innerHTML = '<i class="fa-solid fa-ruler-combined"></i>';
+        callout.appendChild(el('span', null, 'Your current menu ' + data.formatSummary + '.'));
+        bodyEl.appendChild(callout);
+      }
+
+      data.sections.forEach((section, i) => bodyEl.appendChild(renderSection(section, i)));
+    }
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    render();
+  </script>
+
+</body>
+
+</html>
