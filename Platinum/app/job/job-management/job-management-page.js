@@ -75,6 +75,10 @@ MockData.ready.then(db => {
   listIn($('[data-list="billingContacts"]'), contactsOfType(2));
   Proto.show($('[data-menumaker]'), !!(job.menuMakerOrderNo && job.menuMakerMenuNo));
 
+  /* Shipped-with label: shows when this job ships together with another job */
+  Proto.show($('[data-shipped-with]'), !!job.shippedWithJobId);
+  $('[data-shipped-with-job]').textContent = job.shippedWithJobId || '';
+
   /* ── Production tab: detail cards ── */
   const SECTIONS = [
     ['General', 'detailGeneralData', ['description']],

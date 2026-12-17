@@ -424,6 +424,7 @@
                 <div class="ship-table-area">
                   <div class="search-list ship-address-list">
                     <div class="search-list-header">
+                      <span class="ship-shipped-with" data-shipped-with hidden>Shipped with job #<span data-shipped-with-job></span></span>
                       <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
                       <button class="icon-btn" type="button" title="Add shipping address"><i class="fa-regular fa-plus"></i></button>
                       <button class="icon-btn" type="button" title="Table settings"><i class="fa-regular fa-gear"></i></button>
@@ -1127,6 +1128,8 @@
     Prototype only (job-management-page.js): fills the page from
     shared/prototype/data (jobs, job-details, job-notes, job-contacts,
     job-ship-tos), switches tabs, opens asides.
+    Shipped-with label (.ship-shipped-with) shows when the job has a
+    shippedWithJobId (Angular: @if job.shippedWithJobId).
     Edit detail → #modal-editDetail: Core's Edit Job Detail aside with
     its General / Paper / Print Finishing / Bindery Finishing tabs
     (Interior Boards left out). Add-on fields show via data-reveal /
