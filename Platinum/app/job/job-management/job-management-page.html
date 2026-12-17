@@ -185,6 +185,11 @@
                       <span class="job-title-row__number" data-field="job.id"></span>
                       <span class="job-title-row__name" data-field="job.jobDescription"></span>
                     </h5>
+                    <!-- Job flags: warning pills for job-level flags (new; not in Core) -->
+                    <div class="job-flags">
+                      <span class="pill pill-warning" data-job-flag="forDistro" hidden>For Distribution</span>
+                      <span class="pill pill-warning" data-job-flag="commercialInvoice" hidden>Commercial Invoice</span>
+                    </div>
                   </div>
                   <button class="icon-btn" type="button" title="Edit job information" aria-label="Edit job information" data-open-aside="editJob">
                     <i class="fa-regular fa-pen"></i>
@@ -748,8 +753,9 @@
               </div>
               <div class="aside-body">
                 <div class="flexbox-column form-stack">
-                  <div class="check-grid check-grid-2">
+                  <div class="check-grid check-grid-1">
                     <label><input type="checkbox" data-input="forDistro" /> For Distribution</label>
+                    <label><input type="checkbox" data-input="commercialInvoice" /> Commercial Invoice</label>
                   </div>
                   <div class="form-row form-row-2">
                     <div class="form-group">
@@ -1128,6 +1134,8 @@
     Prototype only (job-management-page.js): fills the page from
     shared/prototype/data (jobs, job-details, job-notes, job-contacts,
     job-ship-tos), switches tabs, opens asides.
+    Job flag pills (.job-flags) show for forDistro / commercialInvoice
+    (Angular: @if per flag). commercialInvoice is an assumed field name.
     Shipped-with label (.ship-shipped-with) shows when the job has a
     shippedWithJobId (Angular: @if job.shippedWithJobId).
     Edit detail → #modal-editDetail: Core's Edit Job Detail aside with

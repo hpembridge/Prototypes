@@ -102,6 +102,18 @@
 
 /* Long descriptions wrap under themselves; the job number stays on
    the first line, sharing its baseline. */
+/* Job flag pills, under the title */
+.job-flags {
+    display: flex;
+    margin-top: var(--scale-200);
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+.job-flags:not(:has(.pill:not([hidden]))) {
+    display: none;
+}
+
 .job-title-row {
     display: flex;
     align-items: baseline;

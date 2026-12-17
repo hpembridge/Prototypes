@@ -75,6 +75,9 @@ MockData.ready.then(db => {
   listIn($('[data-list="billingContacts"]'), contactsOfType(2));
   Proto.show($('[data-menumaker]'), !!(job.menuMakerOrderNo && job.menuMakerMenuNo));
 
+  /* Job flags: a warning pill per flag that's on */
+  document.querySelectorAll('[data-job-flag]').forEach(pill => Proto.show(pill, !!job[pill.dataset.jobFlag]));
+
   /* Shipped-with label: shows when this job ships together with another job */
   Proto.show($('[data-shipped-with]'), !!job.shippedWithJobId);
   $('[data-shipped-with-job]').textContent = job.shippedWithJobId || '';

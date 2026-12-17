@@ -12,7 +12,7 @@
    Invalid field: add .is-invalid to the input or select.
    Wrapper fields (dropdowns, steppers, input + button): put
    .form-input on the wrapper; :focus-within gives the focus border.
-   Checkbox groups: .check-grid (3 columns) or .check-grid-2.
+   Checkbox groups: .check-grid (3 columns), .check-grid-2 or .check-grid-1.
    On/off settings: .toggle-row with <boolean-toggle-switch>.
    Labeled groups: .form-section > .form-section-header + fields
    (.form-section-body when the fields need their own stack).
@@ -271,6 +271,10 @@ textarea.form-input,
 
 .check-grid-2 {
     grid-template-columns: repeat(2, 1fr);
+}
+
+.check-grid-1 {
+    grid-template-columns: 1fr;
 }
 
 .check-grid label {

@@ -17,7 +17,7 @@ A column named `a.b` becomes a nested object (`detailPaper.size` →
 | customer-contact-methods.csv | CustomerContact_ContactMethod | `EM` email, `WK` work, `MO` mobile |
 | addresses.csv | Address | |
 | customer-shipping-accounts.csv | CustomerShippingAccount | |
-| jobs.csv | Job | `scanLocationId`, `designerUserId`, `shippedWithJobId` are prototype-only |
+| jobs.csv | Job | `scanLocationId`, `designerUserId`, `shippedWithJobId`, `commercialInvoice` are prototype-only |
 | job-details.csv | JobDetail | General / Paper / Print Finishing / Bindery Finishing columns |
 | job-notes.csv | JobNote | |
 | job-contacts.csv | JobContact | |

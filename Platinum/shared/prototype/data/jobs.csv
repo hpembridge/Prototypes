@@ -1,33 +1,33 @@
-id,jobDescription,customerId,createdOn,productionTypeId,jobTypeId,statusId,statusDescription,poNumber,poName,forDistro,menuCode,lastModifiedOn,lastModifiedBy,oldJobNumber,menuMakerMenuNo,menuMakerOrderNo,menumakerEditorURL,trelloCardId,productionApprovedDate,scanLocationId,designerUserId,shippedWithJobId
-118392,Dinner Menu — Spring Refresh,10234,2026-10-01,1,1,903,Open,PO-40210,Menus Q4,true,,10/20/26,Colin D,,M2200,O9100,,tr60000,,23,10,118381
-118388,Wine List — Revised Covers,10871,2026-10-02,2,2,903,Open,,,false,,10/21/26,Megan D,112188,,,,,,23,8,
-118385,Kids Menu — Activity Back,11502,2026-10-03,3,1,903,Open,,,false,,10/22/26,Kendra T,,,,,,,23,,
-118381,Breakfast Menu — Weekday,10234,2026-10-04,1,3,902,Open,PO-40213,Menus Q4,false,,10/23/26,Healey P,112181,,,,,,143,,118392
-118377,Allergen Card — Reprint,12044,2026-10-05,3,4,902,Open,,,false,,10/24/26,Colin D,,,,,tr60004,,143,,
-118372,Banquet Menu — Plated Dinner,10990,2026-10-06,1,1,300,Open,,,false,,10/25/26,Megan D,,M2205,O9105,,,,131,14,
-118369,Cocktail List — Seasonal,11320,2026-10-07,1,2,300,Open,PO-40216,Menus Q4,false,,10/26/26,Kendra T,112169,,,,,,131,14,
-118365,Room Service Door Hanger,10234,2026-10-08,3,5,302,Open,,,true,,10/27/26,Healey P,,,,,,,133,10,
-118361,Leather Menu Covers — Qty 120,10871,2026-10-09,2,1,307,Open,,,false,,10/20/26,Colin D,,,,,tr60008,,167,6,
-118358,Digital Menu Board Artwork,12210,2026-10-10,4,2,307,Open,PO-40219,Menus Q4,false,,10/21/26,Megan D,112158,,,,,,167,6,
-118354,Happy Hour Menu — Table Tent,11502,2026-10-11,3,1,311,Open,,,false,,10/22/26,Kendra T,,M2210,O9110,,,,171,11,
-118350,Private Dining Menu — Custom Cover,11320,2026-10-12,2,3,314,Open,,,false,,10/23/26,Healey P,112150,,,,,,192,9,
-118347,Brunch Menu — Weekend,12044,2026-10-13,1,4,914,Proof Out,PO-40222,Menus Q4,false,,10/24/26,Colin D,,,,,tr60012,,34,4,
-118343,Dessert Menu — Insert Card,10990,2026-10-14,3,1,914,Proof Out,,,false,,10/25/26,Megan D,,,,,,,34,4,118372
-118340,In-Room Dining Menu — Refresh,10234,2026-10-15,1,2,304,Proof Out,,,true,,10/26/26,Kendra T,112140,,,,,,150,12,
-118336,Catering Menu — Corporate Package,12210,2026-10-16,4,5,18,Proof Out,PO-40225,Menus Q4,false,,10/27/26,Healey P,,M2215,O9115,,,,2,,
-118333,Poolside Menu — Laminated,11810,2026-10-17,1,1,18,Proof Out,,,false,,10/20/26,Colin D,,,,,tr60016,,2,,
-118329,VIP Menu — Gold Foil Cover,11810,2026-10-18,2,2,320,Open,,,false,,10/21/26,Megan D,112129,,,,,,204,,
-118326,Two Panel Aluminum Cover — 4 Views,11320,2026-10-19,6,1,911,Open,PO-40228,Menus Q4,false,,10/22/26,Kendra T,,,,,,,31,7,
-118322,Accessible PDF — Full Menu Set,12210,2026-10-20,4,3,911,Open,,,false,,10/23/26,Healey P,112122,,,,,,31,7,
-118319,Wooden Menu Board — Lobby Display,10990,2026-10-01,5,4,915,Open,,,false,,10/24/26,Colin D,,M2220,O9120,,tr60020,,35,7,
-118315,Menu Cover — Stitched Leather Proto,10871,2026-10-02,2,1,912,Open,PO-40231,Menus Q4,true,,10/25/26,Megan D,,,,,,,32,,
-118312,Wine List Holder — Wood Proto,11810,2026-10-03,5,2,313,Open,,,false,,10/26/26,Kendra T,112112,,,,,,185,,
-118308,Menu Binder — Refill Pages,11502,2026-10-04,2,5,901,Open,,,false,,10/27/26,Healey P,,,,,,,1,,
-118305,Seasonal Cover Wrap,12044,2026-10-05,2,1,901,Open,PO-40234,Menus Q4,false,,10/20/26,Colin D,,,,,tr60024,,1,,
-118301,Press Proof — Wine List,10871,2026-10-06,7,2,724,In Production,,,false,,10/21/26,Megan D,112101,M2225,O9125,,,10/19/26,186,,118388
-118298,Leather Cover — Banquet,10990,2026-10-07,2,1,28,In Production,,,false,,10/22/26,Kendra T,,,,,,10/20/26,12,,
-118294,Bar Menu — Laminated Insert,11320,2026-10-08,2,3,707,In Production,PO-40237,Menus Q4,false,,10/23/26,Healey P,112094,,,,,10/21/26,125,,
-118291,Aluminum Cover — Lobby Bar,10234,2026-10-09,6,4,708,In Production,,,true,,10/24/26,Colin D,,,,,tr60028,10/22/26,126,,
-118287,Room Service Folio,11810,2026-10-10,2,1,709,In Production,,,false,,10/25/26,Megan D,,,,,,10/23/26,127,,
-118284,Wine Spiral — Reprint,12044,2026-10-11,2,2,723,In Production,PO-40240,Menus Q4,false,,10/26/26,Kendra T,112084,M2230,O9130,,,10/14/26,176,,
-118280,Event Signage — A-Frame,12210,2026-10-12,3,5,3,Open,,,false,,10/27/26,Healey P,,,,,,,70,,
+id,jobDescription,customerId,createdOn,productionTypeId,jobTypeId,statusId,statusDescription,poNumber,poName,forDistro,menuCode,lastModifiedOn,lastModifiedBy,oldJobNumber,menuMakerMenuNo,menuMakerOrderNo,menumakerEditorURL,trelloCardId,productionApprovedDate,scanLocationId,designerUserId,shippedWithJobId,commercialInvoice
+118392,Dinner Menu — Spring Refresh,10234,2026-10-01,1,1,903,Open,PO-40210,Menus Q4,true,,10/20/26,Colin D,,M2200,O9100,,tr60000,,23,10,118381,true
+118388,Wine List — Revised Covers,10871,2026-10-02,2,2,903,Open,,,false,,10/21/26,Megan D,112188,,,,,,23,8,,false
+118385,Kids Menu — Activity Back,11502,2026-10-03,3,1,903,Open,,,false,,10/22/26,Kendra T,,,,,,,23,,,false
+118381,Breakfast Menu — Weekday,10234,2026-10-04,1,3,902,Open,PO-40213,Menus Q4,false,,10/23/26,Healey P,112181,,,,,,143,,118392,false
+118377,Allergen Card — Reprint,12044,2026-10-05,3,4,902,Open,,,false,,10/24/26,Colin D,,,,,tr60004,,143,,,false
+118372,Banquet Menu — Plated Dinner,10990,2026-10-06,1,1,300,Open,,,false,,10/25/26,Megan D,,M2205,O9105,,,,131,14,,false
+118369,Cocktail List — Seasonal,11320,2026-10-07,1,2,300,Open,PO-40216,Menus Q4,false,,10/26/26,Kendra T,112169,,,,,,131,14,,false
+118365,Room Service Door Hanger,10234,2026-10-08,3,5,302,Open,,,true,,10/27/26,Healey P,,,,,,,133,10,,false
+118361,Leather Menu Covers — Qty 120,10871,2026-10-09,2,1,307,Open,,,false,,10/20/26,Colin D,,,,,tr60008,,167,6,,false
+118358,Digital Menu Board Artwork,12210,2026-10-10,4,2,307,Open,PO-40219,Menus Q4,false,,10/21/26,Megan D,112158,,,,,,167,6,,true
+118354,Happy Hour Menu — Table Tent,11502,2026-10-11,3,1,311,Open,,,false,,10/22/26,Kendra T,,M2210,O9110,,,,171,11,,false
+118350,Private Dining Menu — Custom Cover,11320,2026-10-12,2,3,314,Open,,,false,,10/23/26,Healey P,112150,,,,,,192,9,,false
+118347,Brunch Menu — Weekend,12044,2026-10-13,1,4,914,Proof Out,PO-40222,Menus Q4,false,,10/24/26,Colin D,,,,,tr60012,,34,4,,false
+118343,Dessert Menu — Insert Card,10990,2026-10-14,3,1,914,Proof Out,,,false,,10/25/26,Megan D,,,,,,,34,4,118372,false
+118340,In-Room Dining Menu — Refresh,10234,2026-10-15,1,2,304,Proof Out,,,true,,10/26/26,Kendra T,112140,,,,,,150,12,,false
+118336,Catering Menu — Corporate Package,12210,2026-10-16,4,5,18,Proof Out,PO-40225,Menus Q4,false,,10/27/26,Healey P,,M2215,O9115,,,,2,,,false
+118333,Poolside Menu — Laminated,11810,2026-10-17,1,1,18,Proof Out,,,false,,10/20/26,Colin D,,,,,tr60016,,2,,,false
+118329,VIP Menu — Gold Foil Cover,11810,2026-10-18,2,2,320,Open,,,false,,10/21/26,Megan D,112129,,,,,,204,,,false
+118326,Two Panel Aluminum Cover — 4 Views,11320,2026-10-19,6,1,911,Open,PO-40228,Menus Q4,false,,10/22/26,Kendra T,,,,,,,31,7,,true
+118322,Accessible PDF — Full Menu Set,12210,2026-10-20,4,3,911,Open,,,false,,10/23/26,Healey P,112122,,,,,,31,7,,false
+118319,Wooden Menu Board — Lobby Display,10990,2026-10-01,5,4,915,Open,,,false,,10/24/26,Colin D,,M2220,O9120,,tr60020,,35,7,,false
+118315,Menu Cover — Stitched Leather Proto,10871,2026-10-02,2,1,912,Open,PO-40231,Menus Q4,true,,10/25/26,Megan D,,,,,,,32,,,false
+118312,Wine List Holder — Wood Proto,11810,2026-10-03,5,2,313,Open,,,false,,10/26/26,Kendra T,112112,,,,,,185,,,false
+118308,Menu Binder — Refill Pages,11502,2026-10-04,2,5,901,Open,,,false,,10/27/26,Healey P,,,,,,,1,,,false
+118305,Seasonal Cover Wrap,12044,2026-10-05,2,1,901,Open,PO-40234,Menus Q4,false,,10/20/26,Colin D,,,,,tr60024,,1,,,false
+118301,Press Proof — Wine List,10871,2026-10-06,7,2,724,In Production,,,false,,10/21/26,Megan D,112101,M2225,O9125,,,10/19/26,186,,118388,false
+118298,Leather Cover — Banquet,10990,2026-10-07,2,1,28,In Production,,,false,,10/22/26,Kendra T,,,,,,10/20/26,12,,,false
+118294,Bar Menu — Laminated Insert,11320,2026-10-08,2,3,707,In Production,PO-40237,Menus Q4,false,,10/23/26,Healey P,112094,,,,,10/21/26,125,,,false
+118291,Aluminum Cover — Lobby Bar,10234,2026-10-09,6,4,708,In Production,,,true,,10/24/26,Colin D,,,,,tr60028,10/22/26,126,,,false
+118287,Room Service Folio,11810,2026-10-10,2,1,709,In Production,,,false,,10/25/26,Megan D,,,,,,10/23/26,127,,,false
+118284,Wine Spiral — Reprint,12044,2026-10-11,2,2,723,In Production,PO-40240,Menus Q4,false,,10/26/26,Kendra T,112084,M2230,O9130,,,10/14/26,176,,,false
+118280,Event Signage — A-Frame,12210,2026-10-12,3,5,3,Open,,,false,,10/27/26,Healey P,,,,,,,70,,,false
