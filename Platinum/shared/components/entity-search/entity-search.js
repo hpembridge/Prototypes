@@ -114,7 +114,13 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
       else if (e.key === 'Enter') results.querySelectorAll('.result')[Math.max(activeIndex, 0)]?.click();
-      else if (e.key === 'Escape') Proto.show(dropList, false);
+      else if (e.key === 'Escape') {
+        // Clear what was typed and leave the field (the compact header collapses again)
+        input.value = '';
+        render();
+        showSelected(activeHit);
+        input.blur();
+      }
     });
     clearBtn.addEventListener('click', () => { input.value = ''; showSelected(null); render(); input.focus(); });
     document.addEventListener('click', e => { if (!rootEl.contains(e.target)) Proto.show(dropList, false); });
