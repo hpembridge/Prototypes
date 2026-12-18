@@ -1,0 +1,1770 @@
+/* ==================================================================
+   IntegratedMcs — page styles. NEW.
+   Tokens only, per shared/styles/README.md. Exceptions, all flagged:
+     • Output pages (.proof-page, .sheet-page, .cover-drawing) are
+       physical artifacts, so they use print units (in, pt). They are
+       not Platinum UI.
+     • Proposed tokens are marked PROPOSED TOKEN.
+   ================================================================== */
+
+/* ==================================================================
+   IntegratedMcs — layout
+   ================================================================== */
+
+.mcs-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--bg-page);
+}
+
+.mcs-muted {
+    color: var(--text-secondary);
+}
+
+.mcs-full-width {
+    width: 100%;
+    justify-content: center;
+}
+
+.mcs-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* ==================================================================
+   McsHeader
+   ================================================================== */
+
+.mcs-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-400);
+    padding: var(--scale-400) var(--scale-600);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.mcs-header__title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--scale-300);
+    min-width: 0;
+}
+
+.mcs-header__title h1 {
+    margin: 0;
+}
+
+
+
+.mcs-library-status {
+    color: var(--text-secondary);
+}
+
+/* Rail | editor | preview */
+.mcs-workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: var(--container-sidebar-md) minmax(480px, 1fr) clamp(360px, 28vw, 480px);
+}
+
+/* --- SaveSplitButton (pattern: Bindery Proofing's .split-button) --- */
+
+.mcs-split {
+    position: relative;
+    display: flex;
+}
+
+.mcs-split__main {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.mcs-split__toggle {
+    padding-left: var(--scale-300);
+    padding-right: var(--scale-300);
+    border-left: 1px solid var(--interactive-pressed);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.mcs-split__menu {
+    position: absolute;
+    top: calc(100% + var(--scale-100));
+    right: 0;
+    z-index: var(--overlay-z-index);
+    min-width: 100%;
+    margin: 0;
+    padding: var(--scale-100);
+    list-style: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-menu);
+}
+
+.mcs-split__item {
+    width: 100%;
+    padding: var(--scale-200) var(--scale-300);
+    border: none;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.mcs-split__item:hover,
+.mcs-split__item:focus-visible {
+    background: var(--bg-hover);
+}
+
+/* ==================================================================
+   Embedded in the job page's Construction tab ([data-mcs-embedded])
+   ================================================================== */
+
+/* The job page owns the header (Save) and the Platinum job fields */
+[data-mcs-embedded] .mcs-header,
+[data-mcs-embedded] .mcs-platinum-owned {
+    display: none;
+}
+
+/* ==================================================================
+   OptionsRail
+   ================================================================== */
+
+.mcs-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+    min-height: 0;
+    overflow: auto;
+    padding: var(--scale-400) var(--scale-300);
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+}
+
+.mcs-rail__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 var(--scale-100);
+}
+
+.mcs-rail__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.mcs-option-item {
+    position: relative;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+.mcs-option-item:hover {
+    background: var(--bg-hover);
+}
+
+/* Selected option: same treatment as an .active list row */
+.mcs-option-item.active {
+    background: var(--interactive-bg-subtle-selected);
+    border-color: var(--interactive-default);
+}
+
+.mcs-option-item__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+    width: 100%;
+    padding: var(--scale-200);
+    border: none;
+    background: transparent;
+    text-align: left;
+    color: var(--text-primary);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* The option's flat-layout drawing, inside its rail card */
+.mcs-option-item__drawing {
+    display: block;
+    width: 100%;
+}
+
+.mcs-option-item__drawing .cover-drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+}
+
+.mcs-option-item__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mcs-option-item__actions {
+    position: absolute;
+    top: var(--scale-100);
+    right: var(--scale-100);
+    display: none;
+    gap: var(--scale-50);
+    background: var(--bg-surface);
+    border-radius: var(--border-radius-sm);
+}
+
+.mcs-option-item:hover .mcs-option-item__actions,
+.mcs-option-item:focus-within .mcs-option-item__actions {
+    display: flex;
+}
+
+/* ==================================================================
+   SpecView — read-only (edits happen in the flyouts)
+   ================================================================== */
+
+.mcs-spec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    padding: var(--scale-600);
+    border-left: 1px solid var(--border-subtle);
+}
+
+/* Card: same build as the job page's header card and detail cards.
+   PROPOSED: graduate one shared card class (detail-card) into
+   widgets.css so both pages use it. */
+.mcs-card {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+}
+
+.mcs-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--scale-200) var(--scale-300) var(--scale-200) var(--scale-400);
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+}
+
+.mcs-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+    padding: var(--scale-400);
+}
+
+.mcs-card__sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.mcs-option-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--scale-400);
+    padding-top: var(--scale-200);
+}
+
+.mcs-option-heading .btn-secondary {
+    flex: none;
+    white-space: nowrap;
+}
+
+.mcs-option-heading h3 {
+    margin: 0;
+}
+
+/* Empty state inside a card: same look as the job page's .detail-empty-prompt */
+.mcs-empty {
+    margin: 0;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+/* --- SpecRow (materials, hardware, decoration) ------------------- */
+
+.mcs-spec-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mcs-spec-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--scale-300);
+    padding: var(--scale-200) 0;
+    border-bottom: 1px solid var(--border-tertiary);
+}
+
+.mcs-spec-row:last-child {
+    border-bottom: 0;
+}
+
+.mcs-spec-row__lead {
+    flex: none;
+    min-width: var(--scale-1600);
+    font-family: var(--font-family-mono);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+}
+
+.mcs-spec-row__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.mcs-spec-row__flag:empty {
+    display: none;
+}
+
+/* --- Artwork thumbnails ----------------------------------------- */
+
+.mcs-art-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-400);
+}
+
+.mcs-art-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+    margin: 0;
+    width: calc(var(--scale-1600) * 2);
+}
+
+.mcs-art-item__img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-muted);
+}
+
+.mcs-art-item figcaption {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================================================================
+   EditFlyout: Core's <aside-flyout> shell (side-flyout.css), without
+   the dimmed backdrop. The overlay lets clicks through; the panel
+   takes them, so the rail and preview stay usable while editing.
+   ================================================================== */
+
+.aside-overlay.mcs-flyout {
+    background: transparent;
+}
+
+.aside-overlay.mcs-flyout.open {
+    pointer-events: none;
+}
+
+.mcs-flyout .aside-panel {
+    pointer-events: auto;
+}
+
+/* Aside tabs bleed to the panel edges (cancels .aside-body padding).
+   LOCAL COPY of job-management-page.css's .detail-edit-tabs--flush. */
+.detail-edit-tabs--flush {
+    margin: calc(-1 * var(--scale-600)) calc(-1 * var(--scale-800)) 0;
+}
+
+/* Segmented toggle. LOCAL COPY of Core's .seg-toggle / .seg-toggle-btn
+   (features/job/.../interior-boards-tool.component.css), tokenized.
+   See HANDOFF-DECISIONS.md. */
+.seg-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-full);
+    overflow: hidden;
+    background: var(--bg-muted);
+}
+
+.seg-toggle-btn {
+    padding: var(--scale-100) 14px;   /* Core value; no token (HANDOFF-DECISIONS.md) */
+    border: none;
+    border-radius: var(--border-radius-full);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    user-select: none;
+    transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+.seg-toggle-btn:hover:not(.active) {
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+}
+
+.seg-toggle-btn.active {
+    background: var(--interactive-default);
+    color: var(--color-white);
+}
+
+/* Single-select button group (panel count). LOCAL COPY of the Bindery
+   Calculator's .btn-group / .btn-group-option (components/shared-inputs.css),
+   tokenized, plus .btn-group-input for the Custom number.
+   See HANDOFF-DECISIONS.md. */
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+.btn-group-option,
+.btn-group-input {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-radius: var(--border-radius-sm);
+    padding: var(--scale-200) var(--scale-400);
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-medium);
+    transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.btn-group-option {
+    min-width: var(--scale-1000);
+    cursor: pointer;
+}
+
+.btn-group-option:hover,
+.btn-group-input:hover {
+    border-color: var(--interactive-default);
+}
+
+.btn-group-option.active {
+    background: var(--interactive-default);
+    border-color: var(--interactive-default);
+    color: var(--color-white);
+}
+
+.btn-group-input {
+    width: 8em;
+    -moz-appearance: textfield;
+}
+
+.btn-group-input::-webkit-outer-spin-button,
+.btn-group-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.btn-group-input:focus {
+    outline: none;
+    border-color: var(--interactive-default);
+}
+
+.btn-group-input.active {
+    border-color: var(--interactive-default);
+    font-weight: var(--font-weight-semibold);
+}
+
+.mcs-italic {
+    font-style: italic;
+}
+
+/* --- Linked rows: core materials + sailcloth reveal (Cover Visualizer) --- */
+
+.mcs-link-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.mcs-link-rows:not(:has(.mcs-link-row)) {
+    display: none;
+}
+
+.mcs-link-row {
+    display: grid;
+    grid-template-columns: var(--scale-1600) 1fr auto;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+.mcs-link-row__label {
+    font-size: var(--fontsize-label);
+    line-height: var(--line-height-label);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+/* Chain button: patina while linked, grey when not */
+.mcs-link-btn {
+    color: var(--interactive-default);
+}
+
+.mcs-link-btn.is-unlinked {
+    color: var(--text-tertiary);
+}
+
+.mcs-unit-input {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+/* --- BindingPanel ------------------------------------------------- */
+
+.mcs-add-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+/* Pinned to the shared .btn-add-sub look: on the job page,
+   create-new-job/detail-edit-modal.css redefines .btn-add-sub
+   (full width, centered) for every page that loads it. */
+.mcs-page .btn-add-sub:not(.mcs-full-width),
+.mcs-flyout .btn-add-sub {
+    width: fit-content;
+    padding: var(--scale-200);
+    justify-content: flex-start;
+}
+
+.mcs-add-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.mcs-binding-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.mcs-binding-card {
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+.mcs-binding-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--scale-300) var(--scale-300) var(--scale-300) var(--scale-400);
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+}
+
+.mcs-binding-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-500);
+    padding: var(--scale-400);
+}
+
+/* Grid: label | width | height | count | H offset | V offset */
+.mcs-binding-grid__head,
+.mcs-binding-row {
+    display: grid;
+    grid-template-columns: var(--scale-1600) 1fr 1fr var(--scale-1600) 1fr 1fr;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+.mcs-binding-grid__head {
+    margin-bottom: var(--scale-100);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+}
+
+.mcs-binding-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+    padding: var(--scale-300) 0;
+    border-top: 1px solid var(--border-tertiary);
+}
+
+.mcs-binding-row__label {
+    font-size: var(--fontsize-label);
+    line-height: var(--line-height-label);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.mcs-binding-row--carrier .mcs-binding-row__label {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+}
+
+.mcs-binding-group__add {
+    margin-left: calc(var(--scale-1600) + var(--scale-200));
+}
+
+.mcs-binding-row .form-input {
+    min-width: 0;
+    width: 100%;
+}
+
+/* Field with a link toggle inside it (wireframe) */
+.mcs-link-input {
+    position: relative;
+    min-width: 0;
+}
+
+.mcs-link-input .form-input {
+    padding-right: var(--scale-800);
+}
+
+.mcs-link-input__btn {
+    position: absolute;
+    top: 50%;
+    right: var(--scale-100);
+    transform: translateY(-50%);
+    width: var(--scale-600);
+    height: var(--scale-600);
+    padding: 0;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    color: var(--interactive-default);
+    font-size: var(--fontsize-body-sm);
+    cursor: pointer;
+}
+
+.mcs-link-input__btn:hover {
+    background: var(--bg-hover);
+}
+
+.mcs-link-input__btn.is-unlinked {
+    color: var(--text-tertiary);
+}
+
+.mcs-binding-card__parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+/* ==================================================================
+   Drawer forms
+   ================================================================== */
+
+/* Aside tabs. LOCAL COPY of the job page's .detail-edit-tabs /
+   .detail-edit-tab (job-detail-management.component.css) and
+   .detail-edit-tabs--flush (job-management-page.css), same class names,
+   tokenized. See HANDOFF-DECISIONS.md #1. */
+.detail-edit-tabs {
+    display: flex;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-default);
+    padding: var(--scale-800) var(--scale-800) 0;
+    background-color: var(--bg-muted);
+}
+
+
+
+.detail-edit-tab {
+    padding: var(--scale-300) var(--scale-400);
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.detail-edit-tab:hover {
+    color: var(--text-primary);
+    transform: translateY(-2px);
+}
+
+.detail-edit-tab.active {
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+    border: solid 1px var(--border-default);
+    border-bottom: none;
+    transform: translateY(1px);
+    padding-bottom: 18px;   /* job page value; no token (HANDOFF-DECISIONS.md #1) */
+}
+
+
+.mcs-num {
+    max-width: 100%;
+}
+
+.mcs-color-input {
+    width: var(--scale-1200);
+    height: var(--scale-900);
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+}
+
+/* Info-colored callout. PROPOSED: shared .callout--info in callouts.css */
+.mcs-callout--info {
+    border-color: var(--status-info-border);
+    background: var(--status-info-bg);
+    color: var(--status-info-text);
+}
+
+/* --- PanelCard -------------------------------------------------- */
+
+/* --- Interior features: name, Where? dropdown, remove --- */
+
+.mcs-feature-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.mcs-feature-rows:not(:has(.mcs-feature-row)) {
+    display: none;
+}
+
+.mcs-feature-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 14rem) auto;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+.mcs-feature-row__name {
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+}
+
+.mcs-where {
+    position: relative;
+}
+
+.mcs-where__summary {
+    list-style: none;
+    user-select: none;
+}
+
+.mcs-where__summary::-webkit-details-marker {
+    display: none;
+}
+
+.mcs-where[open] .mcs-where__summary {
+    border-color: var(--border-focus);
+}
+
+/* The menu floats over the content below, like a select's list */
+.mcs-where__options {
+    position: absolute;
+    top: calc(100% + var(--scale-100));
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    padding: var(--scale-100) 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-menu);
+}
+
+.mcs-where__option {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    padding: var(--scale-200) var(--scale-300);
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.mcs-where__option:hover {
+    background: var(--bg-subtle);
+}
+
+/* Decoration: a choice (seg toggle) with its follow-up field beside it */
+.mcs-decor-choice {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+.mcs-decor-choice .seg-toggle {
+    flex-shrink: 0;
+}
+
+.mcs-decor-choice .form-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.mcs-tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.mcs-tab-panel.active {
+    display: flex;
+}
+
+
+
+
+/* --- Tables (editor). PROPOSED shared .data-table ---------------- */
+
+.mcs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+}
+
+.mcs-table th {
+    padding: var(--scale-100) var(--scale-100) var(--scale-100) 0;
+    text-align: left;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.mcs-table td {
+    padding: var(--scale-100) var(--scale-100) var(--scale-100) 0;
+    vertical-align: top;
+}
+
+.mcs-table + .btn-add-sub {
+    margin-top: var(--scale-200);
+}
+
+.mcs-table__num {
+    width: var(--scale-600);
+    color: var(--text-secondary);
+    padding-top: var(--scale-300);
+}
+
+.mcs-table__action {
+    width: var(--scale-800);
+}
+
+.mcs-table__qty {
+    width: var(--scale-1600);
+}
+
+/* Hardware: fixed columns so the selects share the width evenly */
+.mcs-table--hardware {
+    table-layout: fixed;
+}
+
+.mcs-table--hardware .mcs-table__part {
+    width: 18%;
+}
+
+.mcs-table .pill {
+    white-space: nowrap;
+}
+
+.mcs-table--readout td {
+    padding: var(--scale-200) var(--scale-200) var(--scale-200) 0;
+    border-bottom: 1px solid var(--border-tertiary);
+}
+
+/* A row with a problem (orphaned hardware, missing size) */
+.mcs-table tr.is-invalid td {
+    background: var(--status-error-bg);
+}
+
+
+
+.mcs-totals {
+    display: flex;
+    gap: var(--scale-800);
+    margin: var(--scale-300) 0 0;
+}
+
+.mcs-totals dt {
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-secondary);
+}
+
+.mcs-totals dd {
+    margin: 0;
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.mcs-warning-list {
+    margin: var(--scale-300) 0 0;
+    padding-left: var(--scale-600);
+}
+
+.mcs-warning-list:not(:has(li)) {
+    display: none;
+}
+
+/* --- Artwork ------------------------------------------------------ */
+
+.mcs-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--scale-100);
+    padding: var(--scale-600);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.mcs-dropzone:hover,
+.mcs-dropzone.is-dragover {
+    border-color: var(--interactive-default);
+    background: var(--interactive-bg-subtle);
+}
+
+.mcs-image-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+}
+
+.mcs-image-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--scale-300);
+}
+
+.mcs-image-row__thumb {
+    flex: none;
+    width: var(--scale-1600);
+    height: var(--scale-1600);
+    object-fit: contain;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-muted);
+}
+
+/* ==================================================================
+   OutputPreview
+   ================================================================== */
+
+.mcs-preview__bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--scale-300);
+    padding: var(--scale-600) var(--scale-600) 0;
+}
+
+.mcs-preview {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.mcs-preview__stage {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--scale-600);
+}
+
+/* Holds one output page scaled to the stage width (JS sets --page-scale
+   and the slot's height, since transform doesn't change layout size) */
+.mcs-preview__page {
+    position: relative;
+}
+
+.mcs-preview__page > * {
+    transform: scale(var(--page-scale, 1));
+    transform-origin: 0 0;
+}
+
+/* The stage's pages, one under the other; as wide as the widest page so
+   the whole stack scales to the stage width */
+.mcs-preview__stack {
+    display: flex;
+    width: max-content;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+.mcs-preview__stack > * {
+    box-shadow: var(--shadow-modal);
+}
+
+.mcs-preview__page > .mcs-empty {
+    transform: none;
+}
+
+.mcs-preview__page > .cover-drawing {
+    transform: none;
+    width: 100%;
+    height: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+}
+
+/* ==================================================================
+   CoverDrawing (SVG). Print artifact: line weights in px of the
+   drawing's own coordinate space (72 per inch).
+   ================================================================== */
+
+.cover-drawing {
+    display: block;
+    font-family: var(--font-family-mono);
+}
+
+.cover-drawing__board {
+    fill: var(--bg-surface);
+    stroke: var(--text-primary);
+    stroke-width: 1.5;
+}
+
+.cover-drawing__part {
+    fill: none;
+    stroke: var(--interactive-default);
+    stroke-width: 1;
+}
+
+.cover-drawing__part--insert {
+    stroke-dasharray: 6 3;
+}
+
+.cover-drawing__reveal { fill: url(#cd-hatch-light); }
+.cover-drawing__spine { fill: url(#cd-hatch-spine); }
+.cover-drawing__treatment { fill: url(#cd-hatch-dense); stroke: var(--interactive-default); stroke-width: 0.5; }
+
+.cover-drawing__hatch {
+    stroke: var(--text-tertiary);
+    stroke-width: 1;
+}
+
+.cover-drawing__arrow { fill: var(--text-secondary); }
+
+.cover-drawing__dim-line,
+.cover-drawing__dim-ext {
+    stroke: var(--text-secondary);
+    stroke-width: 0.75;
+}
+
+.cover-drawing__dim-text,
+.cover-drawing__label {
+    fill: var(--text-primary);
+    font-size: 14px;   /* drawing units, not UI type */
+}
+
+.cover-drawing__label--part {
+    fill: var(--interactive-pressed);
+    font-size: 12px;   /* drawing units, not UI type */
+    letter-spacing: 0.04em;
+}
+
+/* ==================================================================
+   ProofPage — client-facing, 17 × 11 / 11 × 17 (from Bindery Proofing)
+   ================================================================== */
+
+.proof-page {
+    --proof-bg: var(--color-white);
+    --proof-ink: var(--color-carbon-900);
+    --art-gap-x: 0.6in;
+    --art-gap-y: 0.35in;
+    display: flex;
+    flex-direction: column;
+    width: 17in;
+    height: 11in;
+    overflow: hidden;
+    background: var(--proof-bg);
+    color: var(--proof-ink);
+    font-family: var(--font-family-primary);
+    box-shadow: var(--shadow-modal);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.proof-page[data-orientation="portrait"] {
+    width: 11in;
+    height: 17in;
+}
+
+.proof-page[data-ink="light"] {
+    --proof-ink: var(--color-white);
+}
+
+.proof-header {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5in;
+    margin: 0 0.5in;
+    padding: 0.38in 0 0.14in;
+    font-size: 12pt;
+    line-height: 1.35;
+}
+
+.proof-header__left { margin: 0; white-space: pre-wrap; }
+
+.proof-header__right {
+    display: flex;
+    align-items: baseline;
+    gap: 8pt;
+    text-align: right;
+}
+
+.proof-header__option {
+    padding: 1pt 7pt;
+    border: 0.75pt solid var(--proof-ink);
+    border-radius: var(--border-radius-full);
+    font-size: 10pt;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+}
+
+.proof-header__option:empty { display: none; }
+
+.proof-page__art {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--art-gap-x);
+    padding: 0.2in 0.5in;
+}
+
+.proof-page[data-layout="column"] .proof-page__art {
+    flex-direction: column;
+    gap: var(--art-gap-y);
+}
+
+/* --- ProofImage (as in Bindery Proofing): label above, art, "Shown at" below.
+   The figure's width is the art's printed width (set by JS). --- */
+.proof-image {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.18in;
+    margin: 0;
+}
+
+/* "COVER", "INTERIOR": typed in place on screen; the text copy prints */
+.proof-image__label {
+    position: relative;
+    margin: 0;
+    font-size: 14pt;
+    line-height: 1.2;
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* With extra labels each is placed by hand, so the first stays at the left */
+.proof-image__label:has(.proof-image__extra-label) {
+    text-align: left;
+}
+
+.proof-image__label-input {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    font: inherit;
+    text-align: inherit;
+    text-transform: inherit;
+    color: inherit;
+    outline: none;
+}
+
+.proof-image__label-input:hover {
+    background: color-mix(in srgb, var(--proof-ink) 8%, transparent);
+}
+
+.proof-image__label-input:focus {
+    box-shadow: 0 0 0 2px var(--border-focus);
+}
+
+.proof-image__label-text {
+    display: none;   /* print only */
+}
+
+/* Extra labels: a layer over the label row; each sits at --label-x */
+.proof-image__extra-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.proof-image__extra-labels:empty {
+    display: none;
+}
+
+.proof-image__extra-label {
+    --label-x: 50%;   /* set by JS */
+    position: absolute;
+    top: 0;
+    left: var(--label-x);
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+    background: var(--proof-bg);   /* covers the first label if they overlap */
+}
+
+.proof-image__extra-label-input {
+    field-sizing: content;
+    min-width: 4ch;
+}
+
+/* Grip and ✕ sit outside the label so its text lines up where it prints */
+.proof-image__extra-label-control {
+    position: absolute;
+    top: 50%;
+    width: 22pt;
+    height: 22pt;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5pt;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 10pt;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-fast);
+}
+
+.proof-image__extra-label-control[data-label-drag] {
+    right: calc(100% + 4pt);
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.proof-image__extra-label-control[data-action="label-remove"] {
+    left: calc(100% + 4pt);
+}
+
+.proof-image__extra-label:hover .proof-image__extra-label-control,
+.proof-image__extra-label:focus-within .proof-image__extra-label-control,
+.proof-image__extra-label.is-moving .proof-image__extra-label-control {
+    opacity: 1;
+}
+
+.proof-image__frame {
+    position: relative;
+}
+
+.proof-image__img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.proof-image__scale {
+    margin: 0;
+    font-size: 11pt;
+    line-height: 1.2;
+    font-style: italic;
+    text-align: center;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--proof-ink) 85%, var(--proof-bg));
+}
+
+/* Production art: first image scaled down → highlighted */
+.proof-image__scale.is-reduced {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0 4pt;
+    font-weight: var(--font-weight-bold);
+    background: var(--color-gold-200);
+    color: var(--color-carbon-900);
+}
+
+/* Screen-only controls over the image */
+.proof-image__controls {
+    position: absolute;
+    top: 8pt;
+    right: 8pt;
+    display: flex;
+    gap: 4pt;
+    opacity: 0;
+    transition: opacity var(--duration-fast);
+}
+
+.proof-image:hover .proof-image__controls,
+.proof-image:focus-within .proof-image__controls {
+    opacity: 1;
+}
+
+.proof-image__control {
+    width: 30pt;
+    height: 30pt;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6pt;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 13pt;
+    cursor: pointer;
+}
+
+.proof-image__control[data-drag-handle] {
+    cursor: grab;
+}
+
+.proof-image__control--text {
+    width: auto;
+    padding: 0 10pt;
+    font-family: inherit;
+    font-size: 11pt;
+    font-weight: var(--font-weight-semibold);
+}
+
+.proof-image.is-dragging {
+    opacity: 0.4;
+}
+
+/* Saved pages: the printed text copies, no inputs or controls */
+.mcs-print .proof-image__label-input,
+.mcs-print .proof-image__controls,
+.mcs-print .proof-image__extra-label-control {
+    display: none;
+}
+
+.mcs-print .proof-image__label-text {
+    display: inline;
+}
+
+.proof-footer {
+    flex: none;
+    display: flex;
+    --footer-rule: color-mix(in srgb, var(--proof-ink) 35%, var(--proof-bg));
+}
+
+.proof-footer__boxes {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.25in 0.3in;
+    padding: 0.3in 0.4in 0.35in;
+    font-size: 10.5pt;
+    line-height: 1.45;
+}
+
+.proof-footer__box {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6pt;
+}
+
+.proof-footer__box-label {
+    margin: 0;
+    line-height: inherit;
+    font-size: inherit;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+}
+
+.proof-footer__box-grid {
+    display: grid;
+    grid-auto-flow: column;
+    border: 0.75pt solid var(--footer-rule);
+}
+
+.proof-footer__section {
+    min-width: 0;
+    padding: 9pt 14pt 11pt;
+    border-left: 0.75pt solid var(--footer-rule);
+}
+
+.proof-footer__section:first-child { border-left: 0; }
+
+.proof-footer__label {
+    margin: 0 0 5pt;
+    line-height: inherit;
+    font-size: inherit;
+    font-weight: var(--font-weight-bold);
+}
+
+.proof-footer__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.proof-footer__item { white-space: pre-wrap; }
+
+.proof-footer__item--sub { margin-left: 0.75em; }
+
+.proof-footer__logo {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.3in 0.4in 0.35in 0;
+}
+
+.proof-footer__logo-img { height: 0.6in; }
+.proof-footer__logo-img--on-dark { display: none; }
+.proof-page[data-ink="light"] .proof-footer__logo-img--on-light { display: none; }
+.proof-page[data-ink="light"] .proof-footer__logo-img--on-dark { display: block; }
+
+/* Production art page: no footer, white, no polish */
+.proof-page--production { --proof-bg: var(--color-white); --proof-ink: var(--color-carbon-900); }
+.proof-page--production .proof-footer { display: none; }
+
+/* ==================================================================
+   ConstructionSheet — bindery-facing, 8.5 × 11 (sections from the MCS)
+   ================================================================== */
+
+.sheet-page {
+    width: 8.5in;
+    min-height: 11in;
+    padding: 0.4in 0.45in;
+    background: var(--color-white);
+    color: var(--color-carbon-900);
+    font-family: var(--font-family-primary);
+    font-size: 9pt;
+    line-height: 1.35;
+    box-shadow: var(--shadow-modal);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.sheet-page__title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 6pt;
+    border-bottom: 1.5pt solid var(--color-carbon-900);
+}
+
+.sheet-page__heading {
+    margin: 0;
+    font-size: 16pt;
+    line-height: 1.2;
+}
+
+.sheet-page__job {
+    display: flex;
+    gap: 8pt;
+    font-size: 12pt;
+    font-weight: var(--font-weight-bold);
+}
+
+.sheet-page__banner {
+    margin-top: 6pt;
+    padding: 3pt 6pt;
+    background: var(--color-gold-100);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.sheet-page[data-stage="Production"] .sheet-page__banner { background: var(--color-green-100); }
+.sheet-page[data-stage="Prototype"] .sheet-page__banner { background: var(--color-patina-100); }
+
+.sheet-page__flag {
+    margin: 4pt 0 0;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-copper-600);
+}
+
+.sheet-page__flag:empty { display: none; }
+
+.sheet-page__meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4pt 10pt;
+    margin: 6pt 0 0;
+}
+
+.sheet-page__meta dt {
+    font-size: 7pt;
+    text-transform: uppercase;
+    color: var(--color-carbon-100);
+}
+
+.sheet-page__meta dd { margin: 0; font-weight: var(--font-weight-semibold); }
+
+.sheet-page__band {
+    line-height: 1.4;
+    margin: 10pt 0 4pt;
+    padding: 2pt 6pt;
+    background: var(--color-carbon-600);
+    color: var(--color-white);
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.sheet-page__band:empty { display: none; }
+
+.sheet-page__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sheet-page__table th,
+.sheet-page__table td {
+    padding: 2pt 4pt;
+    border: 0.5pt solid var(--color-titanium-700);
+    text-align: left;
+    vertical-align: top;
+}
+
+.sheet-page__table th {
+    background: var(--color-titanium-150);
+    font-size: 7.5pt;
+}
+
+.sheet-page__table tbody:not(:has(tr)) {
+    display: none;
+}
+
+.sheet-page__part {
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-bold);
+}
+
+.sheet-page__drawing .cover-drawing {
+    width: 100%;
+    height: auto;
+    max-height: 3in;
+}
+
+.sheet-page__notes {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+/* ==================================================================
+   InteriorBoardSheet — 8.5 × 11, 0.5in margins, Arial 10pt.
+   Sizes copied from Core's BinderyInteriorBoardDocument.cs (QuestPDF
+   points = CSS pt). Print artifact: print units, Core's own colors.
+   ================================================================== */
+
+.board-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16pt;
+    width: 8.5in;
+    height: 11in;
+    padding: 1in 0.5in;
+    background: var(--color-white);
+    color: var(--color-black);
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.2;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.board-sheet p { margin: 0; }
+
+.board-sheet__header {
+    position: absolute;
+    top: 0.75in;
+    left: 0.5in;
+    right: 0.5in;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 5pt;
+    border-bottom: 0.75pt solid var(--color-black);
+}
+
+.board-sheet__job {
+    display: grid;
+    grid-template-columns: 7fr 3fr;
+    margin-top: 0.25in;
+    margin-bottom: 8pt;
+}
+
+.board-sheet__job-number { margin-bottom: 10pt; font-size: 16pt; }
+.board-sheet__job-number b { font-size: 19pt; font-weight: 900; }
+.board-sheet__customer { margin-bottom: 7pt; font-size: 12pt; font-weight: 700; }
+.board-sheet__job-name { font-size: 11pt; }
+
+.board-sheet__dates {
+    display: flex;
+    flex-direction: column;
+    gap: 3pt;
+    align-items: flex-end;
+    font-size: 10.5pt;
+}
+
+.board-sheet__label {
+    margin-bottom: -10pt;
+    font-size: 9pt;
+}
+
+.board-sheet__boards {
+    padding: 10pt 16pt;
+    background: #F1F1F1;          /* Core: LightGrayFill */
+    border: 0.75pt solid var(--color-black);
+}
+
+.board-sheet__boards + .board-sheet__summary {
+    margin-top: -16pt;
+}
+
+.board-sheet__line {
+    padding: 6pt;
+    font-size: 13pt;
+}
+
+.board-sheet__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 5pt;
+    padding: 16pt;
+    border: 0.75pt solid #ADADAD; /* Core: MediumGrayBorder */
+    border-top: 0;
+    font-size: 12pt;
+}
+
+.board-sheet__box {
+    display: flex;
+    flex-direction: column;
+    gap: 10pt;
+    padding: 16pt;
+    border: 0.75pt solid #ADADAD;
+    font-size: 11pt;
+}
+
+.board-sheet__hold-size { font-size: 12pt; }
+.board-sheet__note { font-weight: 700; }
+
+.board-sheet__carriers {
+    padding: 16pt;
+    background: #F1F1F1;
+    border: 0.75pt solid var(--color-black);
+}
+
+.board-sheet__carriers .board-sheet__line { padding: 0; }
+
+.board-sheet__instructions {
+    padding: 14pt;
+    border: 0.75pt solid #C0C0C0; /* Core: SpecialInstructionsBorder */
+    font-size: 11pt;
+}
+
+.board-sheet__instructions-title {
+    margin-bottom: 3pt;
+    font-weight: 700;
+}
+
+.board-sheet__footer {
+    position: absolute;
+    bottom: 0.5in;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 8pt;
+    font-style: italic;
+}
+
+/* ==================================================================
+   Print — Save proof / Save construction sheet
+   ================================================================== */
+
+.mcs-print { display: none; }
+
+/* The print root sits on <body>; while saving, everything else is hidden
+   (works on the Tools page and the job page alike) */
+@media print {
+    @page { margin: 0; }
+
+    body.mcs-printing > *:not(.mcs-print) {
+        display: none !important;
+    }
+
+    body.mcs-printing > .mcs-print {
+        display: block;
+    }
+
+    .mcs-print > * {
+        box-shadow: none;
+        break-after: page;
+    }
+}
+
+/* Paper size per output page (named pages, so one PDF can mix 17 × 11 and 11 × 17) */
+@page proof-landscape { size: 17in 11in; margin: 0; }
+@page proof-portrait { size: 11in 17in; margin: 0; }
+@page sheet-letter { size: 8.5in 11in; margin: 0; }
+
+@media print {
+    .proof-page { page: proof-landscape; }
+    .proof-page[data-orientation="portrait"] { page: proof-portrait; }
+    .sheet-page,
+    .board-sheet { page: sheet-letter; }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     IntegratedMcs (route: tools/integrated-mcs) — NEW
+     One spec per job for cover construction. Folds in:
+       • Menu Construction Sheet (Bridge Tools/menu-construction-sheet):
+         job info, stage, ext/int materials + functions, binding cards,
+         decoration, notes, printed construction sheet
+       • Cover Visualizer (tools/bindery-calculator): panels, core
+         materials + sailcloth reveal (chain-linked per panel), smart
+         interior board / Lexide / wrapped panel, CAD drawing
+       • Bindery Proofing (Bridge Tools/bindery-proofing): options as
+         pages, material library (Google Sheet), artwork import, proof
+         scaling, the non-dimming edit drawer, the Save split button
+       • Platinum interior boards: per-panel inserts, carriers and offsets,
+         and the interior board sheet (Core PDFRenderer layout)
+       • Hardware by part number, picked inside each binding card (new)
+     All outputs render from the same option spec. No material figuring:
+     that stays with the Bindery Calculator.
+
+     The job page's Construction tab includes the same workspace markup
+     (integrated-mcs-workspace.html), so its flyout covers the whole screen
+     like any other aside.
+
+     Files:
+       integrated-mcs.html   the Tools page: app shell + include
+       integrated-mcs-workspace.html  the tool's markup (also used by the job page)
+       integrated-mcs.css    page styles (tokens; local until handoff)
+       integrated-mcs.js     prototype behavior: state, rendering, print
+       cover-geometry.js     size rules (pure functions → a service)
+       import/               copied verbatim from Bindery Proofing
+       vendor/, data/        ag-psd, lcms-wasm; sheet snapshots + hardware.csv
+       HANDOFF-DECISIONS.md  what to decide before handoff
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrated MCS — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <!-- Design system (Core: libs/shared/styles) -->
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+
+  <!-- App frame components -->
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Page -->
+  <link rel="stylesheet" href="integrated-mcs.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body data-theme="titanium">
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="integrated-mcs"></div>
+      </aside>
+
+      <main class="app-content">
+        <div class="app-content-body app-content-body--chromeless">
+
+<!-- IntegratedMcs: markup in integrated-mcs-workspace.html (shared with the
+     job page's Construction tab) -->
+<div data-include="integrated-mcs-workspace.html"></div>
+
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <!-- Prototype only: mock data + helpers, then shared component behavior -->
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+
+  <!-- Workspace markup, then the scripts that need it: import/* copied from
+       Bindery Proofing (material library + artwork), then this tool -->
+  <script src="../../../shared/prototype/include.js"
+          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/sortable.js cover-geometry.js integrated-mcs.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Components → markup + styles (integrated-mcs.css)
+      IntegratedMcs        → .mcs-page, .mcs-workspace (rail | preview | spec)
+      McsHeader            → .mcs-header (+ SaveSplitButton .mcs-split); hidden when embedded
+      OptionsRail          → .mcs-rail, .mcs-option-item          (@for over options; each shows its CoverDrawing)
+      OutputPreview        → .mcs-preview: client proof / production art
+      SpecView (read-only) → .mcs-spec, .mcs-card*, .mcs-spec-row, shared .spec-tiles / .widget-section
+        ConstructionCard, BindingCard, MaterialsCard, DecorationCard, ArtworkCard
+      EditFlyout           → #modal-mcsEdit: Core .aside-* shell + .mcs-flyout (no dimming)
+        FlyoutTabs         → .detail-edit-tabs / .detail-edit-tab (local copy of the job page's)
+        GeneralPanel       → [data-mcs-tab-panel="general"] (job-level)
+        SegToggle          → .seg-toggle / .seg-toggle-btn (local copy of Core's interior boards tool)
+        ConstructionPanel  → [data-mcs-tab-panel="construction"]
+          CoreMaterials, SailclothReveal → .mcs-link-rows / .mcs-link-row (chain-linked, as in the Cover Visualizer)
+          InteriorPanels   → .mcs-panel-card (@for over panels)
+          CalculatedSize   → .mcs-table--readout, .mcs-totals
+        BindingPanel       → [data-mcs-tab-panel="binding"]
+          BindingCard      → .mcs-binding-card (@for over bindings; candidate Angular component)
+            BindingGrid    → .mcs-binding-grid, .mcs-binding-row (+ --carrier), .mcs-link-input
+        MaterialsPanel     → [data-mcs-tab-panel="materials"], #tpl-material-row, .mcs-table
+        DecorationPanel    → [data-mcs-tab-panel="decoration"], .mcs-table
+        ArtworkPanel       → [data-mcs-tab-panel="artwork"], .mcs-dropzone, .mcs-image-row
+      Outputs
+        CoverDrawing       → #tpl-drawing, .cover-drawing*
+        ProofPage          → #tpl-proof-page, .proof-page* (also the production art page, .proof-page--production)
+        ConstructionSheet  → #tpl-sheet-page, .sheet-page*
+        InteriorBoardSheet → #tpl-board-sheet, .board-sheet*  (layout of Core's BinderyInteriorBoardDocument)
+
+    Simulated in integrated-mcs.js (→ Angular state, services, event handlers):
+      • State: job + options[]; every input writes back to it.
+      • Flyout: edits apply live; opening snapshots state, Cancel / Escape restores it.
+      • Linking: core material, sailcloth reveal and binding fields copy to every linked panel.
+      • Sizes: cover-geometry.js (→ CoverGeometryService). Center gap is fixed at ¾".
+      • Hardware: data/hardware.csv (→ an API / sheet tab); part numbers come from each binding card.
+      • Material library: import/sheet-data.js reads the Google Sheet (→ an API).
+      • Artwork: import/*.js read PSD previews, CMYK via Little CMS, .opt files.
+      • Save: the stage picks the outputs; each one clones its template per option
+        into .mcs-print, then window.print().
+      • Embedded ([data-mcs-embedded] around the include): the job page's
+        Construction tab. It calls window.IntegratedMcs and listens for the
+        'mcs:stage' event to label its Save button.
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

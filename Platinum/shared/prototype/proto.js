@@ -35,6 +35,7 @@
     'tools':            'app/tools/tools-homepage/tools-homepage.html',
     'bindery-calculator': 'app/tools/bindery-calculator/bindery-calculator.html',
     'rollout-manager':  'app/tools/rollout-manager/index.html',
+    'integrated-mcs':   'app/tools/integrated-mcs/integrated-mcs.html',
     'activity':         'app/activity/activity-page/index.html',
     'users-access':     'app/security/users-access-management/index.html',
   };
