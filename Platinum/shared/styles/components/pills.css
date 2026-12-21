@@ -32,7 +32,7 @@
     color: var(--status-success-text);
 }
 
-.status-dot--warning, .pill-warning {
+.status-dot--warning, .pill-warning, .pill-warn {
     border-color: var(--status-warning-border);
     background: var(--status-warning-bg);
     color: var(--status-warning-text);

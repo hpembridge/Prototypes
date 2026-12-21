@@ -1,0 +1,93 @@
+.btn-split {
+    position: relative;
+    display: inline-flex;
+    border: 1px solid var(--interactive-default);
+    border-radius: var(--border-radius-full);
+}
+
+.btn-split-main,
+.btn-split-caret {
+    background: var(--interactive-default);
+    border: none;
+    cursor: pointer;
+    color: var(--text-on-dark);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background var(--duration-fast);
+}
+
+.btn-split-main {
+    padding: 6px 10px 6px 14px;
+    border-radius: var(--border-radius-full) 0 0 var(--border-radius-full);
+}
+
+.btn-split-caret {
+    padding: 6px 10px;
+    border-left: 1px solid rgb(from var(--text-on-dark) r g b / .3);
+    border-radius: 0 var(--border-radius-full) var(--border-radius-full) 0;
+}
+
+    .btn-split-caret i {
+        font-size: var(--fontsize-label);
+    }
+
+    .btn-split-main:hover,
+    .btn-split-caret:hover:not(:disabled) {
+        background: var(--interactive-hover);
+    }
+
+    .btn-split-main:disabled,
+    .btn-split-caret:disabled {
+        cursor: default;
+        pointer-events: none;
+        opacity: 0.75;
+    }
+
+.btn-split-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + var(--scale-200));
+    right: calc(var(--scale-100) * -1);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-menu);
+    min-width: 190px;
+    z-index: 200;
+    overflow: hidden;
+}
+
+    .btn-split-menu.open {
+        display: block;
+    }
+
+    .btn-split-menu button {
+        display: flex;
+        align-items: center;
+        gap: var(--scale-200);
+        width: 100%;
+        text-align: left;
+        padding: var(--scale-300) var(--scale-400);
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: var(--fontsize-body-sm);
+        font-weight: var(--font-weight-semibold);
+        color: var(--text-primary);
+        letter-spacing: 0.03em;
+        transition: background var(--duration-fast);
+    }
+
+        .btn-split-menu button:hover {
+            background: var(--bg-muted);
+        }
+
+.menu-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin: var(--scale-100) 0;
+}

@@ -1,0 +1,69 @@
+/* ==================================================================
+   ProofFilters — NEW (not in Core). Labeled groups of filter pills
+   (dot + label + count) above a table, split by a divider.
+   Dashboard: Mode | Status. Workbench: Type | Decision.
+   Scoped like proof-desk.component.css (no view encapsulation).
+   ================================================================== */
+app-proof-desk .proof-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-300);
+    margin-bottom: var(--scale-400);
+}
+
+app-proof-desk .proof-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .proof-filter-group__label {
+    margin-right: var(--scale-100);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+app-proof-desk .proof-filters__divider {
+    align-self: stretch;
+    width: 1px;
+    margin: 0 var(--scale-200);
+    background: var(--border-default);
+}
+
+app-proof-desk .proof-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-200);
+    height: var(--scale-600);
+    padding: 0 var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-full);
+    background: var(--bg-surface);
+    font: inherit;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+app-proof-desk .proof-filter:hover {
+    border-color: var(--border-default);
+}
+
+app-proof-desk .proof-filter[aria-pressed="true"] {
+    border-color: var(--interactive-default);
+    background: var(--interactive-bg-subtle-selected);
+}
+
+app-proof-desk .proof-filter__count {
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}

@@ -427,7 +427,7 @@
         <!-- ── /Aside tabs ── -->
 
         <!-- ══ PANEL: JOB DETAILS ══ -->
-        <div class="aside-panel" role="tabpanel" id="panelDetails" aria-labelledby="tabDetails">
+        <div class="aside-tab-panel" role="tabpanel" id="panelDetails" aria-labelledby="tabDetails">
 
             <!-- ── Contacts + notes widget ──
                  Markup and classes from PL-JM-1.25 production tab
@@ -474,7 +474,7 @@
              earliest first. Timeline styling is the Activity Log from
              PL-JM-1.25 (modals/scan-history-modal); filter pills are the
              notifications prototype's .notif-filter. ══ -->
-        <div class="aside-panel" role="tabpanel" id="panelActivity" aria-labelledby="tabActivity" hidden>
+        <div class="aside-tab-panel" role="tabpanel" id="panelActivity" aria-labelledby="tabActivity" hidden>
 
             <section class="aside-section">
 
@@ -856,7 +856,7 @@
     • LocationColumn      → tpl-column, tpl-column-empty      / .loc-column (+ .is-locked, .is-drop-target)
     • JobCard             → tpl-job-card                      / .job-card etc. in jobs-dashboard.css
     • JobAside            → #jobAside                         / .flyout-*, .job-summary
-        – AsideTabs       → .aside-tabs, .aside-panel         / .tab-btn (design-tokens.css), .aside-tabs
+        – AsideTabs       → .aside-tabs, .aside-tab-panel       / .tab-btn (design-tokens.css), .aside-tabs
         – Activity        → #panelActivity, #timeForm, tpl-activity-row / .time-form, .activity-filter (notifications), .timeline-* (PL-JM-1.25)
         – ProofContacts   → #proofContactsWrap                 / .copy-wrap, .pc-email-string-text (from PL-JM-1.25) — click to copy
         – GeneralNotes    → .widget + tpl-note                 / .widget-*, .widget-note-* (from PL-JM-1.25) — read-only

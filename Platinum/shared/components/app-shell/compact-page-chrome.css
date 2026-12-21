@@ -1,0 +1,76 @@
+/* ==================================================================
+   Compact page chrome — PROPOSED CHANGE to Platinum Core
+   (not a copy: app-shell.css, breadcrumb-bar.css and entity-search.css
+   are Core copies and stay untouched; this file overrides them).
+
+   Breadcrumbs and global search sit in one row with tighter padding.
+   The search is narrower until it gets focus, then widens across the
+   row (the breadcrumbs collapse out of its way). The chrome's height never
+   changes, so the page doesn't jump.
+
+   Load after entity-search.css.
+   ================================================================== */
+
+.app-page-chrome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--scale-600);
+    /* the row lines up with the workspace container, like the old stack */
+    padding: var(--scale-300) max(var(--page-padding), calc((100% - var(--container-workspace)) / 2));
+}
+
+/* Breadcrumbs take the free space; they fade while the search is open */
+.app-page-chrome .breadcrumb-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    transition: opacity var(--duration-fast);
+}
+
+.app-page-chrome .breadcrumb-bar__list {
+    flex-wrap: nowrap;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* When space is short the parent crumbs truncate first; the current page keeps its name */
+.app-page-chrome .breadcrumb-bar__item:has(.breadcrumb-bar__current) {
+    flex-shrink: 0;
+}
+
+/* Search: compact on the right; on focus it takes the row and the
+   breadcrumbs collapse to nothing (both stay in flow, so no height change) */
+.app-page-chrome .global-entity-search-bar {
+    flex: 0 0 clamp(220px, 22vw, 320px);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    transition: flex-basis var(--duration-fast);
+}
+
+.app-page-chrome .searchbar-wrapper {
+    height: 40px;
+}
+
+.app-page-chrome:has(.global-entity-search-bar:focus-within) {
+    gap: 0;
+}
+
+.app-page-chrome:has(.global-entity-search-bar:focus-within) .breadcrumb-bar {
+    flex: 0 1 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.app-page-chrome:has(.global-entity-search-bar:focus-within) .global-entity-search-bar {
+    flex: 1 1 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-page-chrome .breadcrumb-bar,
+    .app-page-chrome .global-entity-search-bar {
+        transition: none;
+    }
+}

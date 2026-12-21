@@ -1,0 +1,21 @@
+/* ==================================================================
+   Dashboard proofs table — NEW (not in Core).
+   - Mode and Status filter pills use ProofFilters (proof-filters.css).
+     They replace the Dashboard's KPI cards, charts and status pills.
+   - Toolbar above the panel: Submitted by (.filter-menu from
+     customer-jobs-page/job-filters.css) and Show completed.
+   Scoped like proof-desk.component.css (no view encapsulation).
+   ================================================================== */
+/* My Proofs rows that open in the Workbench (NEW: replaces the Open in Workbench column) */
+app-proof-desk .my-proofs-table tbody tr.my-proof-row--openable {
+    cursor: pointer;
+}
+
+/* Submitted by + Show completed, on the page background above the panel */
+app-proof-desk .my-proofs-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+}

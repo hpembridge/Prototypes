@@ -1,0 +1,10 @@
+/* PURPOSE: Fira Code, the font behind --font-family-mono, which Platinum doesn't load itself
+   (license in assets/proof-desk/licenses). Google Sans Flex comes from the app's index.html;
+   don't declare it here: @font-face is global and would replace it on every page. */
+@font-face {
+    font-family: "Fira Code";
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url("assets/fonts/fira-code-latin-wght-normal.woff2") format("woff2");
+}

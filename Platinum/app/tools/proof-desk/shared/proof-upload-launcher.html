@@ -1,0 +1,52 @@
+<!-- ============================================================
+     ProofUploadLauncher — partial (inner markup only)
+     Translated from Platinum Core:
+       features/tools/proof-desk/shared/proof-upload-launcher.component.ts (inline template)
+     The page owns the <div class="upload-launcher"> wrapper so it can
+     add .compact (Core: [class.compact]="compact").
+     Left out: the "No AI API key" callout (AI configuration).
+     ============================================================ -->
+
+<!-- Proofing mode tabs (Core: @for PROOF_MODE_OPTIONS) -->
+<div class="range-pills" role="tablist" aria-label="Proofing Mode">
+  <button type="button" class="btn-secondary range-pill active" role="tab" aria-selected="true" title="Standard proof"><span>Standard proof</span></button>
+  <button type="button" class="btn-secondary range-pill" role="tab" aria-selected="false" title="Pre-press (client files)"><span>Pre-press (client files)</span></button>
+  <button type="button" class="btn-secondary range-pill" role="tab" aria-selected="false" title="Initial proofread"><span>Initial proofread</span></button>
+</div>
+
+<!-- Drop zone. Core swaps the heading for the staged file name(s)
+     and shows .staged-batch-bar + .staged-file-list once files are picked. -->
+<div class="upload-card">
+  <input type="file" multiple accept=".pdf,application/pdf,image/png,image/jpeg" />
+
+  <div class="drop-icon">
+    <i class="fa-regular fa-cloud-arrow-up" aria-hidden="true"></i>
+  </div>
+
+  <h2>Drop a menu proof here</h2>
+  <p>PDF from InDesign, or JPG/PNG page images &middot; Max 5 PDFs per batch</p>
+
+  <!-- State: files staged (Core: @if selectedFiles().length > 0) -->
+  <div class="staged-batch-bar" hidden>
+    <span>2 / 5 files &middot; 4.10 MB total</span>
+    <button type="button" class="link-btn text-link">Clear</button>
+  </div>
+  <div class="staged-file-list" hidden>
+    <div class="staged-file-chip">
+      <span class="pill pill-info">PDF</span>
+      <span class="staged-file-name" title="Bellwether_Dinner_Spring.pdf">Bellwether_Dinner_Spring.pdf</span>
+      <span class="staged-file-size">1.82 MB</span>
+      <button type="button" class="inline-icon-btn" title="Remove file" aria-label="Remove file"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Daily token notice (Core: dailyTokenNotice(); .near / .reached variants) -->
+<p class="daily-token-notice" role="status">
+  <i class="fa-solid fa-check" aria-hidden="true"></i>
+  No Token Limit
+</p>
+
+<!-- Run button. Core label varies: "Queue N Proofs", "Daily Token Limit Reached",
+     "Run Proof (Proofreader+ Only)". -->
+<button type="button" class="submit-btn run-proof-btn" disabled>Run Proof</button>

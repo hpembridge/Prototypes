@@ -39,3 +39,57 @@
     margin-top: 0;
     margin-bottom: 0;
 }
+
+/* ── Prototype-only role switch ───────────────────────────────────
+   A floating segmented control for switching what a prototype page
+   shows (e.g. Admin / User). Dashed border = not part of the design.
+   Bottom centre, clear of the proof job window (bottom right). */
+.proto-role-switch {
+    position: fixed;
+    bottom: var(--scale-600);
+    left: 50%;
+    z-index: calc(var(--overlay-z-index) - 1);
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    padding: var(--scale-200) var(--scale-200) var(--scale-200) var(--scale-400);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--border-radius-full);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-menu);
+    font-size: var(--fontsize-body-sm);
+    transform: translateX(-50%);
+}
+
+.proto-role-switch__label {
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.proto-role-switch__segments {
+    display: flex;
+    padding: 2px;
+    border-radius: var(--border-radius-full);
+    background: var(--bg-muted);
+}
+
+.proto-role-switch__btn {
+    padding: var(--scale-100) var(--scale-400);
+    border: none;
+    border-radius: var(--border-radius-full);
+    background: transparent;
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.proto-role-switch__btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-menu);
+}
