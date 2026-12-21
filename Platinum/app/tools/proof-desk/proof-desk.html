@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     ProofDesk (route: tools/proof-desk)
+     Translated from Platinum Core:
+       features/tools/proof-desk/proof-desk/proof-desk.component.html      (shell)
+       features/tools/proof-desk/user-dashboard/user-dashboard.component.html
+       features/tools/proof-desk/proof-desk-workspace/proof-desk-workspace.component.html
+       features/tools/proof-desk/proof-queue/proof-queue.component.html
+       features/tools/proof-desk/admin-dashboard/admin-dashboard.component.html
+     Core routes each view as a child of the shell; here all four sit
+     in this page and proof-desk.js shows one at a time.
+     Static mock content. Not copied: the AI Configuration tab, the
+     raw-output debug drawer, and all services/state.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proof Desk — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+  <link rel="stylesheet" href="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.css" />
+  <link rel="stylesheet" href="../../../shared/components/multi-option-button/multi-option-button.css" />
+  <link rel="stylesheet" href="../../../shared/components/detail-edit-tabs/detail-edit-tabs.css" />
+  <link rel="stylesheet" href="../../../shared/components/proof-job-window/proof-job-window.css" />
+
+  <!-- Page components (verbatim Core copies; fonts.css path rebased) -->
+  <link rel="stylesheet" href="proof-desk.fonts.css" />
+  <link rel="stylesheet" href="proof-desk.motion.css" />
+  <link rel="stylesheet" href="proof-desk.component.css" />
+
+  <!-- NEW work -->
+  <link rel="stylesheet" href="proof-filters.css" />
+  <link rel="stylesheet" href="my-proofs.css" />
+  <link rel="stylesheet" href="../../customer/customer-jobs-page/job-filters.css" />
+  <link rel="stylesheet" href="workbench.css" />
+  <link rel="stylesheet" href="proof-desk-settings.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="proof-desk"></div>
+      </aside>
+
+      <main class="app-content">
+
+        <!-- NEW: no page chrome (breadcrumbs + global search). Proof Desk is
+             reached from the side nav; the Workbench has its own back link. -->
+
+        <div class="app-content-body">
+
+<!-- ════════════════════════════════════════════════════════════
+     ProofDesk shell (Core: <app-proof-desk>, proof-desk.component.html)
+     ════════════════════════════════════════════════════════════ -->
+<app-proof-desk>
+<div class="proof-desk-container">
+  <header class="desk-header">
+    <h1 class="type-heading-h3 semibold">Proof Desk</h1>
+
+    <div class="header-signed-in">
+      <!-- NEW: Settings aside (Users & Access, Dev Settings, AI Configuration). Admin only. -->
+      <button type="button" class="btn-secondary" data-admin-only onclick="openModal('settings')">Settings</button>
+      <button type="button" class="btn-secondary" title="View keyboard shortcuts (?)" onclick="openModal('shortcuts')">
+        <i class="fa-regular fa-keyboard" aria-hidden="true"></i> Shortcuts
+      </button>
+    </div>
+  </header>
+
+  <!-- Section tabs (Core: setView(); each is a child route).
+       NEW: Workbench and Queue/History tabs removed. The Workbench opens from a
+       proof in My Proofs; running proofs show in the Proof Job Window.
+       With only the Dashboard left for non-admins, the row is admin only. -->
+  <nav class="tab-row" aria-label="Proof Desk sections" data-admin-only data-desk-tabs>
+    <button type="button" class="tab-btn active" aria-current="page" data-view-tab="home">Dashboard</button>
+    <button type="button" class="tab-btn" data-view-tab="dashboard">Analytics</button>
+  </nav>
+
+  <!-- Action error (Core: @if actionError()) -->
+  <div class="callout callout--error callout-row" role="alert" hidden>
+    <span>Couldn't save that change. Try again.</span>
+    <button type="button" class="btn-secondary">Dismiss</button>
+  </div>
+
+  <!-- ════ Routed views (Core: <router-outlet />) ════ -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       UserDashboard (route: '' — Core: <app-user-dashboard>)
+       ══════════════════════════════════════════════════════════ -->
+  <app-user-dashboard data-view="home">
+  <section class="user-dashboard proof-page-enter">
+
+    <!-- Live proof run banner (Core: @if state.isLoading()) -->
+    <div class="dashboard-panel dash-live-run-banner" role="status" hidden>
+      <div class="dash-live-run-info">
+        <div class="spinner dash-live-spinner" aria-hidden="true"></div>
+        <div class="dash-live-run-text">
+          <span class="sheet-eyebrow">LIVE PROOF RUN</span>
+          <strong>Splitting pages&hellip;</strong>
+        </div>
+      </div>
+      <div class="live-stage-pills dash-live-stages" aria-label="Proof progress">
+        <span class="stage-pill done">Uploading</span>
+        <span class="stage-pill done">Queued</span>
+        <span class="stage-pill active" aria-current="step">Splitting Pages</span>
+        <span class="stage-pill">AI Review</span>
+        <span class="stage-pill">Ready</span>
+      </div>
+    </div>
+
+    <!-- NEW: table filters on the page background, above the panel.
+         Submitted by uses the filter menu from the customer jobs page
+         (customer-jobs-page/job-filters.css). -->
+    <div class="my-proofs-toolbar">
+      <!-- Submitted by: multi-select, defaults to the signed-in user
+           (Core: "Showing proofs submitted by <name>") -->
+      <div class="filter-menu" data-submitter-menu>
+        <button class="filter-btn is-active" type="button" aria-expanded="false" aria-controls="pd-submitter-pop" data-submitter-toggle>
+          <span>Submitted by</span>
+          <span class="filter-count" data-submitter-count>1</span>
+          <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+        </button>
+        <div class="filter-popover" id="pd-submitter-pop" data-submitter-popover hidden>
+          <div class="filter-popover-actions">
+            <button class="filter-link" type="button" data-submitter-all>Select all</button>
+            <button class="filter-link" type="button" data-submitter-none>Clear</button>
+          </div>
+          <div class="filter-popover-list">
+            <label class="filter-option">
+              <input type="checkbox" value="Abigail Muny" checked data-submitter-option />
+              <span class="filter-option-label">Abigail Muny (you)</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="Bridgette Demko" data-submitter-option />
+              <span class="filter-option-label">Bridgette Demko</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" value="Christina Kline" data-submitter-option />
+              <span class="filter-option-label">Christina Kline</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Show completed (BooleanToggleSwitch). Off by default. -->
+      <div class="inline-toggle">
+        <label class="toggle-switch"><input type="checkbox" id="pd-show-completed" data-show-completed /><span class="slider"></span></label>
+        <label for="pd-show-completed">Show completed</label>
+      </div>
+    </div>
+
+    <!-- My proofs -->
+    <section class="dashboard-panel my-proofs-section" aria-labelledby="my-proofs-heading">
+      <div class="panel-header my-proofs-header">
+        <div>
+          <h3 id="my-proofs-heading">Proofs (<span data-proofs-count>6</span>)</h3>
+        </div>
+
+        <div class="my-proofs-controls">
+          <div class="search-wrapper my-proofs-search">
+            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+            <input type="text" class="form-input" aria-label="Search proofs" placeholder="Search job #, client, project..." />
+          </div>
+          <!-- NEW: replaces the Dashboard's Run a New Proof panel; opens the shared Upload Proof modal -->
+          <button type="button" class="btn-primary" onclick="openModal('upload')">+ New Proof</button>
+        </div>
+      </div>
+
+      <!-- NEW: ProofFilters (my-proofs.css). Mode, then Status, as filter pills
+           with a dot and a count. One of each at a time; press again to clear.
+           Replaces Core's KPI cards, activity chart, correction breakdown and
+           status pills. Mode dots use the mode pill colors. -->
+      <div class="proof-filters">
+        <div class="proof-filter-group" role="group" aria-labelledby="pf-mode-label">
+          <span class="proof-filter-group__label" id="pf-mode-label">Mode</span>
+          <button type="button" class="proof-filter" aria-pressed="false" data-mode-filter="standard"><span class="status-dot"></span>Standard<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-mode-filter="prepress"><span class="status-dot status-dot--info"></span>Pre-press<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-mode-filter="initial"><span class="status-dot status-dot--warning"></span>Initial proofread<span class="proof-filter__count">0</span></button>
+        </div>
+
+        <span class="proof-filters__divider" aria-hidden="true"></span>
+
+        <div class="proof-filter-group" role="group" aria-labelledby="pf-status-label">
+          <span class="proof-filter-group__label" id="pf-status-label">Status</span>
+          <button type="button" class="proof-filter" aria-pressed="false" data-status-filter="running"><span class="status-dot"></span>Running / Queued<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-status-filter="failed"><span class="status-dot status-dot--error"></span>Failed / Stalled<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-status-filter="needs-fixes"><span class="status-dot status-dot--warning"></span>Needs fixes<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-status-filter="client"><span class="status-dot status-dot--info"></span>Send to client<span class="proof-filter__count">0</span></button>
+          <button type="button" class="proof-filter" aria-pressed="false" data-status-filter="done"><span class="status-dot status-dot--success"></span>Done<span class="proof-filter__count">0</span></button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="person-table my-proofs-table">
+          <thead>
+            <tr>
+              <th>PROOF</th>
+              <th>CLIENT &amp; JOB</th>
+              <th>SUBMITTED BY</th>
+              <th>MODE</th>
+              <th>DATE</th>
+              <th>PROGRESS</th>
+              <th>STATUS</th>
+              <th>TOKENS</th>
+            </tr>
+          </thead>
+          <!-- One <tr> per proof (Core: @for proof of filteredMyProofs()).
+               NEW: running / failed proofs listed too; Submitted by column added.
+               data-status / data-submitter / data-mode drive the filters
+               (prototype only). A saved proof's row opens it in the Workbench. -->
+          <tbody>
+            <tr data-status="running" data-submitter="Abigail Muny" data-mode="standard">
+              <td><strong>Brunch Menu — Holiday</strong> <span class="pill">2.4 MB</span></td>
+              <td><span>Riverside Venues</span> <span class="pill">#118401</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-standard">Standard</span></td>
+              <td>Dec 21, 2026, 10:58 AM</td>
+              <td>&mdash;</td>
+              <td><span class="pill pill-info">AI Review</span></td>
+              <td>&mdash;</td>
+            </tr>
+            <tr data-status="running" data-submitter="Abigail Muny" data-mode="prepress">
+              <td><strong>Bar Menu — Winter</strong></td>
+              <td><span>Summit Brands</span> <span class="pill">#118403</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-prepress">Pre-press</span></td>
+              <td>Dec 21, 2026, 10:59 AM</td>
+              <td>&mdash;</td>
+              <td><span class="pill">Queued</span></td>
+              <td>&mdash;</td>
+            </tr>
+            <tr data-status="failed" data-submitter="Abigail Muny" data-mode="initial">
+              <td><strong>Room Service — In-Room Dining</strong> <span class="pill">6.1 MB</span></td>
+              <td><span>Bellwether Hospitality</span> <span class="pill">#118396</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-initial">Initial proofread</span></td>
+              <td>Dec 21, 2026, 9:12 AM</td>
+              <td>&mdash;</td>
+              <td><span class="pill pill-error">Failed</span></td>
+              <td>&mdash;</td>
+            </tr>
+            <tr data-status="needs-fixes" data-submitter="Abigail Muny" data-mode="standard" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Dinner Menu — Spring Refresh</button> <span class="pill">1.8 MB</span></td>
+              <td><span>Bellwether Hospitality</span> <span class="pill">#118392</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-standard">Standard</span></td>
+              <td>Dec 18, 2026, 2:14 PM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">6 / 9 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 67%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-warn">Needs fixes</span></td>
+              <td>18,420</td>
+            </tr>
+            <tr data-status="needs-fixes" data-submitter="Abigail Muny" data-mode="initial" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Kids Menu — Activity Back</button> <span class="pill">0.9 MB</span></td>
+              <td><span>Kettle Brands</span> <span class="pill">#118385</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-initial">Initial proofread</span></td>
+              <td>Dec 16, 2026, 4:02 PM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">1 / 7 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 14%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-error">Needs fixes</span></td>
+              <td>9,880</td>
+            </tr>
+            <tr data-status="client" data-submitter="Abigail Muny" data-mode="standard" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Lunch Menu — Patio</button> <span class="pill">1.2 MB</span></td>
+              <td><span>Northcoast Restaurant Group</span> <span class="pill">#118379</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-standard">Standard</span></td>
+              <td>Dec 15, 2026, 11:20 AM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">8 / 8 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 100%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-info">Send to client</span></td>
+              <td>14,230</td>
+            </tr>
+            <tr data-status="done" data-submitter="Abigail Muny" data-mode="prepress" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Wine List — Revised Covers</button> <span class="pill">3.2 MB</span></td>
+              <td><span>Northcoast Restaurant Group</span> <span class="pill">#118388</span></td>
+              <td>Abigail Muny</td>
+              <td><span class="pill mode-prepress">Pre-press</span></td>
+              <td>Dec 18, 2026, 9:40 AM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">12 / 12 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 100%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-success">Completed</span></td>
+              <td>24,105</td>
+            </tr>
+            <tr data-status="needs-fixes" data-submitter="Bridgette Demko" data-mode="standard" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Happy Hour Menu — Fall</button> <span class="pill">1.1 MB</span></td>
+              <td><span>Summit Brands</span> <span class="pill">#118372</span></td>
+              <td>Bridgette Demko</td>
+              <td><span class="pill mode-standard">Standard</span></td>
+              <td>Dec 14, 2026, 3:05 PM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">2 / 6 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 33%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-warn">Needs fixes</span></td>
+              <td>11,040</td>
+            </tr>
+            <tr data-status="done" data-submitter="Christina Kline" data-mode="initial" class="my-proof-row--openable" data-go-view="workspace">
+              <td><button type="button" class="link-btn text-link" data-go-view="workspace">Dessert Card — Winter</button> <span class="pill">0.6 MB</span></td>
+              <td><span>Kettle Brands</span> <span class="pill">#118366</span></td>
+              <td>Christina Kline</td>
+              <td><span class="pill mode-initial">Initial proofread</span></td>
+              <td>Dec 12, 2026, 10:30 AM</td>
+              <td class="my-proof-progress-cell">
+                <div class="my-proof-progress-wrap">
+                  <span class="my-proof-progress-label">4 / 4 fixed</span>
+                  <div class="mini-progress-track"><div class="mini-progress-fill" style="width: 100%"></div></div>
+                </div>
+              </td>
+              <td><span class="pill pill-success">Completed</span></td>
+              <td>6,210</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Empty state (Core: @else) -->
+      <p class="empty-state-text" hidden>No proofs match your current search or status filter.</p>
+    </section>
+  </section>
+  </app-user-dashboard>
+  <!-- ══ /UserDashboard ══ -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       ProofDeskWorkspace (route: workbench — Core: <app-proof-desk-workspace>)
+       ══════════════════════════════════════════════════════════ -->
+  <app-proof-desk-workspace data-view="workspace" hidden>
+  <div class="focused-workspace-layout proof-page-enter">
+
+    <!-- NEW: back link + sheet actions. Replaces Core's top bar (Recently Viewed,
+         saved-proof switcher, Upload Proof) and sheet toolbar. -->
+    <div class="workbench-topbar">
+      <a class="back-link" href="#home">
+        <i class="fa-regular fa-arrow-left"></i> Back to Dashboard
+      </a>
+      <div class="workbench-actions">
+        <!-- MultiOptionButton (Core: <multi-option-button>): Client Report, with PDF and CSV in the menu -->
+        <div class="btn-split">
+          <button class="btn-split-main" type="button">Client Report</button>
+          <button class="btn-split-caret" type="button" aria-label="More output options" aria-expanded="false" data-split-toggle><i class="fa-solid fa-chevron-down"></i></button>
+          <div class="btn-split-menu">
+            <button type="button">PDF</button>
+            <button type="button">CSV</button>
+          </div>
+        </div>
+        <!-- Core: @if isAdmin(), <confirmation-modal-btn-icon> -->
+        <button type="button" class="btn-primary btn-danger" data-admin-only>Delete</button>
+      </div>
+    </div>
+
+    <main class="content-area desk-full-width">
+
+      <!-- How it works (Core: @if no proofResult and not loading) -->
+      <section class="instructions proof-item-enter" data-sheet-empty hidden>
+        <p class="section-badge">How it works</p>
+        <h2 class="type-heading-h5" tabindex="-1">Menu proofing, the way a menu editor reads</h2>
+        <div class="sheet-divider"></div>
+
+        <ol class="instructions-list">
+          <li><strong>Click Upload Proof</strong> above (or launch from the Dashboard tab). Spreads are split into left and right pages automatically.</li>
+          <li><strong>Claude checks</strong> spelling of dishes, brands, wines and spirits, accents (purée, rosé, crudité), stray spaces and colons, bad line breaks, masks that hide too much, missing prices and "?" placeholders, plus consistency across sections.</li>
+          <li><strong>Hover &amp; click any red Problem or green Correction</strong> in the table to copy it straight to your clipboard, or choose <strong>Export &gt; InDesign script (.jsx)</strong> to batch-apply fixes automatically.</li>
+          <li><strong>Your designer works the sheet:</strong> each fix is numbered and has 3 team status checkboxes (Done, Hallucinated, Send to Client) everyone sees.</li>
+        </ol>
+
+        <div class="desk-empty-cta-row">
+          <button type="button" class="btn-primary" onclick="openModal('upload')"><i class="fa-regular fa-plus" aria-hidden="true"></i> Upload Proof</button>
+          <button type="button" class="btn-secondary" data-go-view="home">Go to Dashboard</button>
+        </div>
+      </section>
+
+      <!-- Loading (Core: @if state.isLoading()) -->
+      <div class="spinner-container" role="status" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="status-text">Splitting pages&hellip;</p>
+        <div class="live-stage-pills" aria-label="Proof progress">
+          <span class="stage-pill done">Uploading</span>
+          <span class="stage-pill done">Queued</span>
+          <span class="stage-pill active" aria-current="step">Splitting Pages</span>
+          <span class="stage-pill">AI Review</span>
+          <span class="stage-pill">Ready</span>
+        </div>
+      </div>
+
+      <!-- ── Corrections sheet (Core: @if state.proofResult()) ──
+           NEW layout (workbench.css), from Healey's wireframe: filter + actions row,
+           header card, then ONE corrections table replacing Core's Must fix and
+           Consistency tables, summary pills and sheet toolbar. -->
+      <div class="results proof-page-enter" data-sheet>
+
+        <!-- Header: New Proof, title + meta, Show completed -->
+        <header class="results-header workbench-header">
+          <div class="workbench-header__main">
+            <!-- NEW: opens the shared Upload Proof modal -->
+            <button type="button" class="btn-primary workbench-new-proof" onclick="openModal('upload')">+ New Proof</button>
+            <div class="header-job-info">
+              <h2 class="type-heading-h5">Avenue Main Menu Card Fall/Winter 26 &mdash; Proof 1</h2>
+            </div>
+            <div class="results-meta">
+              <span>Client <strong>Avenue Le Club</strong></span>
+              <span class="meta-separator">&middot;</span>
+              <span>Job <strong>#416478</strong></span>
+              <span class="meta-separator">&middot;</span>
+              <span>File <strong>416478 Avenue Fall_Winter Menu Card 26.pdf</strong></span>
+              <span class="meta-separator">&middot;</span>
+              <span>Checked <strong>Nov 6, 2026, 11:55 AM</strong></span>
+            </div>
+          </div>
+        </header>
+
+
+        <!-- NEW: ProofFilters (proof-filters.css), same as the Dashboard's.
+             Type is always shown; Decision shows only while Show completed is on.
+             One pill per group at a time; press again to clear. -->
+        <div class="proof-filters">
+          <div class="proof-filter-group" role="group" aria-labelledby="wb-type-label">
+            <span class="proof-filter-group__label" id="wb-type-label">Type</span>
+            <button type="button" class="proof-filter" aria-pressed="false" data-wb-type-filter="must"><span class="status-dot status-dot--error"></span>Must fix<span class="proof-filter__count">0</span></button>
+            <button type="button" class="proof-filter" aria-pressed="false" data-wb-type-filter="consistency"><span class="status-dot status-dot--warning"></span>Consistency<span class="proof-filter__count">0</span></button>
+          </div>
+
+          <span class="proof-filters__divider" aria-hidden="true" data-wb-decision-group hidden></span>
+
+          <div class="proof-filter-group" role="group" aria-labelledby="wb-decision-label" data-wb-decision-group hidden>
+            <span class="proof-filter-group__label" id="wb-decision-label">Decision</span>
+            <button type="button" class="proof-filter" aria-pressed="false" data-wb-decision-filter="done"><span class="status-dot status-dot--success"></span>Done<span class="proof-filter__count">0</span></button>
+            <button type="button" class="proof-filter" aria-pressed="false" data-wb-decision-filter="bypass"><span class="status-dot status-dot--error"></span>Bypass<span class="proof-filter__count">0</span></button>
+            <button type="button" class="proof-filter" aria-pressed="false" data-wb-decision-filter="client"><span class="status-dot status-dot--info"></span>Ask Client<span class="proof-filter__count">0</span></button>
+          </div>
+
+          <!-- Rows with a decision (Done / Bypass / Ask Client) are hidden until this is on -->
+          <div class="inline-toggle push-right">
+            <label class="toggle-switch"><input type="checkbox" id="wb-show-completed" data-wb-show-completed /><span class="slider"></span></label>
+            <label for="wb-show-completed">Show completed</label>
+          </div>
+        </div>
+
+        <!-- Corrections table -->
+        <section class="table-section">
+          <div class="table-wrapper">
+            <table class="corrections-table workbench-table">
+              <thead>
+                <tr>
+                  <th class="col-where">LOCATION</th>
+                  <th class="col-problem">PROBLEM</th>
+                  <th class="col-correction">CORRECTION</th>
+                  <th class="col-why">REASON</th>
+                  <th class="col-notes">NOTES</th>
+                  <th class="col-decision" title="Designer made the correction">DONE</th>
+                  <th class="col-decision" title="Skip: AI mistake or not needed">BYPASS</th>
+                  <th class="col-decision" title="Send the question to the client">ASK CLIENT</th>
+                </tr>
+              </thead>
+              <!-- One <tr> per correction (Core: @for over mustFix + consistency).
+                   NEW: the Must fix / Consistency split is a pill in Reason; Done /
+                   Bypass / Ask Client are one radio group per row (Core: three
+                   checkboxes, check1-3). Rows with a decision hide until Show completed. -->
+              <tbody>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P2</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Appetizers</span>
+                        <span class="location-cell__item">Burrata</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Price listed as $16, POS shows $18</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Update price to $18</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Price increase approved last month, menu not updated</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-1" value="done" checked aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-1" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-1" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P2</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Entrées</span>
+                        <span class="location-cell__item">Lemon Orzo</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Description says "parmesan," dish uses pecorino</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Change "parmesan" to "pecorino romano"</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Kitchen switched cheese supplier in spring</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-2" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-2" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-2" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Cocktails</span>
+                        <span class="location-cell__item">Fig Royale</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">"Prosecco" misspelled as "Proseco"</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Correct spelling to "Prosecco"</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Spelling error in ingredient</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-3" value="done" checked aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-3" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-3" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="consistency">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Cocktails</span>
+                        <span class="location-cell__item">Hugo Spritz</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Elderflower liqueur brand not named</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Add "St-Germain" after elderflower</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-warn">Consistency</span><span>Bar requested brand callout for consistency with other cocktails</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-4" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-4" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-4" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="consistency">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Cocktails</span>
+                        <span class="location-cell__item">Paper Plane</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Ingredient order doesn't match recipe card</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Reorder to bourbon, Aperol, Amaro Nonino, lemon</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-warn">Consistency</span><span>Matches spec sheet used by bartenders</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-5" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-5" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-5" value="client" checked aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Cocktails</span>
+                        <span class="location-cell__item">Fig Royale</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Item appears twice on the cocktail page</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Remove duplicate listing</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Duplicate entry added during layout update</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-6" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-6" value="bypass" checked aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-6" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Wine | White</span>
+                        <span class="location-cell__item">Marques de Tomares</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Vintage year missing</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Add "2023" after producer name</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Distributor confirmed current vintage in stock</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-7" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-7" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-7" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="must">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Zero-Proof</span>
+                        <span class="location-cell__item">Cucumber Garden Fiz</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">"Fiz" should be "Fizz"</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Change name to "Cucumber Garden Fizz"</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-error">Must fix</span><span>Spelling error in item name</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-8" value="done" checked aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-8" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-8" value="client" aria-label="Ask client" /></label></td>
+                </tr>
+                <tr data-kind="consistency">
+                  <td class="col-where">
+                    <div class="location-cell">
+                      <span class="location-cell__page">P3</span>
+                      <span class="location-cell__text">
+                        <span class="location-cell__section">Sides</span>
+                        <span class="location-cell__item">Macaroni</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="col-problem"><button type="button" class="copyable-snippet problem-quote" title="Click to copy problem text">Name too generic next to other sides</button></td>
+                  <td class="col-correction"><button type="button" class="copyable-snippet correction-quote" title="Click to copy correction text">Rename to "Three-Cheese Macaroni"</button></td>
+                  <td class="col-why"><div class="reason-cell"><span class="pill pill-warn">Consistency</span><span>Chef wants name to reflect the actual dish</span></div></td>
+                  <td class="col-notes"><textarea class="form-input workbench-note" rows="2" aria-label="Note" placeholder="Add a note…"></textarea></td>
+                  <td class="col-decision"><label class="decision-option decision-option--done"><input type="radio" name="decision-9" value="done" aria-label="Done" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--bypass"><input type="radio" name="decision-9" value="bypass" aria-label="Bypass" /></label></td>
+                  <td class="col-decision"><label class="decision-option decision-option--client"><input type="radio" name="decision-9" value="client" checked aria-label="Ask client" /></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="empty-state-text" hidden>Every correction has a decision. Turn on Show completed to see them.</p>
+        </section>
+
+        <!-- 3. For client review -->
+        <section class="notes-section">
+          <div class="table-section-header">
+            <span class="accent-bar info"></span>
+            <h3>For client review</h3>
+          </div>
+          <!-- Core: @for note of result.clientReview -->
+          <ul class="bullet-list-card">
+            <li>Confirm the Short Rib price (shown as "?").</li>
+            <li>Confirm the oyster market price wording.</li>
+          </ul>
+        </section>
+
+        <!-- 4. Proof cover page -->
+        <section class="notes-section">
+          <div class="table-section-header">
+            <span class="accent-bar neutral"></span>
+            <h3>Proof cover page (doesn't print)</h3>
+          </div>
+          <p class="empty-state-text">No cover page issues found.</p>
+        </section>
+
+        <!-- 5. Verified terms (Core: @if result.checked) -->
+        <section class="notes-section">
+          <div class="table-section-header">
+            <span class="accent-bar success"></span>
+            <h3>Verified names &amp; accents</h3>
+          </div>
+          <div class="verified-terms-box">Sancerre, Burrata, Gruyère, Crème Fraîche, Châteauneuf-du-Pape</div>
+        </section>
+      </div>
+      <!-- ── /Corrections sheet ── -->
+    </main>
+  </div>
+  </app-proof-desk-workspace>
+  <!-- ══ /ProofDeskWorkspace ══ -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       ProofQueue (route: queue — Core: <app-proof-queue>)
+       ══════════════════════════════════════════════════════════ -->
+  <app-proof-queue data-view="queue" hidden>
+  <section class="queue-screen proof-page-enter">
+    <div class="dashboard-toolbar">
+      <div class="range-pills">
+        <button type="button" class="btn-secondary range-pill active" title="Show active and failed queue jobs. Saved proofs are listed in History.">All Jobs (3)</button>
+        <button type="button" class="btn-secondary range-pill" title="Show jobs waiting for or running on the worker.">In Progress (2)</button>
+        <button type="button" class="btn-secondary range-pill" title="Show completed jobs retained in the worker queue.">Completed</button>
+        <button type="button" class="btn-secondary range-pill" title="Show failed jobs that may need a retry.">Failed</button>
+      </div>
+
+      <div class="date-controls">
+        <!-- Core: <app-searchable-dropdown> -->
+        <select class="form-select filter-dropdown" title="Filter the worker queue by the job’s submitter.">
+          <option>All users</option>
+          <option>Abigail Muny</option>
+          <option>Bridgette Demko</option>
+        </select>
+        <input type="text" class="form-input dev-text-input" aria-label="Search queue and history" title="Search for a job by file, job number, or client." placeholder="Filter file, job #, client..." />
+        <button type="button" class="btn-secondary" title="Fetch the latest job status from the server.">
+          <i class="fa-regular fa-arrow-rotate-right" aria-hidden="true"></i> Refresh Queue
+        </button>
+        <!-- Core: @if isAdmin(), <confirmation-modal-btn-icon> -->
+        <button type="button" class="btn-primary btn-danger" data-admin-only>Clear Queue</button>
+        <button type="button" class="btn-primary" title="Open the Workbench." data-go-view="workspace">
+          <i class="fa-regular fa-arrow-left" aria-hidden="true"></i> Workbench
+        </button>
+      </div>
+    </div>
+
+    <!-- Active queue -->
+    <div class="queue-section-block">
+      <div class="queue-section-header">
+        <h3 class="type-heading-h6">Active Queue (3)</h3>
+      </div>
+      <!-- One card per job (Core: @for job of state.activeQueueJobs()).
+           .failed-card when failed or stalled. -->
+      <div class="queue-cards-list">
+
+        <!-- Example: analyzing -->
+        <div class="toptal-queue-card">
+          <div class="queue-card-top">
+            <div>
+              <div class="queue-title-row">
+                <strong>Brunch Menu — Holiday</strong>
+                <span class="pill">Job #118401</span>
+                <span class="pill mode-standard">Standard</span>
+                <span class="pill">2.4 MB</span>
+                <span class="pill pill-success" title="Actively queued / within healthy runtime window">ACTIVE (1m 12s)</span>
+              </div>
+              <div class="queue-sub-meta">
+                Riverside_Brunch_Holiday.pdf (2.4 MB) &middot; Submitted by <strong>Abigail Muny</strong> &middot; Dec 21, 10:58 AM
+              </div>
+            </div>
+            <div class="queue-card-actions">
+              <span class="pill pill-info">AI Review</span>
+              <button type="button" class="btn-secondary" data-admin-only title="Inspect queue health, reassign the owner, or delete the job." onclick="openModal('job-settings')">
+                <i class="fa-regular fa-gear" aria-hidden="true"></i> Job Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="toptal-stepper">
+            <div class="step-node done"><span class="step-circle"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="step-text">Queued</span></div>
+            <div class="step-line done"></div>
+            <div class="step-node done"><span class="step-circle">2</span><span class="step-text">Splitting Pages</span></div>
+            <div class="step-line done"></div>
+            <div class="step-node active"><span class="step-circle">3</span><span class="step-text">AI Review</span></div>
+            <div class="step-line"></div>
+            <div class="step-node"><span class="step-circle">4</span><span class="step-text">Ready</span></div>
+          </div>
+        </div>
+
+        <!-- Example: queued -->
+        <div class="toptal-queue-card">
+          <div class="queue-card-top">
+            <div>
+              <div class="queue-title-row">
+                <strong>Bar Menu — Winter</strong>
+                <span class="pill">Job #118403</span>
+                <span class="pill mode-prepress">Pre-press</span>
+                <span class="pill pill-success" title="Actively queued / within healthy runtime window">ACTIVE (12s)</span>
+              </div>
+              <div class="queue-sub-meta">
+                Summit_Bar_Winter.pdf &middot; Submitted by <strong>Bridgette Demko</strong> &middot; Dec 21, 10:59 AM
+              </div>
+            </div>
+            <div class="queue-card-actions">
+              <span class="pill pill-info">Queued</span>
+              <button type="button" class="btn-secondary" data-admin-only title="Inspect queue health, reassign the owner, or delete the job." onclick="openModal('job-settings')">
+                <i class="fa-regular fa-gear" aria-hidden="true"></i> Job Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="toptal-stepper">
+            <div class="step-node done"><span class="step-circle"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="step-text">Queued</span></div>
+            <div class="step-line"></div>
+            <div class="step-node"><span class="step-circle">2</span><span class="step-text">Splitting Pages</span></div>
+            <div class="step-line"></div>
+            <div class="step-node"><span class="step-circle">3</span><span class="step-text">AI Review</span></div>
+            <div class="step-line"></div>
+            <div class="step-node"><span class="step-circle">4</span><span class="step-text">Ready</span></div>
+          </div>
+        </div>
+
+        <!-- Example: failed -->
+        <div class="toptal-queue-card failed-card">
+          <div class="queue-card-top">
+            <div>
+              <div class="queue-title-row">
+                <strong>Room Service — In-Room Dining</strong>
+                <span class="pill">Job #118396</span>
+                <span class="pill mode-initial">Initial proofread</span>
+                <span class="pill">6.1 MB</span>
+              </div>
+              <div class="queue-sub-meta">
+                Bellwether_IRD.pdf (6.1 MB) &middot; Submitted by <strong>Abigail Muny</strong> &middot; Dec 21, 9:12 AM
+              </div>
+            </div>
+            <div class="queue-card-actions">
+              <button type="button" class="btn-primary btn-danger" title="Send this job back to the worker queue.">Retry</button>
+              <button type="button" class="btn-secondary" data-admin-only title="Inspect queue health, reassign the owner, or delete the job." onclick="openModal('job-settings')">
+                <i class="fa-regular fa-gear" aria-hidden="true"></i> Job Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="toptal-stepper">
+            <div class="step-node done"><span class="step-circle"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="step-text">Queued</span></div>
+            <div class="step-line done"></div>
+            <div class="step-node done"><span class="step-circle">2</span><span class="step-text">Splitting Pages</span></div>
+            <div class="step-line done"></div>
+            <div class="step-node error"><span class="step-circle">3</span><span class="step-text">AI Review</span></div>
+            <div class="step-line"></div>
+            <div class="step-node error"><span class="step-circle">!</span><span class="step-text">Failed</span></div>
+          </div>
+
+          <div class="callout callout--error">The proof couldn't be read. Re-export the PDF and try again.</div>
+        </div>
+
+      </div>
+      <!-- Empty state (Core: @empty) -->
+      <div class="dashboard-panel" hidden>
+        <p class="empty-state-text">No queue jobs match the selected filter.</p>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="queue-section-block">
+      <div class="queue-section-header queue-history-header">
+        <h3 class="type-heading-h6" tabindex="-1">History (3)</h3>
+        <div class="history-controls-row">
+          <button type="button" class="btn-secondary" title="Select all jobs in the visible history list.">Select All</button>
+          <button type="button" class="btn-secondary" title="Select your jobs in the visible history list.">My Jobs</button>
+          <!-- Core: @if selectedProofIds().length > 0 -->
+          <button type="button" class="btn-secondary" title="Clear the selection without deleting any proofs.">Clear (1)</button>
+          <!-- Core: <app-searchable-dropdown> / <app-dropdown> -->
+          <select class="form-select filter-dropdown" title="Show saved proofs submitted by a specific user."><option>All users</option></select>
+          <select class="form-select filter-dropdown" title="Show saved proofs of a specific job type."><option>All modes</option></select>
+          <select class="form-select filter-dropdown" title="Show saved proofs for a specific client."><option>All clients</option></select>
+          <select class="form-select filter-dropdown filter-dropdown--sm" title="Choose how many matching proofs to show."><option>25</option><option>50</option><option>100</option></select>
+          <select class="form-select filter-dropdown filter-dropdown--lg" title="Sort history by date, percentage fixed, or number of fixes remaining.">
+            <option>Newest first</option>
+            <option>Completion: low to high</option>
+            <option>Completion: high to low</option>
+            <option>Most fixes remaining</option>
+            <option>Least fixes remaining</option>
+          </select>
+          <button type="button" class="btn-secondary" aria-pressed="false">Needs fixes</button>
+          <div class="btn-split" title="Exports the selected proofs, or all visible ones when none are selected.">
+            <button class="btn-split-main" type="button"><i class="fa-regular fa-file-export"></i> Export CSV</button>
+            <button class="btn-split-caret" type="button" aria-label="More export options" aria-expanded="false"><i class="fa-solid fa-chevron-down"></i></button>
+            <div class="btn-split-menu">
+              <button type="button">Summary CSV</button>
+              <button type="button">Corrections CSV</button>
+            </div>
+          </div>
+          <!-- Core: @if isAdmin() && selection, <confirmation-modal-btn-icon> -->
+          <button type="button" class="btn-primary btn-danger" data-admin-only>Delete Selected (1)</button>
+        </div>
+      </div>
+
+      <!-- One card per saved proof (Core: @for item of visibleHistoryJobs).
+           .selected-history-card when selected. -->
+      <div class="history-list">
+        <div class="history-card selectable-history-card selected-history-card">
+          <div class="history-header-row queue-history-row">
+            <div class="history-card-main">
+              <div class="queue-title-row">
+                <strong>Dinner Menu — Spring Refresh</strong>
+                <span class="pill">Job #118392</span>
+                <span class="pill mode-standard">Standard</span>
+                <span class="pill">1.8 MB</span>
+                <span class="pill pill-warn">6/9 fixed</span>
+              </div>
+              <div class="queue-sub-meta">
+                <span>Bellwether_Dinner_Spring.pdf &middot; </span>
+                <span>Bellwether Hospitality</span>
+                &middot; Submitted by <strong>Abigail Muny</strong>
+                &middot; Dec 18, 2026, 2:14 PM
+                &middot; Completed in <strong>1m 48s</strong>
+              </div>
+            </div>
+            <div class="queue-card-actions history-row-actions">
+              <button type="button" class="btn-secondary" data-admin-only title="Open job settings." onclick="openModal('job-settings')"><i class="fa-regular fa-gear" aria-hidden="true"></i> Settings</button>
+              <button type="button" class="btn-primary" title="Open this proof’s corrections in the Workbench." data-go-view="workspace">View Proof</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-card selectable-history-card">
+          <div class="history-header-row queue-history-row">
+            <div class="history-card-main">
+              <div class="queue-title-row">
+                <strong>Wine List — Revised Covers</strong>
+                <span class="pill">Job #118388</span>
+                <span class="pill mode-prepress">Pre-press</span>
+                <span class="pill">3.2 MB</span>
+                <span class="pill pill-success">DONE</span>
+              </div>
+              <div class="queue-sub-meta">
+                <span>Northcoast Restaurant Group</span>
+                &middot; Submitted by <strong>Abigail Muny</strong>
+                &middot; Dec 18, 2026, 9:40 AM
+                &middot; Completed in <strong>2m 05s</strong>
+              </div>
+            </div>
+            <div class="queue-card-actions history-row-actions">
+              <button type="button" class="btn-secondary" data-admin-only title="Open job settings." onclick="openModal('job-settings')"><i class="fa-regular fa-gear" aria-hidden="true"></i> Settings</button>
+              <button type="button" class="btn-primary" title="Open this proof’s corrections in the Workbench." data-go-view="workspace">View Proof</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-card selectable-history-card">
+          <div class="history-header-row queue-history-row">
+            <div class="history-card-main">
+              <div class="queue-title-row">
+                <strong>Kids Menu — Activity Back</strong>
+                <span class="pill">Job #118385</span>
+                <span class="pill mode-initial">Initial proofread</span>
+                <span class="pill">0.9 MB</span>
+                <span class="pill pill-error">1/7 fixed</span>
+              </div>
+              <div class="queue-sub-meta">
+                <span>Kettle Brands</span>
+                &middot; Submitted by <strong>Abigail Muny</strong>
+                &middot; Dec 16, 2026, 4:02 PM
+                &middot; Completed 4:04 PM
+              </div>
+            </div>
+            <div class="queue-card-actions history-row-actions">
+              <button type="button" class="btn-secondary" data-admin-only title="Open job settings." onclick="openModal('job-settings')"><i class="fa-regular fa-gear" aria-hidden="true"></i> Settings</button>
+              <button type="button" class="btn-primary" title="Open this proof’s corrections in the Workbench." data-go-view="workspace">View Proof</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Empty state (Core: @empty) -->
+      <div class="empty-queue-note" hidden>No proof history entries match the current filter.</div>
+    </div>
+
+    <!-- Admin job settings modal (Core: @if isAdmin() && editingQueueJob()) -->
+    <div class="modal-overlay" id="modal-job-settings" onclick="handleOverlayClick(event, 'job-settings')">
+      <div class="modal-panel desk-modal proof-dialog-enter">
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Job Settings &amp; Ownership</h3>
+            <span class="panel-sub">Brunch Menu — Holiday</span>
+          </div>
+          <button type="button" class="icon-btn" aria-label="Close" title="Close" onclick="closeModal('job-settings')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-meta-grid">
+            <div><span class="kpi-label">JOB NUMBER</span><strong>#118401</strong></div>
+            <div><span class="kpi-label">CURRENT OWNER</span><strong>Abigail Muny</strong></div>
+            <div>
+              <span class="kpi-label">QUEUE HEALTH</span>
+              <strong class="job-health-normal">AI Review (1m 12s)</strong>
+              <!-- Stalled: <strong class="job-health-stalled">Stalled (14m)</strong> -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pd-reassign">Reassign Job Owner To</label>
+            <!-- Core: <app-searchable-dropdown> -->
+            <select class="form-select" id="pd-reassign">
+              <option value="">Select active user...</option>
+              <option>Bridgette Demko</option>
+              <option>Christina Kline</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <!-- Core: <confirmation-modal-btn-icon>; "Delete Proof" for history items -->
+          <button type="button" class="btn-primary btn-danger">Delete Job</button>
+          <div class="flexbox-row-skinny gap-200">
+            <button type="button" class="btn-secondary" onclick="closeModal('job-settings')">Cancel</button>
+            <button type="button" class="btn-primary" disabled>Save Owner Change</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </app-proof-queue>
+  <!-- ══ /ProofQueue ══ -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       AdminDashboard → Analytics (route: admin — Core: <app-admin-dashboard>, adminGuard)
+       NEW: only Core's Analytics & Telemetry tab stays here. Users & Access,
+       Dev Settings and AI Configuration moved to the Settings aside.
+       ══════════════════════════════════════════════════════════ -->
+  <app-admin-dashboard data-view="dashboard" hidden>
+  <section class="admin-dashboard proof-page-enter">
+      <div class="analytics-sync-bar">
+        <div class="analytics-sync-status">
+          <span class="sync-dot live"></span>
+          <span>Auto-refresh: <strong>Every 5m</strong> &middot; Live Sync: <strong>ON</strong></span>
+          <span class="panel-sub">&middot; Last synced 11:04:12 AM</span>
+        </div>
+        <div class="analytics-sync-actions">
+          <button type="button" class="btn-secondary">Pause Live Sync</button>
+          <button type="button" class="btn-secondary"><i class="fa-regular fa-arrow-rotate-right" aria-hidden="true"></i> Sync Now</button>
+        </div>
+      </div>
+
+      <div class="dashboard-toolbar">
+        <div class="range-pills">
+          <button type="button" class="btn-secondary range-pill">This week</button>
+          <button type="button" class="btn-secondary range-pill active">Last 7 days</button>
+          <button type="button" class="btn-secondary range-pill">This month</button>
+          <button type="button" class="btn-secondary range-pill">Last 30 days</button>
+          <button type="button" class="btn-secondary range-pill">All time</button>
+        </div>
+
+        <div class="date-controls">
+          <span>From</span>
+          <!-- Core: <app-date-input> -->
+          <input type="date" class="form-input filter-dropdown" value="2026-12-15" />
+          <span>to</span>
+          <input type="date" class="form-input filter-dropdown" value="2026-12-21" />
+          <button type="button" class="btn-secondary"><i class="fa-regular fa-file-export" aria-hidden="true"></i> Download CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">PROOFS RUN</span>
+          <div class="kpi-value">14</div>
+          <span class="kpi-sub">avg 8.2 issues per proof</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">REGISTERED USERS</span>
+          <div class="kpi-value">4</div>
+          <span class="kpi-sub">3 active in dropdown</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">TOKENS &amp; EST. COST</span>
+          <div class="kpi-value">212,340</div>
+          <span class="kpi-sub">Est. <strong>$3.18</strong> (Model A)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">TICKED OFF</span>
+          <div class="kpi-value">71%</div>
+          <span class="kpi-sub">82 of 115 corrections</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">FLAGGED HALLUCINATED</span>
+          <div class="kpi-value">5</div>
+          <span class="kpi-sub">4% of corrections</span>
+        </div>
+      </div>
+
+      <!-- NEW: Core's Needs Attention panel removed; Proof runs by day joins the breakdown row -->
+      <div class="dashboard-insights-grid">
+        <div class="dashboard-panel">
+          <div class="panel-header daily-proof-header">
+            <div>
+              <h3>Proof runs by day</h3>
+              <span class="panel-sub">America/New_York · Date processing finished</span>
+            </div>
+            <div class="panel-sub processing-summary">
+              <span>Avg. processing <strong>96.4s / proof</strong></span>
+              <span>Est. cost <strong>$0.2271 / proof</strong></span>
+            </div>
+          </div>
+          <!-- One .bar-col per day (Core: @for bar of dashboardDailyProofs(); height = 96 * count / max) -->
+          <div class="bar-chart-container" role="region" aria-label="Daily proof counts" tabindex="0">
+            <div class="bar-col"><strong class="bar-count">2</strong><div class="bar-fill" style="height: 48px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-15">Dec 15</time></div>
+            <div class="bar-col"><strong class="bar-count">3</strong><div class="bar-fill" style="height: 72px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-16">Dec 16</time></div>
+            <div class="bar-col"><strong class="bar-count">1</strong><div class="bar-fill" style="height: 24px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-17">Dec 17</time></div>
+            <div class="bar-col"><strong class="bar-count">4</strong><div class="bar-fill" style="height: 96px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-18">Dec 18</time></div>
+            <div class="bar-col"><strong class="bar-count">2</strong><div class="bar-fill" style="height: 48px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-19">Dec 19</time></div>
+            <div class="bar-col"><strong class="bar-count">0</strong><div class="bar-fill" style="height: 2px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-20">Dec 20</time></div>
+            <div class="bar-col"><strong class="bar-count">2</strong><div class="bar-fill" style="height: 48px" aria-hidden="true"></div><time class="bar-label" datetime="2026-12-21">Dec 21</time></div>
+          </div>
+        </div>
+
+        <section class="dashboard-panel" aria-labelledby="breakdown-heading">
+          <div class="panel-header">
+            <div>
+              <h3 id="breakdown-heading">Correction &amp; Model Breakdown</h3>
+              <span class="panel-sub">Top issue categories · Selected dates</span>
+            </div>
+          </div>
+          <ul class="issue-breakdown">
+            <li><div class="issue-breakdown-label"><span>Accents &amp; diacritics</span><strong>31</strong></div><div class="mini-progress-track" aria-hidden="true"><div class="mini-progress-fill" style="width: 100%"></div></div></li>
+            <li><div class="issue-breakdown-label"><span>Price formatting</span><strong>22</strong></div><div class="mini-progress-track" aria-hidden="true"><div class="mini-progress-fill" style="width: 71%"></div></div></li>
+            <li><div class="issue-breakdown-label"><span>Brand &amp; wine names</span><strong>17</strong></div><div class="mini-progress-track" aria-hidden="true"><div class="mini-progress-fill" style="width: 55%"></div></div></li>
+            <li><div class="issue-breakdown-label"><span>Other corrections</span><strong>9</strong></div><div class="mini-progress-track" aria-hidden="true"><div class="mini-progress-fill" style="width: 29%"></div></div></li>
+          </ul>
+          <p class="panel-sub">“Other corrections” are proof corrections that didn’t match a named category.</p>
+          <p class="panel-sub">Categories are estimated from saved corrections. Items flagged as hallucinated are excluded.</p>
+          <p class="panel-sub">Cost estimates factor tokens and the selected Model A rates.</p>
+        </section>
+      </div>
+
+      <div class="dashboard-panel">
+        <div class="panel-header">
+          <h3>User Activity &amp; Token Telemetry</h3>
+          <span class="panel-sub">Usage for the selected dates. Items ticked are credited to the proof’s uploader. Select a user to view their proofs.</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="person-table">
+            <thead>
+              <tr>
+                <th>USER</th><th>ROLE</th><th>PROOFS</th><th>TOKENS USED</th><th>EST. COST</th><th>ITEMS TICKED</th><th>LAST ACTIVE</th>
+              </tr>
+            </thead>
+            <!-- Core: @for row of personLeaderboard() -->
+            <tbody>
+              <tr>
+                <td><button type="button" class="link-btn text-link" aria-label="View proofs for Abigail Muny" data-go-view="queue">Abigail Muny</button></td>
+                <td><span class="pill">Admin</span></td>
+                <td class="person-bar-cell"><span>8</span><div class="mini-progress-track"><div class="mini-progress-fill" style="width: 100%"></div></div></td>
+                <td>121,880</td>
+                <td><strong>$1.83</strong></td>
+                <td>47</td>
+                <td>Dec 21, 10:58 AM</td>
+              </tr>
+              <tr>
+                <td><button type="button" class="link-btn text-link" aria-label="View proofs for Bridgette Demko" data-go-view="queue">Bridgette Demko</button></td>
+                <td><span class="pill">Proofreader</span></td>
+                <td class="person-bar-cell"><span>6</span><div class="mini-progress-track"><div class="mini-progress-fill" style="width: 75%"></div></div></td>
+                <td>90,460</td>
+                <td><strong>$1.35</strong></td>
+                <td>35</td>
+                <td>Dec 21, 10:59 AM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+  </section>
+  </app-admin-dashboard>
+  <!-- ══ /AdminDashboard ══ -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       NEW: ProofDeskSettings aside (shared side flyout, <aside-flyout>).
+       Holds what was Admin's Users & Access, Dev Settings and
+       AI Configuration tabs. Admin only; opened from the header.
+       ══════════════════════════════════════════════════════════ -->
+  <div class="aside-overlay" id="modal-settings" onclick="handleOverlayClick(event, 'settings')">
+    <div class="aside-panel">
+
+      <div class="aside-header">
+        <div class="aside-header-content">
+          <span class="aside-title">Proof Desk Settings</span>
+        </div>
+        <button type="button" class="aside-close" onclick="closeModal('settings')" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="aside-body">
+        <!-- One wrapper, as in Core's Manage Users aside (.user-aside-body):
+             shared modal.css makes every direct child of .aside-body a flex column. -->
+        <div class="settings-aside-body">
+        <!-- DetailEditTabs (shared/components/detail-edit-tabs), same as Manage Users' aside -->
+        <div class="detail-edit-tabs detail-edit-tabs--flush" role="tablist" aria-label="Settings sections">
+          <button type="button" role="tab" class="detail-edit-tab active" data-settings-tab="users">Users &amp; Access</button>
+          <button type="button" role="tab" class="detail-edit-tab" data-settings-tab="dev">Dev Settings</button>
+          <button type="button" role="tab" class="detail-edit-tab" data-settings-tab="ai">AI Configuration</button>
+        </div>
+
+        <!-- ── Users & Access ── -->
+        <div class="settings-section" data-settings-panel="users">
+          <div class="settings-block">
+            <div class="panel-header">
+              <div>
+                <h3>Team Members</h3>
+                <span class="panel-sub">Platinum users with a proof-desk permission</span>
+              </div>
+            </div>
+            <p class="panel-sub">
+              Access and roles are managed in Platinum Security. Grant one permission per person; each role includes the ones below it:
+              <code>proofdesk.admin</code> (Admin), <code>proofdesk.dashboard</code> (Executive),
+              <code>proofdesk.run</code> (Proofreader), <code>proofdesk.tick</code> (Designer), <code>proofdesk.view</code> (Viewer).
+              People appear here once they open Proof Desk.
+            </p>
+          </div>
+
+          <div class="settings-block">
+            <div class="panel-header">
+              <div>
+                <h3>Proof Desk Users</h3>
+                <span class="panel-sub">Roles come from Platinum Security; "No access" means they no longer hold a proof-desk permission</span>
+              </div>
+              <span class="panel-sub">4 total &middot; 3 active</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="person-table">
+                <thead>
+                  <tr><th>NAME</th><th>ROLE</th><th>ACCESS STATUS</th><th>LAST ACTIVE</th></tr>
+                </thead>
+                <!-- Core: @for u of users(); .user-suspended-row when inactive.
+                     NEW: PROOFS and TOKENS columns dropped to fit the aside -->
+                <tbody>
+                  <tr>
+                    <td><strong>Abigail Muny</strong> <span class="pill pill-info">ACTIVE SESSION</span></td>
+                    <td><span class="pill">Admin</span></td>
+                    <td><span class="pill pill-success">HAS ACCESS</span></td>
+                    <td>Dec 21, 2026, 10:58 AM</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bridgette Demko</strong></td>
+                    <td><span class="pill">Proofreader</span></td>
+                    <td><span class="pill pill-success">HAS ACCESS</span></td>
+                    <td>Dec 21, 2026, 10:59 AM</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Christina Kline</strong></td>
+                    <td><span class="pill">Designer</span></td>
+                    <td><span class="pill pill-success">HAS ACCESS</span></td>
+                    <td>Dec 19, 2026, 3:30 PM</td>
+                  </tr>
+                  <tr class="user-suspended-row">
+                    <td><strong>Colin D</strong></td>
+                    <td><span class="pill">Viewer</span></td>
+                    <td><span class="pill pill-error">NO ACCESS</span></td>
+                    <td>Nov 30, 2026, 1:12 PM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── Dev Settings ── -->
+        <div class="settings-section" data-settings-panel="dev" hidden>
+          <div class="dev-settings-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Developer Settings &amp; Usage Limiters</h3>
+                <span class="panel-sub">Configure batch upload guardrails, stall thresholds, debug drawers, and backend API target (model settings live under AI Configuration)</span>
+              </div>
+            </div>
+
+            <div class="dev-settings-grid">
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Max PDFs per Batch Queue</strong>
+                  <p>Limit how many PDFs non-Admin users can queue simultaneously to prevent API/server overload (0 = unlimited).</p>
+                </div>
+                <div class="dev-endpoint-controls">
+                  <input type="number" min="0" max="50" class="form-input dev-text-input" style="width: 100px;" value="5" />
+                  <span class="panel-sub">PDFs</span>
+                </div>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Max PDF File Size</strong>
+                  <p>Maximum allowed PDF upload size in megabytes (0 = unlimited).</p>
+                </div>
+                <div class="dev-endpoint-controls">
+                  <input type="number" min="0" max="500" class="form-input dev-text-input" style="width: 100px;" value="50" />
+                  <span class="panel-sub">MB (0 = unlimited)</span>
+                </div>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Max PDF Page Count</strong>
+                  <p>Maximum allowed pages per PDF proof (0 = unlimited).</p>
+                </div>
+                <div class="dev-endpoint-controls">
+                  <input type="number" min="0" max="1000" class="form-input dev-text-input" style="width: 100px;" value="40" />
+                  <span class="panel-sub">pages (0 = unlimited)</span>
+                </div>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Stalled Queue Job Threshold</strong>
+                  <p>Flag active or waiting queue jobs as STALLED if they remain unfinished longer than this many minutes (0 = disabled).</p>
+                </div>
+                <div class="dev-endpoint-controls">
+                  <input type="number" min="0" max="120" class="form-input dev-text-input" style="width: 100px;" value="10" />
+                  <span class="panel-sub">minutes</span>
+                </div>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Developer / Raw JSON Drawer</strong>
+                  <p>Show the collapsible raw AI model response payload at the bottom of corrections sheets.</p>
+                </div>
+                <!-- BooleanToggleSwitch (shared/components/boolean-toggle-switch) -->
+                <label class="toggle-switch"><input type="checkbox" /><span class="slider"></span></label>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Auto-check "Client" on Confirmation Items</strong>
+                  <p>Automatically tick the blue CLIENT checkbox when the AI flags an item as needing client approval.</p>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked /><span class="slider"></span></label>
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Proofs Running at Once</strong>
+                  <p>How many queued proofs the PlatinumAPI worker sends to the model at the same time (1–8).</p>
+                </div>
+                <input type="number" class="form-input dev-text-input" min="1" max="8" value="2" />
+              </div>
+
+              <div class="dev-setting-card">
+                <div class="dev-setting-info">
+                  <strong>Attempts per Proof</strong>
+                  <p>Tries before a proof is marked Failed (1–5). 2 means one automatic retry, a minute later.</p>
+                </div>
+                <div class="dev-endpoint-controls">
+                  <input type="number" class="form-input dev-text-input" min="1" max="5" value="2" />
+                  <button type="button" class="btn-primary btn-danger">Reset Defaults</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── AI Configuration — NOT COPIED (AI integration stays in Core) ── -->
+        <div class="settings-section" data-settings-panel="ai" hidden>
+          <p class="empty-state-text">AI Configuration isn't included in this prototype.</p>
+        </div>
+        </div>
+      </div>
+
+      <div class="aside-footer">
+        <button type="button" class="btn-secondary" onclick="closeModal('settings')">Cancel</button>
+        <button type="button" class="btn-primary" onclick="closeModal('settings')">Save</button>
+      </div>
+
+    </div>
+  </div>
+  <!-- ══ /ProofDeskSettings ══ -->
+
+
+  <!-- ── Upload proof modal (Core: workspace, @if uploadModalOpen()) ── -->
+  <div class="modal-overlay" id="modal-upload" onclick="handleOverlayClick(event, 'upload')">
+    <div class="modal-panel desk-modal proof-dialog-enter">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Proof</h3>
+        <button type="button" class="icon-btn" aria-label="Close upload modal" onclick="closeModal('upload')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="modal-body">
+        <!-- ProofUploadLauncher, compact (Core: [compact]="true") -->
+        <app-proof-upload-launcher>
+          <div class="upload-launcher compact">
+            <div data-include="shared/proof-upload-launcher.html"></div>
+          </div>
+        </app-proof-upload-launcher>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Keyboard shortcuts modal (Core: shell, @if shortcutsModalOpen()) ── -->
+  <div class="modal-overlay" id="modal-shortcuts" onclick="handleOverlayClick(event, 'shortcuts')">
+    <div class="modal-panel desk-modal desk-modal--wide proof-dialog-enter">
+      <div class="modal-header">
+        <h3 class="modal-title">Keyboard Shortcuts</h3>
+        <button type="button" class="icon-btn" aria-label="Close" title="Close" onclick="closeModal('shortcuts')"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+
+      <!-- Core: @for group of shortcutsByCategory() (shortcuts.config.ts) -->
+      <div class="modal-body">
+        <div class="form-section">
+          <div class="form-section-header">Navigation</div>
+          <div class="shortcut-row">
+            <div><strong>Keyboard shortcuts menu</strong><p class="panel-sub">Open or toggle the workspace keyboard shortcut legend.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">?</kbd></div>
+          </div>
+          <div class="shortcut-row">
+            <div><strong>Close modal or dropdown</strong><p class="panel-sub">Close any open modal (Settings, Shortcuts, What's New, Job Settings) or dropdown.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">Esc</kbd></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-header">Queue &amp; Search</div>
+          <div class="shortcut-row">
+            <div><strong>Focus queue search bar</strong><p class="panel-sub">Jump cursor to the sidebar queue search input when not typing.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">/</kbd></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-header">Corrections Sheet</div>
+          <div class="shortcut-row">
+            <div><strong>Next correction row</strong><p class="panel-sub">Step down to the next visible correction in the active proof.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">↓</kbd><kbd class="pill">J</kbd></div>
+          </div>
+          <div class="shortcut-row">
+            <div><strong>Previous correction row</strong><p class="panel-sub">Step up to the previous visible correction in the active proof.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">↑</kbd><kbd class="pill">K</kbd></div>
+          </div>
+          <div class="shortcut-row">
+            <div><strong>Previous checkbox column</strong><p class="panel-sub">Move left across Done, Hallucinated, and Client checkboxes.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">←</kbd></div>
+          </div>
+          <div class="shortcut-row">
+            <div><strong>Next checkbox column</strong><p class="panel-sub">Move right across Done, Hallucinated, and Client checkboxes.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">→</kbd></div>
+          </div>
+          <div class="shortcut-row">
+            <div><strong>Toggle selected checkbox</strong><p class="panel-sub">Check or uncheck the highlighted Done, Hallucinated, or Client box.</p></div>
+            <div class="flexbox-row-skinny no-grow align-center gap-100"><kbd class="pill">Space</kbd></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary push-right" onclick="closeModal('shortcuts')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to top (Core: @if showBackToTop()) -->
+  <button type="button" class="back-to-top-btn" aria-label="Back to top" title="Back to top" hidden>
+    <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+  </button>
+</div>
+</app-proof-desk>
+<!-- ══ /ProofDesk shell ══ -->
+
+        </div>
+      </main>
+    </div>
+
+    <!-- ══ PROTOTYPE ONLY: role switch (shared/prototype/prototype.css) ══
+         Floats over the page. Not part of the design. Core shows the
+         signed-in role as a plain pill in the Proof Desk header. -->
+    <div class="proto-role-switch" role="group" aria-label="Prototype only: view as">
+      <span class="proto-role-switch__label">Prototype only &middot; View as</span>
+      <div class="proto-role-switch__segments">
+        <button type="button" class="proto-role-switch__btn active" aria-pressed="true" data-role-switch="admin">Admin</button>
+        <button type="button" class="proto-role-switch__btn" aria-pressed="false" data-role-switch="user">User</button>
+      </div>
+    </div>
+
+    <!-- ══ ProofJobWindow (shared/components/proof-job-window) ══
+         Core: <app-proof-job-window> in app.component.html, on every page.
+         Shown only while the user has proofs in it (Core: tracker.visible()).
+         One .proof-job per proof; data-phase is uploading | queued | running | done | failed. -->
+    <section class="proof-jobs" aria-label="Proof status" data-proof-jobs>
+      <header class="proof-jobs-header">
+        <span class="proof-jobs-title" role="status">Proofing 2 files</span>
+        <button type="button" class="icon-btn" aria-expanded="true" title="Minimize" aria-label="Minimize" data-proof-jobs-toggle>
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" title="Close (proofs keep running)" aria-label="Close" data-proof-jobs-close>
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <ul class="proof-jobs-list">
+        <!-- Running: ring shows percent -->
+        <li class="proof-job" data-phase="running">
+          <i class="fa-regular fa-file-pdf proof-job-file" aria-hidden="true"></i>
+          <div class="proof-job-text">
+            <span class="proof-job-name" title="Riverside_Brunch_Holiday.pdf">Riverside_Brunch_Holiday.pdf</span>
+            <span class="proof-job-detail">AI Review · 62% · 1m 12s</span>
+          </div>
+          <svg class="proof-job-ring" viewBox="0 0 24 24" role="progressbar" aria-label="Riverside_Brunch_Holiday.pdf" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62">
+            <circle class="proof-job-ring-track" cx="12" cy="12" r="9" />
+            <circle class="proof-job-ring-fill" cx="12" cy="12" r="9" stroke-dasharray="56.55" stroke-dashoffset="21.49" />
+          </svg>
+        </li>
+        <!-- Queued: waiting ring spins -->
+        <li class="proof-job" data-phase="queued">
+          <i class="fa-regular fa-file-pdf proof-job-file" aria-hidden="true"></i>
+          <div class="proof-job-text">
+            <span class="proof-job-name" title="Summit_Bar_Winter.pdf">Summit_Bar_Winter.pdf</span>
+            <span class="proof-job-detail">Waiting in queue</span>
+          </div>
+          <svg class="proof-job-ring proof-job-ring--waiting" viewBox="0 0 24 24" role="progressbar" aria-label="Summit_Bar_Winter.pdf" aria-valuemin="0" aria-valuemax="100">
+            <circle class="proof-job-ring-track" cx="12" cy="12" r="9" />
+            <circle class="proof-job-ring-fill" cx="12" cy="12" r="9" stroke-dasharray="56.55" stroke-dashoffset="42.41" />
+          </svg>
+        </li>
+        <!-- Failed -->
+        <li class="proof-job" data-phase="failed">
+          <i class="fa-regular fa-file-pdf proof-job-file" aria-hidden="true"></i>
+          <div class="proof-job-text">
+            <span class="proof-job-name" title="Bellwether_IRD.pdf">Bellwether_IRD.pdf</span>
+            <span class="proof-job-detail proof-job-detail--error" title="The proof couldn't be read. Re-export the PDF and try again.">The proof couldn't be read. Re-export the PDF and try again.</span>
+          </div>
+          <button type="button" class="btn-secondary" aria-label="Retry Bellwether_IRD.pdf">Retry</button>
+          <i class="fa-solid fa-circle-exclamation proof-job-icon proof-job-icon--failed" aria-hidden="true"></i>
+        </li>
+        <!-- Done -->
+        <li class="proof-job" data-phase="done">
+          <i class="fa-regular fa-file-pdf proof-job-file" aria-hidden="true"></i>
+          <div class="proof-job-text">
+            <span class="proof-job-name" title="Bellwether_Dinner_Spring.pdf">Bellwether_Dinner_Spring.pdf</span>
+            <span class="proof-job-detail">Corrections ready</span>
+          </div>
+          <button type="button" class="btn-secondary" aria-label="Open Bellwether_Dinner_Spring.pdf" data-go-view="workspace">Open</button>
+          <i class="fa-solid fa-circle-check proof-job-icon proof-job-icon--done" aria-hidden="true"></i>
+        </li>
+      </ul>
+    </section>
+    <!-- ══ /ProofJobWindow ══ -->
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="proof-desk.js"></script>
+  <script src="../../../shared/prototype/include.js"></script>
+</body>
+</html>

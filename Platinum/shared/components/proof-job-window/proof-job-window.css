@@ -1,0 +1,146 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/shared/components/proof-job-window/proof-job-window.component.css
+   Update by re-copying that file.
+   ================================================================== */
+
+/* Above page content, below modals, flyouts and toasts. */
+.proof-jobs {
+    position: fixed;
+    right: var(--scale-600);
+    bottom: var(--scale-600);
+    z-index: calc(var(--overlay-z-index) - 2);
+    width: 360px;
+    max-width: calc(100vw - 2 * var(--scale-600));
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-modal);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+.proof-jobs-header {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-100);
+    padding: var(--scale-200) var(--scale-200) var(--scale-200) var(--scale-400);
+    background: var(--bg-muted);
+}
+
+.proof-jobs-title {
+    flex: 1;
+    font-weight: var(--font-weight-semibold);
+}
+
+.proof-jobs-list {
+    max-height: 264px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.proof-job {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    min-height: 52px;
+    padding: var(--scale-200) var(--scale-400);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.proof-job-file {
+    flex-shrink: 0;
+    font-size: var(--fontsize-body-md);
+    color: var(--text-tertiary);
+}
+
+.proof-job-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.proof-job-name,
+.proof-job-detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.proof-job-name {
+    font-weight: var(--font-weight-semibold);
+}
+
+.proof-job-detail {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.proof-job-detail--error {
+    color: var(--status-error-text);
+}
+
+.proof-job-icon,
+.proof-job-ring {
+    flex-shrink: 0;
+    width: var(--scale-600);
+    font-size: var(--fontsize-body-lg);
+    text-align: center;
+}
+
+.proof-job-icon--done {
+    color: var(--status-success-border);
+}
+
+.proof-job-icon--failed {
+    color: var(--status-error-border);
+}
+
+.proof-job-ring {
+    height: var(--scale-600);
+    transform: rotate(-90deg);
+}
+
+.proof-job-ring circle {
+    fill: none;
+    stroke-width: 3;
+}
+
+.proof-job-ring-track {
+    stroke: var(--border-tertiary);
+}
+
+.proof-job-ring-fill {
+    stroke: var(--interactive-default);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease;
+}
+
+.proof-job-ring--waiting {
+    animation: proof-job-spin 1.2s linear infinite;
+}
+
+.proof-job-ring--waiting .proof-job-ring-fill {
+    stroke: var(--border-default);
+}
+
+@keyframes proof-job-spin {
+    to {
+        transform: rotate(270deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .proof-job-ring--waiting {
+        animation-duration: 6s;
+    }
+
+    .proof-job-ring-fill {
+        transition: none;
+    }
+}

@@ -1,0 +1,14 @@
+/* ==================================================================
+   ProofDeskSettings aside — NEW (not in Core). Layout inside the
+   shared side flyout; everything else uses shared classes and
+   proof-desk.component.css.
+   ================================================================== */
+app-proof-desk .settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+app-proof-desk .settings-block .panel-header {
+    margin-bottom: var(--scale-200);
+}

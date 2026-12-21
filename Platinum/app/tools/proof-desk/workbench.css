@@ -1,0 +1,156 @@
+/* ==================================================================
+   Workbench corrections sheet — NEW (not in Core). Replaces Core's
+   separate Must fix / Consistency tables with one table: a Location
+   column, tinted Problem / Correction / Reason cells, Done / Bypass /
+   Ask Client checkboxes and a Notes field per row.
+   Builds on .corrections-table in proof-desk.component.css.
+   ================================================================== */
+app-proof-desk .workbench-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .workbench-topbar .back-link {
+    margin: 0;
+}
+
+app-proof-desk .workbench-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--scale-400);
+}
+
+app-proof-desk .workbench-header__main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+app-proof-desk .workbench-new-proof {
+    margin-bottom: var(--scale-300);
+}
+
+app-proof-desk .workbench-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .workbench-table .col-decision {
+    width: 96px;
+    text-align: center;
+}
+
+/* Decision radios: the whole cell is the hit target */
+app-proof-desk .workbench-table tbody td.col-decision {
+    padding: 0;
+    vertical-align: middle;
+}
+
+app-proof-desk .decision-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--scale-1600);
+    cursor: pointer;
+}
+
+app-proof-desk .decision-option:hover {
+    background: var(--interactive-bg-subtle);
+}
+
+app-proof-desk .decision-option input {
+    width: var(--scale-600);
+    height: var(--scale-600);
+    margin: 0;
+    cursor: pointer;
+}
+
+app-proof-desk .decision-option--done input {
+    accent-color: var(--status-success-border);
+}
+
+app-proof-desk .decision-option--bypass input {
+    accent-color: var(--interactive-danger);
+}
+
+app-proof-desk .decision-option--client input {
+    accent-color: var(--status-info-border);
+}
+
+app-proof-desk .reason-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--scale-100);
+}
+
+app-proof-desk .workbench-table .col-notes {
+    width: 18%;
+}
+
+/* Location: page number, then section and item */
+app-proof-desk .location-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .location-cell__page {
+    flex-shrink: 0;
+    font-size: var(--fontsize-heading-h5);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading-h5);
+}
+
+app-proof-desk .location-cell__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+app-proof-desk .location-cell__section {
+    font-weight: var(--font-weight-semibold);
+}
+
+app-proof-desk .location-cell__item {
+    font-size: var(--fontsize-label);
+    color: var(--text-secondary);
+}
+
+/* Tinted cells; the tint holds on row hover */
+app-proof-desk .workbench-table tbody tr td.col-problem {
+    background: var(--status-error-bg);
+}
+
+app-proof-desk .workbench-table tbody tr td.col-correction {
+    background: var(--status-success-bg);
+}
+
+app-proof-desk .workbench-table tbody tr td.col-why {
+    background: var(--status-info-bg);
+}
+
+app-proof-desk .workbench-note {
+    resize: vertical;
+}
+
+/* A row given a decision while Show completed is off: shows its choice,
+   then fades out (timing in proof-desk.js) */
+app-proof-desk .workbench-table tbody tr.row-leaving {
+    opacity: 0;
+    transition: opacity 250ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    app-proof-desk .workbench-table tbody tr.row-leaving {
+        transition: none;
+    }
+}

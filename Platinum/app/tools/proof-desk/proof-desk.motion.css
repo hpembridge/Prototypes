@@ -1,0 +1,53 @@
+/* PURPOSE: Provides Proof Desk entry and control motion with a browser-wide opt-out for the desk. */
+app-proof-desk {
+  --proof-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* "backwards", not "both": a kept end state would make each view the containing block for the
+   fixed modals inside it. */
+app-proof-desk .proof-page-enter {
+  animation: proof-slide-in 260ms var(--proof-motion-ease) backwards;
+}
+
+app-proof-desk .proof-item-enter {
+  animation: proof-slide-in 180ms var(--proof-motion-ease) backwards;
+}
+
+app-proof-desk .proof-dialog-enter {
+  animation: proof-slide-in 220ms var(--proof-motion-ease) backwards;
+}
+
+@keyframes proof-slide-in {
+  from {
+    opacity: 0;
+    translate: 0 0.55rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+app-proof-desk .recent-proof-chip,
+app-proof-desk .stage-pill,
+app-proof-desk .step-circle {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+app-proof-desk .bar-fill {
+  transition: height 220ms var(--proof-motion-ease);
+}
+
+app-proof-desk :is(.token-compare-fill, .mini-progress-fill) {
+  transition: width 220ms var(--proof-motion-ease);
+}
+
+/* Also stop existing CSS effects such as spinner rings. */
+app-proof-desk.motion-off,
+app-proof-desk.motion-off *,
+app-proof-desk.motion-off *::before,
+app-proof-desk.motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

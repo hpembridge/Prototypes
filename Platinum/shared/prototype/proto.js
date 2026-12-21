@@ -35,6 +35,7 @@
     'tools':            'app/tools/tools-homepage/tools-homepage.html',
     'bindery-calculator': 'app/tools/bindery-calculator/bindery-calculator.html',
     'rollout-manager':  'app/tools/rollout-manager/index.html',
+    'proof-desk':       'app/tools/proof-desk/proof-desk.html',
     'activity':         'app/activity/activity-page/index.html',
     'users-access':     'app/security/users-access-management/index.html',
   };

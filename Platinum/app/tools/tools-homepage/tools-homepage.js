@@ -14,6 +14,7 @@ const TOOL_GROUPS = [
     { label: 'Manage Customer Addresses' }, { label: 'Automated Billing Statements' } ] },
   { header: 'Production', links: [
     { label: 'Bindery Scheduler Request' },
+    { label: 'Proof Desk', route: 'proof-desk', favorite: true },
     { label: 'Bindery Calculator', route: 'bindery-calculator', favorite: true },   // NEW
     { label: 'Rollout Manager', route: 'rollout-manager', favorite: true } ] },     // NEW
   { header: 'TV Reports', links: [ { label: 'TV (Print)' }, { label: 'TV (Bindery)' } ] },

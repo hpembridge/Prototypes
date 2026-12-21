@@ -1,0 +1,1329 @@
+/* ==================================================================
+   PROOF DESK: layout, and the pieces Platinum has no shared class for
+   Buttons, pills, tabs, inputs, callouts and modals come from
+   libs/shared/styles; don't restyle them here.
+   Colors, spacing and type use the shared tokens only (no hex).
+   The component has no view encapsulation (its routed views share this
+   file), so every selector must start with app-proof-desk or it will
+   restyle the rest of Platinum.
+   ================================================================== */
+
+/* === 1. Shell === */
+app-proof-desk {
+    display: block;
+    width: 100%;
+    max-width: var(--container-data);
+    margin: 0 auto;
+    padding-bottom: var(--scale-1600);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+app-proof-desk :is(button, input, select, textarea) {
+    font-family: inherit;
+}
+
+app-proof-desk :is(button, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+app-proof-desk :is(pre, code, kbd, .problem-quote, .correction-quote) {
+    font-family: var(--font-family-mono);
+}
+
+app-proof-desk .proof-desk-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+/* An empty element before each view; without this the flex gap counts twice. */
+app-proof-desk router-outlet {
+    display: none;
+}
+
+app-proof-desk .desk-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-600);
+}
+
+app-proof-desk .header-signed-in {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-200);
+    white-space: nowrap;
+}
+
+/* === 2. Additions to shared classes: variants libs/shared/styles doesn't have yet === */
+app-proof-desk .pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-weight: var(--font-weight-semibold);
+}
+
+app-proof-desk .pill-error {
+    background: var(--status-error-bg);
+    border: 1px solid var(--status-error-border);
+    color: var(--status-error-text);
+}
+
+app-proof-desk :is(.pill-info, .pill.mode-prepress) {
+    background: var(--status-info-bg);
+    border: 1px solid var(--status-info-border);
+    color: var(--status-info-text);
+}
+
+app-proof-desk .pill.mode-initial {
+    background: var(--status-warning-bg);
+    border: 1px solid var(--status-warning-border);
+    color: var(--status-warning-text);
+}
+
+app-proof-desk .callout--error {
+    border-color: var(--status-error-border);
+    background: var(--status-error-bg);
+    color: var(--status-error-text);
+}
+
+app-proof-desk .callout--success {
+    border-color: var(--status-success-border);
+    background: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+
+app-proof-desk .callout--info {
+    border-color: var(--status-info-border);
+    background: var(--status-info-bg);
+    color: var(--status-info-text);
+}
+
+app-proof-desk .callout-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-200);
+}
+
+app-proof-desk :is(.btn-primary, .btn-secondary) {
+    flex-shrink: 0;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+app-proof-desk .btn-secondary:is([aria-pressed="true"], [aria-expanded="true"]) {
+    background: var(--interactive-bg-subtle-selected);
+}
+
+app-proof-desk .range-pill.active {
+    background: var(--interactive-default);
+    border-color: var(--interactive-default);
+    color: var(--color-white);
+}
+
+app-proof-desk .link-btn {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+}
+
+app-proof-desk .desk-modal {
+    width: 500px;
+}
+
+app-proof-desk .desk-modal--wide {
+    width: 620px;
+}
+
+/* === 3. Cards and panels === */
+app-proof-desk :is(.dashboard-panel, .dashboard-toolbar, .analytics-sync-bar, .kpi-card, .content-area, .desk-compact-topbar, .history-card, .toptal-queue-card) {
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+app-proof-desk :is(.dashboard-panel, .kpi-card, .history-card, .toptal-queue-card) {
+    padding: var(--scale-400);
+}
+
+app-proof-desk :is(.dashboard-toolbar, .analytics-sync-bar, .desk-compact-topbar, .dash-live-run-banner) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+    padding: var(--scale-300) var(--scale-400);
+}
+
+app-proof-desk .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+    margin-bottom: var(--scale-400);
+}
+
+app-proof-desk :is(.panel-header h2, .panel-header h3, .table-section-header h3) {
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+}
+
+app-proof-desk :is(.panel-sub, .kpi-sub, .selected-meta, .queue-sub-meta, .my-proof-progress-label, .fixed-counter-text, .sheet-export-feedback) {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.sheet-eyebrow, .section-badge, .kpi-label, .desk-topbar-recent-row h2) {
+    display: block;
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.sheet-eyebrow, .section-badge, .kpi-label) {
+    margin-bottom: var(--scale-100);
+}
+
+app-proof-desk .section-badge {
+    color: var(--text-interactive);
+}
+
+app-proof-desk .empty-state-text {
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+app-proof-desk .empty-queue-note {
+    padding: var(--scale-300);
+    color: var(--text-secondary);
+}
+
+app-proof-desk .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--scale-400);
+}
+
+app-proof-desk .kpi-value {
+    font-size: var(--fontsize-heading-h5);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading-h5);
+    overflow-wrap: anywhere;
+}
+
+app-proof-desk .kpi-sub {
+    display: block;
+    margin-top: var(--scale-100);
+}
+
+/* === 4. Filters and search === */
+app-proof-desk :is(.range-pills, .date-controls, .history-controls-row, .my-proofs-controls, .desk-topbar-actions, .desk-empty-cta-row, .sheet-toolbar, .filter-pills-bar, .analytics-sync-status, .analytics-sync-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .dev-text-input {
+    width: 200px;
+}
+
+app-proof-desk .my-proofs-search {
+    width: 220px;
+}
+
+/* The shared dropdowns and date input fill their parent; these size them inside a toolbar. */
+app-proof-desk .filter-dropdown {
+    width: 180px;
+}
+
+app-proof-desk .filter-dropdown--sm {
+    width: 120px;
+}
+
+app-proof-desk .filter-dropdown--lg {
+    width: 240px;
+}
+
+app-proof-desk .search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+app-proof-desk .search-icon {
+    position: absolute;
+    left: var(--scale-300);
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+
+app-proof-desk .search-wrapper .form-input {
+    padding-left: var(--scale-900);
+}
+
+/* === 5. Upload launcher === */
+app-proof-desk .upload-launcher {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+app-proof-desk .upload-card {
+    position: relative;
+    overflow: hidden;
+    padding: var(--scale-1000) var(--scale-600);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-muted);
+    text-align: center;
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+
+app-proof-desk .upload-launcher.compact .upload-card {
+    padding: var(--scale-400);
+}
+
+app-proof-desk .upload-card:is(:hover, .dragging) {
+    border-color: var(--border-focus);
+    background: var(--interactive-bg-subtle);
+}
+
+app-proof-desk .upload-card input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+app-proof-desk .upload-card h2 {
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+}
+
+app-proof-desk .upload-card p {
+    color: var(--text-secondary);
+}
+
+app-proof-desk .upload-card .selected-filename {
+    color: var(--text-interactive);
+    overflow-wrap: anywhere;
+}
+
+app-proof-desk .drop-icon {
+    margin-bottom: var(--scale-200);
+    font-size: var(--fontsize-heading-h5);
+    color: var(--text-tertiary);
+}
+
+app-proof-desk .upload-card:is(:hover, .dragging) .drop-icon {
+    color: var(--interactive-hover);
+}
+
+/* Above the invisible file input, so their buttons can be clicked. */
+app-proof-desk :is(.staged-batch-bar, .staged-file-list) {
+    position: relative;
+    z-index: 2;
+    margin-top: var(--scale-200);
+}
+
+app-proof-desk .staged-batch-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .staged-file-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .staged-file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-200);
+    max-width: 100%;
+    padding: var(--scale-100) var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+app-proof-desk .staged-file-name {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+app-proof-desk .staged-file-size {
+    color: var(--text-secondary);
+}
+
+app-proof-desk .daily-token-notice {
+    color: var(--text-secondary);
+}
+
+app-proof-desk .daily-token-notice.near {
+    color: var(--status-warning-text);
+}
+
+app-proof-desk .daily-token-notice.reached {
+    color: var(--status-error-text);
+}
+
+app-proof-desk .run-proof-btn {
+    width: 100%;
+}
+
+/* === 6. Running proof: spinner, stages and queue steps === */
+app-proof-desk .spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--scale-600) 0;
+    text-align: center;
+}
+
+/* Same ring as the shared data table's loading state. */
+app-proof-desk .spinner {
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border: 5px solid var(--border-subtle);
+    border-top-color: var(--interactive-default);
+    border-radius: 50%;
+    animation: proof-spin 1s ease-in-out infinite;
+}
+
+app-proof-desk .spinner.dash-live-spinner {
+    width: var(--scale-800);
+    height: var(--scale-800);
+    border-width: 3px;
+}
+
+app-proof-desk .status-text {
+    margin-top: var(--scale-400);
+    font-size: var(--fontsize-body-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+app-proof-desk .launcher-live-status {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+}
+
+app-proof-desk .dash-live-run-info {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+app-proof-desk .dash-live-run-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+app-proof-desk .live-stage-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--scale-200);
+    margin-top: var(--scale-300);
+}
+
+app-proof-desk .live-stage-pills.dash-live-stages {
+    margin-top: 0;
+}
+
+app-proof-desk .stage-pill {
+    padding: 0 var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-full);
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.stage-pill.active, .step-node.active .step-circle) {
+    background: var(--interactive-default);
+    border-color: var(--interactive-default);
+    color: var(--color-white);
+}
+
+app-proof-desk :is(.stage-pill.done, .step-node.done .step-circle) {
+    background: var(--status-success-bg);
+    border-color: var(--status-success-border);
+    color: var(--status-success-text);
+}
+
+app-proof-desk .toptal-stepper {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .step-node {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+app-proof-desk .step-node.active {
+    color: var(--text-interactive);
+}
+
+app-proof-desk .step-node.done {
+    color: var(--status-success-text);
+}
+
+app-proof-desk .step-node.error {
+    color: var(--status-error-text);
+}
+
+app-proof-desk .step-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--scale-600);
+    height: var(--scale-600);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    background: var(--bg-surface);
+}
+
+app-proof-desk .step-node.error .step-circle {
+    background: var(--status-error-bg);
+    border-color: var(--status-error-border);
+    color: var(--status-error-text);
+}
+
+app-proof-desk .step-line {
+    flex: 1;
+    height: 2px;
+    background: var(--border-subtle);
+}
+
+app-proof-desk .step-line.done {
+    background: var(--status-success-border);
+}
+
+/* === 7. Queue and history === */
+app-proof-desk .queue-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+app-proof-desk .queue-section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--scale-300);
+    margin-bottom: var(--scale-300);
+}
+
+app-proof-desk :is(.queue-cards-list, .history-list) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .toptal-queue-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+app-proof-desk .toptal-queue-card.failed-card {
+    border-color: var(--status-error-border);
+}
+
+app-proof-desk :is(.queue-card-top, .queue-history-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .queue-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+}
+
+app-proof-desk .queue-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .history-card-main {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+app-proof-desk .selectable-history-card {
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+
+app-proof-desk .selectable-history-card:hover {
+    background: var(--bg-hover);
+}
+
+app-proof-desk .selectable-history-card.selected-history-card {
+    background: var(--interactive-bg-subtle-selected);
+    border-color: var(--border-focus);
+}
+
+app-proof-desk .modal-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--scale-300);
+    padding: var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-muted);
+}
+
+app-proof-desk .job-health-stalled {
+    color: var(--status-error-text);
+}
+
+app-proof-desk .job-health-normal {
+    color: var(--status-success-text);
+}
+
+/* === 8. Workbench and corrections sheet === */
+app-proof-desk .focused-workspace-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+app-proof-desk .content-area {
+    min-width: 0;
+    min-height: 480px;
+    padding: var(--scale-800);
+}
+
+app-proof-desk .desk-topbar-recent {
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+app-proof-desk .desk-topbar-recent-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .recent-proof-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+app-proof-desk .recent-proof-chip {
+    min-width: 120px;
+    max-width: 200px;
+    padding: var(--scale-100) var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+}
+
+app-proof-desk .recent-proof-chip:hover {
+    background: var(--bg-hover);
+}
+
+app-proof-desk .recent-proof-chip[aria-current="true"] {
+    background: var(--interactive-bg-subtle-selected);
+    border-color: var(--border-focus);
+}
+
+app-proof-desk :is(.recent-proof-title, .recent-proof-detail) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+app-proof-desk :is(.recent-proof-detail, .recent-proofs-empty) {
+    color: var(--text-secondary);
+}
+
+app-proof-desk .sheet-divider {
+    height: 1px;
+    margin: var(--scale-400) 0 var(--scale-600);
+    background: var(--border-subtle);
+}
+
+app-proof-desk .instructions-list {
+    margin: 0 0 var(--scale-600);
+    padding-left: var(--scale-500);
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+    color: var(--text-secondary);
+}
+
+app-proof-desk .instructions-list li {
+    margin-bottom: var(--scale-400);
+}
+
+app-proof-desk .instructions-list strong {
+    color: var(--text-primary);
+}
+
+app-proof-desk .results-header {
+    margin-bottom: var(--scale-600);
+    padding-bottom: var(--scale-400);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+app-proof-desk .header-job-info h2 {
+    overflow-wrap: anywhere;
+}
+
+app-proof-desk .results-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scale-200);
+    margin-top: var(--scale-200);
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.sheet-toolbar, .filter-pills-bar) {
+    margin-top: var(--scale-400);
+}
+
+app-proof-desk .sheet-toolbar progress {
+    width: 6rem;
+    accent-color: var(--interactive-default);
+}
+
+app-proof-desk .summary-pill {
+    line-height: var(--line-height-body-md);
+    cursor: pointer;
+}
+
+app-proof-desk .summary-pill.active {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 1px;
+}
+
+app-proof-desk .copy-feedback:not(:empty) {
+    display: inline-block;
+    margin-top: var(--scale-200);
+    color: var(--status-success-text);
+}
+
+app-proof-desk :is(.table-section, .notes-section) {
+    margin-bottom: var(--scale-600);
+}
+
+app-proof-desk .table-section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    margin-bottom: var(--scale-300);
+}
+
+app-proof-desk .accent-bar {
+    width: 3px;
+    height: var(--scale-400);
+    border-radius: var(--border-radius-sm);
+    background: var(--status-neutral-border);
+}
+
+app-proof-desk .accent-bar.danger {
+    background: var(--status-error-border);
+}
+
+app-proof-desk .accent-bar.warning {
+    background: var(--status-warning-border);
+}
+
+app-proof-desk .accent-bar.info {
+    background: var(--status-info-border);
+}
+
+app-proof-desk .accent-bar.success {
+    background: var(--status-success-border);
+}
+
+/* Same look as the customer jobs table (customer-jobs-page.component.css). */
+app-proof-desk .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+app-proof-desk :is(.corrections-table, .person-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fontsize-body-sm);
+}
+
+app-proof-desk :is(.corrections-table, .person-table) th {
+    height: 48px;
+    padding: 0 var(--scale-200);
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-muted);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-align: left;
+    white-space: nowrap;
+}
+
+app-proof-desk :is(.corrections-table, .person-table) td {
+    height: 48px;
+    padding: var(--scale-200);
+    border-bottom: 1px solid var(--border-subtle);
+    overflow-wrap: break-word;
+}
+
+app-proof-desk :is(.corrections-table, .person-table) tbody tr:last-child td {
+    border-bottom: none;
+}
+
+app-proof-desk :is(.corrections-table, .person-table) tbody tr:hover td {
+    background: var(--bg-muted);
+}
+
+app-proof-desk :is(.corrections-table, .person-table) :is(th, td):first-child {
+    padding-left: var(--scale-400);
+}
+
+app-proof-desk :is(.corrections-table, .person-table) :is(th, td):last-child {
+    padding-right: var(--scale-400);
+}
+
+app-proof-desk .person-table td > * + .pill {
+    margin-left: var(--scale-200);
+}
+
+app-proof-desk .corrections-table {
+    min-width: 760px;
+    table-layout: fixed;
+}
+
+app-proof-desk .corrections-table td {
+    padding-block: var(--scale-300);
+    vertical-align: top;
+}
+
+app-proof-desk .corrections-table :is(.col-check, .col-num, .col-copy) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+app-proof-desk .col-check {
+    width: 60px;
+}
+
+app-proof-desk .col-num {
+    width: 32px;
+    font-weight: var(--font-weight-bold);
+}
+
+app-proof-desk .col-where {
+    width: 14%;
+}
+
+app-proof-desk :is(.col-problem, .col-correction) {
+    width: 17%;
+}
+
+app-proof-desk .col-copy {
+    width: 92px;
+}
+
+app-proof-desk .corrections-table tr.row-resolved :is(.col-where, .col-problem, .col-correction, .col-why) {
+    opacity: 0.55;
+}
+
+/* Set from TypeScript while moving through the sheet with the keyboard. */
+app-proof-desk .corrections-table tbody tr.shortcut-active-row td {
+    background: var(--interactive-bg-subtle);
+}
+
+app-proof-desk .corrections-table tbody tr.shortcut-active-row td.shortcut-active-cell {
+    background: var(--interactive-bg-subtle-selected);
+    box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+/* Done is green and Hallucinated red; Send to Client keeps the shared checkbox teal. */
+app-proof-desk .team-checkbox {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+}
+
+app-proof-desk .team-checkbox.check-done {
+    accent-color: var(--status-success-border);
+}
+
+app-proof-desk .team-checkbox.check-hallucinated {
+    accent-color: var(--interactive-danger);
+}
+
+app-proof-desk .copyable-snippet {
+    width: 100%;
+    padding: 0 var(--scale-100);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    text-align: left;
+    overflow-wrap: break-word;
+    cursor: pointer;
+}
+
+app-proof-desk .copyable-snippet:hover {
+    border-color: var(--border-focus);
+    background: var(--interactive-bg-subtle);
+}
+
+app-proof-desk .problem-quote {
+    color: var(--status-error-text);
+}
+
+app-proof-desk .correction-quote {
+    font-weight: var(--font-weight-semibold);
+    color: var(--status-success-text);
+}
+
+app-proof-desk .copied-tag {
+    font-family: var(--font-family-primary);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    color: var(--status-success-text);
+}
+
+app-proof-desk :is(.bullet-list-card, .verified-terms-box, pre) {
+    margin: 0;
+    padding: var(--scale-300) var(--scale-400);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-muted);
+    overflow-wrap: anywhere;
+}
+
+app-proof-desk .bullet-list-card {
+    padding-left: var(--scale-800);
+}
+
+app-proof-desk pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+app-proof-desk .raw-dump {
+    margin-top: var(--scale-800);
+    padding-top: var(--scale-400);
+    border-top: 1px dashed var(--border-subtle);
+}
+
+app-proof-desk .raw-dump-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--scale-300);
+}
+
+/* === 9. Dashboards === */
+app-proof-desk :is(.user-dashboard, .admin-dashboard) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+app-proof-desk .user-dash-top-grid {
+    display: grid;
+    grid-template-columns: minmax(310px, 380px) minmax(0, 1fr);
+    gap: var(--scale-400);
+}
+
+app-proof-desk .user-telemetry-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+    min-width: 0;
+}
+
+app-proof-desk .kpi-grid.user-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+app-proof-desk .user-charts-grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
+    gap: var(--scale-400);
+}
+
+app-proof-desk :is(.user-activity-panel .panel-header, .my-proofs-header, .daily-proof-header) {
+    flex-wrap: wrap;
+}
+
+app-proof-desk .dashboard-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--scale-400);
+}
+
+app-proof-desk :is(.mini-progress-track, .token-compare-track) {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--border-radius-full);
+    background: var(--border-tertiary);
+}
+
+app-proof-desk .mini-progress-track {
+    min-width: 60px;
+}
+
+app-proof-desk .person-table .mini-progress-track {
+    max-width: 240px;
+}
+
+app-proof-desk :is(.mini-progress-fill, .token-compare-fill) {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--interactive-default);
+}
+
+app-proof-desk .mini-progress-fill.breakdown-danger {
+    background: var(--status-error-border);
+}
+
+app-proof-desk .mini-progress-fill.breakdown-warning {
+    background: var(--status-warning-border);
+}
+
+app-proof-desk :is(.user-kpi-track, .token-compare-bar) {
+    margin-top: var(--scale-200);
+}
+
+app-proof-desk .token-compare-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--scale-200);
+    margin-top: var(--scale-100);
+    font-size: var(--fontsize-label);
+    color: var(--text-secondary);
+}
+
+app-proof-desk .my-proof-progress-cell {
+    min-width: 140px;
+}
+
+app-proof-desk .person-bar-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .user-suspended-row td {
+    opacity: 0.55;
+}
+
+app-proof-desk .activity-svg-chart {
+    display: block;
+    width: 100%;
+    height: 175px;
+    overflow: visible;
+}
+
+app-proof-desk .svg-grid-line {
+    stroke: var(--border-tertiary);
+    stroke-dasharray: 3 3;
+}
+
+app-proof-desk .svg-axis-line {
+    stroke: var(--border-default);
+}
+
+app-proof-desk .svg-axis-label {
+    fill: var(--text-secondary);
+    font-size: var(--fontsize-label);
+}
+
+app-proof-desk .svg-bar-count {
+    fill: var(--text-primary);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+}
+
+app-proof-desk .svg-activity-bar {
+    fill: var(--interactive-default);
+    transition: fill var(--duration-fast);
+}
+
+app-proof-desk .svg-bar-group:hover .svg-activity-bar {
+    fill: var(--interactive-hover);
+}
+
+app-proof-desk .bar-chart-container {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--scale-300);
+    min-height: 9rem;
+    padding-bottom: var(--scale-200);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+app-proof-desk .bar-col {
+    flex: 0 0 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--scale-100);
+}
+
+app-proof-desk .bar-fill {
+    width: 36px;
+    border-radius: var(--border-radius-sm) var(--border-radius-sm) 0 0;
+    background: var(--interactive-default);
+}
+
+app-proof-desk .bar-label {
+    font-size: var(--fontsize-label);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+app-proof-desk .processing-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .attention-group + .attention-group {
+    margin-top: var(--scale-400);
+}
+
+app-proof-desk .attention-group h4 {
+    margin-bottom: var(--scale-200);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+}
+
+app-proof-desk :is(.attention-list, .issue-breakdown) {
+    display: grid;
+    gap: var(--scale-200);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+app-proof-desk .attention-list {
+    max-height: 13rem;
+    overflow-y: auto;
+}
+
+app-proof-desk :is(.attention-proof, .attention-job) {
+    padding: var(--scale-200) var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+}
+
+app-proof-desk .attention-proof {
+    display: grid;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+
+app-proof-desk .attention-proof:hover {
+    background: var(--bg-hover);
+}
+
+app-proof-desk .attention-proof span {
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.attention-job, .issue-breakdown-label) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-200);
+}
+
+app-proof-desk :is(.sync-dot, .unread-changelog-dot) {
+    width: var(--scale-200);
+    height: var(--scale-200);
+    border-radius: 50%;
+    background: var(--status-neutral-border);
+}
+
+app-proof-desk .sync-dot.live {
+    background: var(--status-success-border);
+}
+
+app-proof-desk .unread-changelog-dot {
+    background: var(--accent-default);
+}
+
+app-proof-desk .shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-400);
+}
+
+/* === 10. Admin settings === */
+app-proof-desk .dev-settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+}
+
+app-proof-desk .dev-setting-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-600);
+    padding: var(--scale-400);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+}
+
+app-proof-desk .dev-setting-card.featured {
+    border-color: var(--border-focus);
+    background: var(--interactive-bg-subtle);
+}
+
+app-proof-desk .dev-setting-info p {
+    max-width: 640px;
+    color: var(--text-secondary);
+}
+
+app-proof-desk :is(.dev-setting-title-row, .dev-endpoint-controls) {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+/* === 11. Back to top === */
+app-proof-desk .back-to-top-btn {
+    position: fixed;
+    right: var(--scale-600);
+    bottom: var(--scale-600);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--scale-1000);
+    height: var(--scale-1000);
+    border: none;
+    border-radius: var(--border-radius-full);
+    background: var(--interactive-default);
+    color: var(--color-white);
+    cursor: pointer;
+}
+
+/* Sit beside the proof status window (app-proof-job-window, 360px wide) instead of behind it. */
+body:has(.proof-jobs) app-proof-desk .back-to-top-btn {
+    right: calc(360px + 2 * var(--scale-600));
+}
+
+app-proof-desk .back-to-top-btn:hover {
+    background: var(--interactive-hover);
+}
+
+@keyframes proof-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    app-proof-desk .spinner {
+        animation: none;
+    }
+}
+
+/* === 12. Narrow windows === */
+@media (max-width: 1280px) {
+    app-proof-desk .user-dash-top-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1024px) {
+    app-proof-desk .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    app-proof-desk .dev-setting-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    app-proof-desk :is(.dev-endpoint-controls, .toptal-stepper) {
+        flex-wrap: wrap;
+    }
+
+    app-proof-desk .user-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    app-proof-desk :is(.kpi-grid, .kpi-grid.user-kpi-grid, .modal-meta-grid) {
+        grid-template-columns: 1fr;
+    }
+
+    app-proof-desk .content-area {
+        padding: var(--scale-400);
+    }
+
+    app-proof-desk :is(.my-proofs-search, .filter-dropdown) {
+        width: 100%;
+    }
+}
