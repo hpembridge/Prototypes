@@ -13,7 +13,7 @@
                         interior board sheet, production art)
 
    Sections: helpers · library · state · linking · hardware · editor
-   render · derived render · spec view · outputs · artwork · save ·
+   render · derived render · size editor · outputs · artwork · save ·
    drawer · events · embed · init
    ================================================================== */
 (function () {
@@ -147,6 +147,7 @@
     return from ? structuredClone(from) : {
       core: 'davey', coreLinked: true, revealIn: 0.5, revealLinked: true,
       interior: 'liner',
+      width: '',   // typed panel width; blank = calculated (cover-geometry.js)
     };
   }
 
@@ -179,6 +180,7 @@
     return {
       id: newId(), name: '', product: 'menu-cover', gatefold: false,
       panels: [newPanel(), newPanel()],
+      height: '',   // typed height; blank = calculated
       revealEdges: [],
       features: [],
       bindings: [],
@@ -209,8 +211,30 @@
   const bindingById = (option, id) => option.bindings.find(b => b.id === id);
   const interiorBoards = option => option.bindings.find(b => b.type === 'interiorBoards');
 
+  // Gatefold: linked insert widths and H offsets keep the flaps at half
+  // the center (G.GATEFOLD_WEIGHT); every other linked value is the same
+  const weightOf = (option, i, key) => (option.gatefold && (key === 'w' || key === 'hOff') ? G.GATEFOLD_WEIGHT[i] : 1);
+  const scaled = (value, by) => (value === '' ? '' : Number((value * by).toFixed(4)));
+
+  // on: flap inserts halve and the center's H offset doubles; off: back again
+  function scaleForGatefold(b, on) {
+    const by = on ? 2 : 0.5;
+    b.rows.forEach((row, i) => {
+      if (i === 1) { if (row.linked.hOff) row.hOff = scaled(row.hOff, by); }
+      else if (row.linked.w) row.w = scaled(row.w, 1 / by);
+    });
+    b.carriers.forEach(c => { if (c.panel !== 1) c.w = scaled(c.w, 1 / by); });
+  }
+
+  function setGatefold(option, on) {
+    if (option.gatefold === on) return;
+    option.gatefold = on;
+    option.bindings.forEach(b => scaleForGatefold(b, on));
+  }
+
   function setPanelCount(option, n) {
-    while (option.panels.length < n) option.panels.push(newPanel(option.panels[option.panels.length - 1]));
+    if (n !== 3) setGatefold(option, false);
+    while (option.panels.length < n) option.panels.push({ ...newPanel(option.panels[option.panels.length - 1]), width: '' });
     option.panels.length = n;
     option.bindings.forEach(b => {
       while (b.rows.length < n) b.rows.push(newRow(b.type, b.rows[b.rows.length - 1]));
@@ -218,7 +242,6 @@
       b.carriers = b.carriers.filter(c => c.panel < n);
     });
     option.features.forEach(f => { f.panels = f.panels.filter(i => i < n); });
-    if (n !== 3) option.gatefold = false;
   }
 
   // Interior features: { id, name, panels: [panel index…] }
@@ -263,18 +286,20 @@
   }
 
   // Binding rows keep their link flags per field
-  function setRowField(binding, i, key, value) {
+  function setRowField(option, binding, i, key, value) {
     const rows = binding.rows;
     rows[i][key] = value;
-    if (rows[i].linked && rows[i].linked[key]) rows.forEach((r, j) => { if (j !== i && r.linked[key]) r[key] = value; });
+    if (rows[i].linked && rows[i].linked[key]) rows.forEach((r, j) => {
+      if (j !== i && r.linked[key]) r[key] = scaled(value, weightOf(option, j, key) / weightOf(option, i, key));
+    });
   }
 
-  function toggleRowLink(binding, i, key) {
+  function toggleRowLink(option, binding, i, key) {
     const row = binding.rows[i];
     row.linked[key] = !row.linked[key];
     if (row.linked[key]) {
-      const other = binding.rows.find((r, j) => j !== i && r.linked[key]);
-      if (other) row[key] = other[key];
+      const j = binding.rows.findIndex((r, k) => k !== i && r.linked[key]);
+      if (j >= 0) row[key] = scaled(binding.rows[j][key], weightOf(option, i, key) / weightOf(option, j, key));
     }
   }
 
@@ -306,11 +331,11 @@
     if (!used.length) out.push('Give at least one panel an insert size.');
     const labels = labelsOf(option);
     bindingParts(b).forEach(p => {
-      if (!p.part) { if (p.spec && p.color) out.push('No part number for ' + [p.category, p.spec, p.color].join(' · ') + '.'); return; }
-      if (!p.part.stocked) out.push(p.part.partNumber + ': ' + (p.part.note || 'not stocked in-house.'));
+      if (!p.part) { if (p.spec && p.color) out.push([p.category, p.spec, p.color].join(' · ') + ' isn’t in the hardware list.'); return; }
+      if (!p.part.stocked) out.push(capital(p.part.customer) + ': ' + (p.part.note || 'not stocked in-house.'));
       used.forEach(({ r, i }) => {
-        if (p.part.capacity && num(r.count) > p.part.capacity) out.push(labels[i] + ': ' + p.part.partNumber + ' holds about ' + p.part.capacity + ' inserts.');
-        if (p.part.fits && Math.abs(p.part.fits - num(r.h)) > 0.01) out.push(labels[i] + ': ' + p.part.partNumber + ' is made for ' + plain(p.part.fits) + '" inserts.');
+        if (p.part.capacity && num(r.count) > p.part.capacity) out.push(labels[i] + ': ' + p.part.customer + ' holds about ' + p.part.capacity + ' inserts.');
+        if (p.part.fits && Math.abs(p.part.fits - num(r.h)) > 0.01) out.push(labels[i] + ': ' + p.part.customer + ' is made for ' + plain(p.part.fits) + '" inserts.');
       });
     });
     if (b.type === 'interiorBoards' && b.boardType === 'Wrapped Board' && !b.boardWrap) out.push('Wrapped Board needs a board wrap.');
@@ -328,6 +353,7 @@
     // Job
     const job = $('[data-job-form]');
     Proto.fillInputs(job, state);
+    Proto.fillInputs($('[data-proof-settings]'), state);
 
     // Option-level inputs
     $$('[data-opt-input]').forEach(el => {
@@ -349,7 +375,6 @@
     renderBindings(option);
     renderMaterials(option);
     renderDecoration(option);
-    renderImages(option);
     renderDerived();
   }
 
@@ -419,7 +444,6 @@
       const flags = {
         isBoards: b.type === 'interiorBoards', isOther: b.type === 'other', isCord: b.type === 'cord',
         hasHardware: !!t.hardware, hasSpec: !!hw.spec,
-        hasParts: b.type === 'interiorBoards' || !!t.hardware,
       };
       $$('[data-show-binding]', card).forEach(el => Proto.show(el, flags[el.dataset.showBinding]));
       const hold = b.heldBy === 'corners' ? 'Corner' : 'Tab';
@@ -473,7 +497,7 @@
     listInto($('[data-list="decoration"]'), option.decoration, (card, d) => {
       card.dataset.id = d.id;
       setFields(card, { title: decorTitle(option, d), infoLabel: d.type === 'colorprint' ? 'Information' : 'Description' });
-      fillSelect($('[data-decor-input="artwork"]', card), [{ name: art.length ? 'Pick an artwork layer' : 'Add artwork on the Artwork tab', value: '' }, ...art], d.artwork);
+      fillSelect($('[data-decor-input="artwork"]', card), [{ name: art.length ? 'Pick an artwork layer' : 'Add artwork on the preview', value: '' }, ...art], d.artwork);
       fillSelect($('[data-decor-input="material"]', card), [{ name: 'Pick a material', value: '' }, ...mats], d.material);
       $$('[data-decor-input]', card).forEach(el => { if (el.tagName !== 'SELECT' || el.dataset.decorInput === 'dieType') el.value = d[el.dataset.decorInput] || ''; });
       $$('[data-seg-decor]', card).forEach(btn => segActive(btn, d[btn.dataset.segDecor] === btn.dataset.value));
@@ -483,14 +507,6 @@
         const [key, value] = el.dataset.decorWhen.split('=');
         Proto.show(el, value ? d[key] === value : !!d[key]);
       });
-    });
-  }
-
-  function renderImages(option) {
-    listInto($('[data-list="images"]'), option.images, (row, img, i) => {
-      row.dataset.index = i;
-      $('[data-image-thumb]', row).src = img.url;
-      $('[data-image-input="label"]', row).value = img.label;
     });
   }
 
@@ -505,55 +521,32 @@
   function renderDerived() {
     const option = current();
     const geo = G.compute(option);
-    const named = option.materials.filter(m => m.name);
     const flags = {
-      'job.nonStandard': state.job.nonStandard,
-      isCheckPresenter: option.product === 'check-presenter',
-      hasImages: !!option.images.length, noImages: !option.images.length,
-      hasNotes: !!state.job.notes, noNotes: !state.job.notes,
-      hasMaterials: !!named.length, noMaterials: !named.length,
-      hasBindings: !!option.bindings.length, noBindings: !option.bindings.length,
-      hasDecoration: !!option.decoration.length, noDecoration: !option.decoration.length,
+      isGatefold: option.gatefold, noBindings: !option.bindings.length,
+      noDecoration: !option.decoration.length,
       hasWoodshop: option.panels.some(p => p.core === 'woodshop'),
       noWoodshop: !option.panels.some(p => p.core === 'woodshop'),
     };
     $$('[data-show]').forEach(el => Proto.show(el, flags[el.dataset.show]));
-    setFields($('.mcs-header'), { libraryStatus: lib.status, saveLabel: SAVE_SETS[state.job.stage].label });
+    setFields($('.mcs-preview__bar'), { saveLabel: SAVE_SETS[state.job.stage].label });
+    setFields($('[data-mcs-tab-panel="materials"]'), { libraryStatus: lib.status });
 
-    renderView(option, geo);
     renderRail();
 
     // Construction panel
-    setFields($('[data-mcs-tab-panel="construction"]'), {
-      'geo.flat': G.formatSize(geo.flatW, geo.flatH),
-    });
-    $$('[data-panel-card]').forEach(card => {
-      const gp = geo.panels[Number(card.dataset.index)];
-      if (gp) setFields(card, { boardSize: gp.boardW ? 'Board ' + G.formatSize(gp.boardW, geo.boardH) : 'No size yet' });
-    });
+    renderSizeEditor(option, geo);
     listInto($('[data-list="warnings"]'), geo.warnings.map(text => ({ text })));
 
-    // Binding cards: part numbers + checks
+    // Binding cards: checks
     $$('[data-binding-card]').forEach(card => {
       const b = bindingById(option, card.dataset.id);
       if (!b) return;
-      listInto($('[data-list="parts"]', card), bindingParts(b).map(p => ({ text: p.part ? p.part.partNumber : 'No part yet' })));
       listInto($('[data-list="bindingWarnings"]', card), bindingWarnings(option, b).map(text => ({ text })));
     });
 
-    // Artwork
-    const scale = proofScale(option);
-    $$('[data-list="images"] .mcs-image-row').forEach(row => {
-      const img = option.images[Number(row.dataset.index)];
-      setFields(row, {
-        detail: img.name + ' · ' + plainSize(img.widthIn, img.heightIn) + ' in' + (scale ? ' · shown at ' + scale + '%' : ''),
-        warning: (img.warnings || []).join(' '),
-      });
-    });
-    setFields($('[data-mcs-tab-panel="artwork"]'), { scaleNote: scale ? 'All images shown at ' + scale + '%' : '' });
-
+    // Proof settings (on the preview)
     const c = inkFor(state.job.pageColor);
-    setFields($('[data-mcs-tab-panel="artwork"]'), {
+    setFields($('[data-proof-settings]'), {
       contrastNote: c.ratio < 7 ? 'Contrast ' + c.ratio.toFixed(1) + ':1. Footer text is small; aim for 7:1.' : 'Text prints ' + c.ink + '.',
     });
 
@@ -566,7 +559,62 @@
     $$(selector).forEach(el => { if (el !== document.activeElement) el.value = valueOf(el); });
   }
 
-  /* ── SpecView (read-only) ─────────────────────────────────────────── */
+  /* ── SizeEditor: the drawing with editable widths and height ─────── */
+
+  const inchValue = n => (n ? String(Number(n.toFixed(4))) : '');
+
+  function renderSizeEditor(option, geo) {
+    const canvas = $('[data-size-drawing]');
+    if (!canvas.clientWidth) return;   // tab hidden; drawn when it shows
+    const { drawing, panelWidths, gapWidth } = buildEditorDrawing(option, geo, canvas.clientWidth);
+    canvas.replaceChildren(drawing);
+
+    const row = $('[data-list="panelWidths"]');
+    row.style.setProperty('--gap-w', gapWidth + 'px');   // dynamic value
+    // Rebuild the fields only when the panel count changes, so focus survives
+    if ($$('[data-size-field]', row).length !== geo.panels.length) {
+      listInto(row, geo.panels, (field, gp, i) => {
+        field.dataset.index = i;
+        $('input', field).id = 'mcs-size-width-' + i;
+        $('label', field).htmlFor = 'mcs-size-width-' + i;
+      });
+    }
+    $$('[data-size-field]', row).forEach((field, i) => {
+      const gp = geo.panels[i];
+      field.style.setProperty('--panel-w', panelWidths[i] + 'px');   // dynamic value
+      setFields(field, { label: gp.label });
+      $('input', field).setAttribute('aria-label', gp.label + ' width');
+      fillSizeField(field, { value: gp.boardW, calc: gp.calcW, typed: !!gp.typedW, invalid: gp.tooNarrow });
+    });
+    fillSizeField($('[data-size-field="height"]'), { value: geo.boardH, calc: geo.calcH, typed: geo.typedH, invalid: geo.tooShort });
+  }
+
+  function fillSizeField(field, { value, calc, typed, invalid }) {
+    const input = $('input', field);
+    if (input !== document.activeElement) input.value = inchValue(value);
+    input.classList.toggle('is-invalid', invalid);
+    input.setAttribute('aria-invalid', String(invalid));
+    const reset = $('[data-action="reset-size"]', field);
+    reset.textContent = calc ? 'Reset to ' + fmt(calc) : 'Clear';
+    reset.classList.toggle('is-off', !typed);   // keeps its space, so nothing jumps
+  }
+
+  // A size field's value: panel width or option height. Blank = calculated.
+  function setSize(option, field, value) {
+    if (field.dataset.sizeField === 'height') option.height = value;
+    else option.panels[Number(field.dataset.index)].width = value;
+  }
+
+  // Everything still to check on an option, for the rail
+  function optionChecks(option) {
+    return [
+      ...G.compute(option).warnings,
+      ...option.bindings.flatMap(b => bindingWarnings(option, b).map(t => G.bindingType(b.type).label + ': ' + t)),
+      ...option.materials.filter(m => m.name && !resolveMaterial(m.name).material).map(m => m.name + ' isn’t in the material library.'),
+      ...option.decoration.filter(d => !d.material).map(d => decorTitle(option, d) + ': pick a material.'),
+      ...option.decoration.filter(d => !artworkName(option, d)).map(d => decorTitle(option, d) + ': pick an artwork layer.'),
+    ];
+  }
 
   const PRODUCTS = { 'menu-cover': 'Menu cover', 'check-presenter': 'Check presenter', other: 'Other' };
 
@@ -578,91 +626,9 @@
     return parts.join(sep || ' + ');
   }
 
-  function renderView(option, geo) {
-    const view = $('[data-spec-view]');
-    const scale = proofScale(option);
-    const labels = labelsOf(option);
-
-    setFields(view, {
-      'option.title': 'Option ' + (state.selected + 1) + (option.name ? ' · ' + option.name : ''),
-      'option.summary': state.options.length > 1 ? (state.selected + 1) + ' of ' + state.options.length + ' options' : 'Only option',
-      'c.panels': option.panels.length + (geo.gatefold ? ', gatefold' : ''),
-      'c.gap': option.panels.length > 1 ? fmt(geo.gap) : '—',
-      'c.flat': G.formatSize(geo.flatW, geo.flatH),
-      'art.page': option.orientation === 'portrait' ? '11 × 17' : '17 × 11',
-      'art.layout': (option.layout === 'column' ? 'Stacked' : 'Side by side') + (scale ? ', shown at ' + scale + '%' : ''),
-    });
-    listInto($('[data-list="viewWarnings"]', view), geo.warnings.map(text => ({ text })));
-
-    listInto($('[data-list="viewPanels"]', view), geo.panels.map((gp, i) => ({ gp, p: option.panels[i], i })), (sec, { gp, p, i }) => {
-      setFields(sec, { label: gp.label, board: gp.boardW ? 'Board ' + G.formatSize(gp.boardW, geo.boardH) : 'No size yet' });
-      const core = (G.CORES.find(c => c.key === p.core) || {}).label;
-      const boards = gp.binding && gp.binding.type === 'interiorBoards';
-      const tiles = [
-        { label: 'Core', value: core + (p.core === 'woodshop' ? ', ' + fmt(num(p.revealIn)) + ' reveal' : '') },
-        { label: 'Interior', value: boards ? 'Interior board, ' + gp.binding.heldBy : (G.INTERIORS.find(x => x.key === p.interior) || {}).label },
-        { label: 'Binding', value: gp.binding ? G.bindingType(gp.binding.type).label : 'None' },
-        { label: 'Inserts', value: insertText(gp) },
-      ];
-      if (gp.binding) tiles.push({ label: 'Offsets H × V', value: fmt(gp.offsets.h) + ' × ' + fmt(gp.offsets.v) + (gp.gatefoldAdd ? ', +' + fmt(gp.gatefoldAdd) + ' gatefold' : '') });
-      if (panelFeatures(option, i).length) tiles.push({ label: 'Features', value: panelFeatures(option, i).join(', ') });
-      listInto($('[data-list="tiles"]', sec), tiles);
-    });
-
-    const rowTpl = $('#tpl-spec-row');
-    const rowList = (key, items) => {
-      const list = $('[data-list="' + key + '"]', view);
-      list._template = rowTpl;
-      listInto(list, items);
-    };
-
-    rowList('viewBindings', option.bindings.map(b => {
-      const t = G.bindingType(b.type);
-      const parts = bindingParts(b);
-      const panels = b.rows.map((r, i) => (G.rowInUse(r) ? labels[i] : null)).filter(Boolean);
-      const detail = b.type === 'interiorBoards'
-        ? [capital(b.heldBy) + ': ' + (b.holdSize || '—') + ', ' + (b.holdWrap || '—'), b.boardType + (b.boardType === 'Wrapped Board' ? ' (' + (b.boardWrap || 'no wrap') + ')' : '')]
-        : b.type === 'other' ? [b.description || 'No description'] : parts.map(p => [p.spec, p.color].filter(Boolean).join(', '));
-      return {
-        lead: parts.map(p => (p.part ? p.part.partNumber : '—')).join(' ') || '',
-        main: t.label + (panels.length ? ' · ' + panels.join(', ') : ''),
-        sub: detail.filter(Boolean).join(' · '),
-        flag: bindingWarnings(option, b).length ? 'Check' : '',
-      };
-    }));
-
-    const counts = { ext: 0, int: 0 };
-    rowList('viewMaterials', option.materials.filter(m => m.name).map(m => {
-      const r = resolveMaterial(m.name);
-      counts[m.side]++;
-      return {
-        lead: (m.side === 'ext' ? 'Ext ' : 'Int ') + counts[m.side],
-        main: (m.fn ? m.fn + ': ' : '') + r.customer,
-        sub: 'Sheet: ' + r.internal,
-        flag: r.material ? '' : 'Not in library',
-      };
-    }));
-
-    const mats = materialChoices(option);
-    rowList('viewDecoration', option.decoration.map(d => {
-      const m = (mats.find(x => x.value === d.material) || {}).name || '';
-      const art = artworkName(option, d);
-      return {
-        lead: m.split(' — ')[0] || '—',
-        main: decorTitle(option, d) + (art ? ' (' + art + ')' : ''),
-        sub: [m.split(' — ')[1], decorDetails(d)].filter(Boolean).join(' · ') || 'No details yet',
-        flag: !d.material ? 'Pick a material' : !art ? 'Pick an artwork layer' : '',
-      };
-    }));
-
-    listInto($('[data-list="viewImages"]', view), option.images.map(img => ({
-      label: img.label, detail: plainSize(img.widthIn, img.heightIn) + ' in',
-    })), (fig, item, i) => { $('[data-view-img]', fig).src = option.images[i].url; });
-  }
-
   /* ── Decoration (as in the MCS) ──────────────────────────────────
      Types and their fields follow the MCS; each one sits on an
-     artwork layer (an image on the Artwork tab). */
+     artwork layer (an image on the proof). */
   const DECOR_TYPES = {
     deboss: 'Deboss', emboss: 'Emboss', diecut: 'Diecut Window',
     laser: 'Laser-Cut / Engrave', colorprint: 'Color Print', other: 'Other',
@@ -698,7 +664,7 @@
     return ['Interior', ...lib.labels].find(l => !used.includes(l.toLowerCase())) || 'Label ' + (extrasOf(image).length + 2);
   }
 
-  // One line of the type's details, for the spec view, proof and sheet
+  // One line of the type's details, for the construction sheet
   function decorDetails(d) {
     const die = d.die ? d.die + ' die' + (d.die === 'Existing' && d.dieJob ? ' (job ' + d.dieJob + ')' : '') : '';
     const bits = {
@@ -725,12 +691,14 @@
     listInto(container, state.options, (item, option, i) => {
       item.dataset.index = i;
       item.classList.toggle('active', i === state.selected);
-      const geo = G.compute(option);
       setFields(item, {
         title: 'Option ' + (i + 1) + (option.name ? ' · ' + option.name : ''),
-        summary: option.panels.length + (option.gatefold ? ' panel gatefold' : ' panel') + ' · ' + G.formatSize(geo.flatW, geo.flatH),
+        summary: option.gatefold ? '3 panel gatefold' : option.panels.length + (option.panels.length === 1 ? ' panel' : ' panels'),
       });
-      $('[data-option-drawing]', item).replaceChildren(buildDrawing(option));
+      const checks = optionChecks(option);
+      const pill = $('[data-option-checks]', item);
+      pill.textContent = checks.length ? checks.length + ' to check' : '';
+      pill.title = checks.join('\n');
     });
     setFields($('.mcs-rail__header'), { optionCount: state.options.length });
   }
@@ -792,28 +760,70 @@
     return n;
   }
 
+  // The construction sheet's drawing: 72 units per inch, panel sizes labelled.
+  // No overall width: creative doesn't set the spine, so it may not be right.
   function buildDrawing(option) {
     const root = cloneTemplate('tpl-drawing');
     const geo = G.compute(option);
-    const P = v => v * DRAW_PX_PER_IN;
-    const M = { top: 56, right: 24, bottom: 56, left: 64 };
-    const W = Math.max(P(geo.flatW), P(10));
-    const H = Math.max(P(geo.flatH), P(6));
+    const M = { top: 24, right: 24, bottom: 56, left: 64 };
+    const W = Math.max(geo.flatW, 10) * DRAW_PX_PER_IN;
+    const H = Math.max(geo.flatH, 6) * DRAW_PX_PER_IN;
     root.setAttribute('viewBox', '0 0 ' + (W + M.left + M.right) + ' ' + (H + M.top + M.bottom));
     $('[data-origin]', root).setAttribute('transform', 'translate(' + M.left + ' ' + M.top + ')');
-    const L = k => $('[data-layer="' + k + '"]', root);
-    if (!geo.flatW) {
-      L('labels').append(svg('text', 'cover-drawing__label', { x: 0, y: 20 }, 'Add a binding with an insert size to draw the cover.'));
+    if (!geo.flatW || !geo.flatH) {
+      $('[data-layer="labels"]', root).append(svg('text', 'cover-drawing__label', { x: 0, y: 20 }, 'No panel sizes yet.'));
       return root;
     }
+    const boardH = geo.boardH * DRAW_PX_PER_IN;
+    drawCover(root, option, geo, DRAW_PX_PER_IN);
+    const dims = $('[data-layer="dimensions"]', root);
+    geo.panels.forEach(gp => dimension(dims, 'h', gp.x * DRAW_PX_PER_IN, boardH + 18, gp.boardW * DRAW_PX_PER_IN, fmt(gp.boardW)));
+    dimension(dims, 'v', -28, 0, boardH, fmt(geo.flatH));
+    return root;
+  }
+
+  // The size editor's drawing: drawn at screen size so its text stays
+  // readable. The width and height labels are the fields around it.
+  // A panel with no size yet draws as a dashed 8.5 × 11 stand-in.
+  const EDITOR_MAX_HEIGHT = 260;   // .mcs-size-editor's min-height goes with this
+  const EDITOR_MIN_PANEL = 84;   // room for a field under each panel; wider covers scroll
+  function buildEditorDrawing(option, geo, width) {
+    const root = cloneTemplate('tpl-drawing');
+    const M = { top: 2, right: 2, bottom: 18, left: 20 };
+    const n = geo.panels.length;
+    const boardH = geo.boardH || 11;
+    let x = 0;
+    const panels = geo.panels.map(gp => {
+      const p = { ...gp, boardW: gp.boardW || 8.5, x, unsized: !gp.boardW || !geo.boardH };
+      x += p.boardW + geo.gap;
+      return p;
+    });
+    const flatW = x - geo.gap;
+    const room = Math.max(width, n * EDITOR_MIN_PANEL) - M.left - M.right;
+    const perIn = Math.min(room / flatW, EDITOR_MAX_HEIGHT / boardH);
+    const W = flatW * perIn, H = boardH * perIn;
+    root.setAttribute('width', W + M.left + M.right);
+    root.setAttribute('height', H + M.top + M.bottom);
+    $('[data-origin]', root).setAttribute('transform', 'translate(' + M.left + ' ' + M.top + ')');
+    drawCover(root, option, { ...geo, panels, boardH }, perIn, { panelLabels: false });
+    const dims = $('[data-layer="dimensions"]', root);
+    panels.forEach(p => dimension(dims, 'h', p.x * perIn, H + 10, p.boardW * perIn, ''));
+    dimension(dims, 'v', -10, 0, H, '');
+    return { drawing: root, panelWidths: panels.map(p => p.boardW * perIn), gapWidth: geo.gap * perIn };
+  }
+
+  // Boards, reveal, spine and what's inside each panel, at perIn units per inch
+  function drawCover(root, option, geo, perIn, { panelLabels = true } = {}) {
+    const P = v => v * perIn;
+    const L = k => $('[data-layer="' + k + '"]', root);
     const boardH = P(geo.boardH);
 
     geo.panels.forEach((gp, i) => {
       const p = option.panels[i];
       const x = P(gp.x);
       const w = P(gp.boardW);
-      L('boards').append(svg('rect', 'cover-drawing__board', { x, y: 0, width: w, height: boardH }));
-      L('labels').append(svg('text', 'cover-drawing__label', { x: x + w / 2, y: 16, 'text-anchor': 'middle' }, gp.label.toUpperCase()));
+      L('boards').append(svg('rect', 'cover-drawing__board' + (gp.unsized ? ' cover-drawing__board--unsized' : ''), { x, y: 0, width: w, height: boardH }));
+      if (panelLabels) L('labels').append(svg('text', 'cover-drawing__label', { x: x + w / 2, y: 16, 'text-anchor': 'middle' }, gp.label.toUpperCase()));
 
       // Sailcloth reveal on a woodshop board: a strip along each edge that meets a gap
       if (p.core === 'woodshop' && num(p.revealIn)) {
@@ -829,25 +839,20 @@
       else if (p.interior !== 'liner') { pw = w - P(0.5); ph = boardH - P(0.5); name = p.interior === 'lexide' ? 'LEXIDE PANEL' : 'WRAPPED PANEL'; }
       if (name) {
         const px = x + (w - pw) / 2, py = (boardH - ph) / 2;
-        L('parts').append(svg('rect', 'cover-drawing__part' + (gp.binding && !isBoard ? ' cover-drawing__part--insert' : ''), { x: px, y: py, width: pw, height: ph }));
-        L('labels').append(svg('text', 'cover-drawing__label cover-drawing__label--part', { x: px + pw / 2, y: py + ph / 2, 'text-anchor': 'middle' }, name));
-        if (gp.binding) L('labels').append(svg('text', 'cover-drawing__label cover-drawing__label--part', { x: px + pw / 2, y: py + ph / 2 + 14, 'text-anchor': 'middle' }, G.formatSize(gp.insertW, gp.insertH)));
-        if (isBoard) drawTreatment(L('treatment'), gp.binding.heldBy, px, py, pw, ph);
+        L('parts').append(svg('rect', 'cover-drawing__part' + (gp.binding && !isBoard ? ' cover-drawing__part--insert' : '') + (pw > w + 0.01 || ph > boardH + 0.01 ? ' cover-drawing__part--over' : ''), { x: px, y: py, width: pw, height: ph }));
+        if (pw >= 110) L('labels').append(svg('text', 'cover-drawing__label cover-drawing__label--part', { x: px + pw / 2, y: py + ph / 2, 'text-anchor': 'middle' }, name));
+        if (gp.binding && pw >= 76) L('labels').append(svg('text', 'cover-drawing__label cover-drawing__label--part', { x: px + pw / 2, y: py + ph / 2 + 14, 'text-anchor': 'middle' }, G.formatSize(gp.insertW, gp.insertH)));
+        if (isBoard) drawTreatment(L('treatment'), gp.binding.heldBy, px, py, pw, ph, perIn);
       }
 
       if (i < geo.panels.length - 1 && geo.gap) {
         L('spine').append(svg('rect', 'cover-drawing__spine', { x: x + w, y: 0, width: P(geo.gap), height: boardH }));
       }
-      dimension(L('dimensions'), 'h', x, boardH + 18, w, fmt(gp.boardW));
     });
-
-    dimension(L('dimensions'), 'h', 0, -24, P(geo.flatW), fmt(geo.flatW));
-    dimension(L('dimensions'), 'v', -28, 0, P(geo.flatH), fmt(geo.flatH));
-    return root;
   }
 
-  function drawTreatment(layer, heldBy, x, y, w, h) {
-    const s = (heldBy === 'corners' ? 1.25 : 1) * DRAW_PX_PER_IN;   // carried over from the Cover Visualizer
+  function drawTreatment(layer, heldBy, x, y, w, h, perIn) {
+    const s = (heldBy === 'corners' ? 1.25 : 1) * perIn;   // carried over from the Cover Visualizer
     if (heldBy === 'corners') {
       const r = x + w, b = y + h;
       [[[x, y], [x + s, y], [x, y + s]], [[r, y], [r, y + s], [r - s, y]], [[x, b], [x, b - s], [x + s, b]], [[r, b], [r - s, b], [r, b - s]]]
@@ -971,8 +976,7 @@
   // Proof: one shared scale, the largest that fits, rounded down to 5%, never above 100%
   function proofScale(option, page) {
     if (!option.images.length) return 0;
-    const box = page ? artBox(page) : estimateArtBox(option);
-    const pct = fitPct(option.images, box, option.layout);
+    const pct = fitPct(option.images, artBox(page), option.layout);
     return Math.max(5, Math.floor(pct * 100 / 5) * 5);
   }
 
@@ -985,12 +989,6 @@
       over: IMAGE_OVERHEAD,
       gap: (parseFloat(page.dataset.layout === 'column' ? cs.rowGap : cs.columnGap) || 0) / PX_PER_IN,
     };
-  }
-
-  // Before the page exists (editor note): page minus header/footer allowance
-  function estimateArtBox(option) {
-    const land = option.orientation === 'landscape';
-    return { w: (land ? 17 : 11) - 1, h: (land ? 11 : 17) - 3.6, gap: option.layout === 'column' ? 0.35 : 0.6, over: IMAGE_OVERHEAD };
   }
 
   // Height each image adds besides its art: label (14pt) + "Shown at" (11pt) + two 0.18in gaps
@@ -1057,8 +1055,6 @@
       property: job.property || '—',
       description: job.description || '—',
       optionName: option.name || 'Option ' + (index + 1),
-      coverSize: G.formatSize(geo.flatW, geo.flatH),
-      gap: option.panels.length > 1 ? fmt(geo.gap) : '—',
       construction: PRODUCTS[option.product] + ' · ' + option.panels.length + ' panel' + (option.panels.length > 1 ? 's' : '') + (geo.gatefold ? ', gatefold' : '') + (ccStandard ? ' · standard CC interior' : ''),
       notesHeading: job.notes ? 'Notes' : '',
       notes: job.notes,
@@ -1073,7 +1069,7 @@
         interior: (boards ? 'Interior board · ' + gp.binding.heldBy + ' · ' + gp.binding.boardType : (G.INTERIORS.find(x => x.key === p.interior) || {}).label) + (panelFeatures(option, i).length ? ' · ' + panelFeatures(option, i).join(', ') : ''),
         binding: gp.binding ? G.bindingType(gp.binding.type).label : '—',
         inserts: insertText(gp, '; '),
-        offsets: gp.binding ? fmt(gp.offsets.h) + ' × ' + fmt(gp.offsets.v) + (gp.gatefoldAdd ? ' +' + fmt(gp.gatefoldAdd) + ' gatefold' : '') : '—',
+        offsets: gp.binding ? G.formatOffset(gp.offsets.h) + ' × ' + G.formatOffset(gp.offsets.v) : '—',
         board: G.formatSize(gp.boardW, geo.boardH) + (gp.matched ? ' (matched)' : ''),
       };
     }));
@@ -1086,7 +1082,6 @@
 
     const labels = labelsOf(option);
     listInto($('[data-list="sheetHardware"]', page), option.bindings.flatMap(b => bindingParts(b).map(p => ({
-      partNumber: p.part ? p.part.partNumber : 'TBD',
       category: p.category,
       spec: [p.spec, p.color, p.wrap ? 'wrap: ' + resolveMaterial(p.wrap).internal : ''].filter(Boolean).join(' · ') || '—',
       panels: b.rows.map((r, i) => (G.rowInUse(r) ? labels[i] : null)).filter(Boolean).join(', ') || '—',
@@ -1270,7 +1265,8 @@
   const saveOutput = output => save([output], OUTPUT_NAMES[output]);
 
   /* ── EditDrawer (pattern: Bindery Proofing) ─────────────────────────
-     Takes the spec column's place, no overlay. Edits write to state as
+     Opens over the right edge with no dimming; the workspace makes room so
+     the preview stays in view. Edits write to state as
      you type, so the preview updates beside the drawer. Opening takes a
      snapshot; Cancel, the ✕ or Escape restores it. Angular: edit a copy
      of the form model and commit it on Done. */
@@ -1282,6 +1278,7 @@
     state.tab = tab;
     $$('[data-mcs-tab]').forEach(b => b.classList.toggle('active', b.dataset.mcsTab === tab));
     $$('[data-mcs-tab-panel]').forEach(p => p.classList.toggle('active', p.dataset.mcsTabPanel === tab));
+    if (tab === 'construction' && current()) renderSizeEditor(current(), G.compute(current()));
   }
 
   function setDrawerTitle() {
@@ -1295,11 +1292,22 @@
     editing = { snapshot: snapshot || (editing ? editing.snapshot : takeSnapshot()) };
     selectTab(tab || 'construction');
     setDrawerTitle();
+    $('[data-workspace]').classList.add('is-editing');
+    makeRoom();
     renderEditor();
     if (!wasOpen) {
       openModal('mcsEdit');
       $('#modal-mcsEdit .aside-body').scrollTop = 0;
     }
+  }
+
+  // The workspace can end short of the window edge (job page), so only
+  // the part the flyout really covers is reserved
+  function makeRoom() {
+    const workspace = $('[data-workspace]');
+    const flyoutLeft = window.innerWidth - $('#modal-mcsEdit .aside-panel').offsetWidth;
+    const overlap = Math.max(0, workspace.getBoundingClientRect().right - flyoutLeft);
+    workspace.style.setProperty('--flyout-overlap', overlap + 'px');   // dynamic value
   }
 
   function closeEditor(keep) {
@@ -1310,6 +1318,7 @@
       state.selected = editing.snapshot.selected;
     }
     editing = null;
+    $('[data-workspace]').classList.remove('is-editing');
     closeModal('mcsEdit');
     renderEditor();
   }
@@ -1362,8 +1371,23 @@
       // Applied on change only, so typing "12" doesn't pass through 1 panel
       if (!changed) return;
       const n = Math.round(num(el.value));
-      if (n >= 1) { setPanelCount(option, Math.min(n, Number(el.max))); option.gatefold = false; }
+      if (n >= 1) { setGatefold(option, false); setPanelCount(option, Math.min(n, Number(el.max))); }
       structural = true;
+    } else if (el.hasAttribute('data-size-input')) {
+      const field = el.closest('[data-size-field]');
+      const typed = num(el.value) > 0 ? Number(el.value) : '';
+      setSize(option, field, typed);
+      renderDerived();
+      if (changed) {
+        // Left blank, or typed the calculated size: back to calculated
+        const geo = G.compute(option);
+        const isHeight = field.dataset.sizeField === 'height';
+        const gp = isHeight ? null : geo.panels[Number(field.dataset.index)];
+        const calc = isHeight ? geo.calcH : gp.calcW;
+        if (typed && Math.abs(typed - calc) < 1e-6) { setSize(option, field, ''); renderDerived(); }
+        el.value = inchValue(isHeight ? geo.boardH : gp.boardW);
+      }
+      return;
     } else if (el.hasAttribute('data-core-input')) {
       setLinked(option.panels, indexOf(el), 'core', 'coreLinked', el.value); structural = true;
     } else if (el.hasAttribute('data-reveal-input')) {
@@ -1381,7 +1405,7 @@
     } else if (el.dataset.rowInput) {
       const b = bindingById(option, el.closest('[data-binding-card]').dataset.id);
       const key = el.dataset.rowInput;
-      setRowField(b, indexOf(el), key, el.value === '' ? '' : Number(el.value));
+      setRowField(option, b, indexOf(el), key, el.value === '' ? '' : Number(el.value));
       syncLinkedInputs('[data-binding-card][data-id="' + b.id + '"] [data-row-input="' + key + '"]', x => b.rows[indexOf(x)][key]);
       // A panel may have gained or lost its binding: refresh the panel cards
       // only. (Re-rendering the card here would swallow the click that
@@ -1445,9 +1469,9 @@
     if (!btn) { closeSaveMenu(); return; }
     const option = current();
 
+    if (btn.dataset.action !== 'toggle-save-menu') closeSaveMenu();
     if (btn.dataset.mcsTab) { selectTab(btn.dataset.mcsTab); return; }
     if (btn.matches('.seg-toggle-btn, .btn-group-option')) { onSeg(btn, option); return; }
-    if (btn.dataset.action !== 'toggle-save-menu') closeSaveMenu();
 
     const card = btn.closest('[data-binding-card]');
     const binding = card ? bindingById(option, card.dataset.id) : null;
@@ -1478,9 +1502,15 @@
         break;
       }
       case 'apply-standard-cc': applyStandardCheckPresenter(option); break;
+      case 'reset-size': setSize(option, btn.closest('[data-size-field]'), ''); break;
       case 'toggle-core-link': toggleLinked(option.panels, indexOf(btn), 'core', 'coreLinked'); break;
       case 'toggle-reveal-link': toggleLinked(option.panels, indexOf(btn), 'revealIn', 'revealLinked'); break;
-      case 'add-binding': option.bindings.push(newBinding(btn.dataset.type, option.panels.length)); break;
+      case 'add-binding': {
+        const b = newBinding(btn.dataset.type, option.panels.length);
+        if (option.gatefold) scaleForGatefold(b, true);
+        option.bindings.push(b);
+        break;
+      }
       case 'add-feature': {
         const f = { id: newId(), name: btn.dataset.feature, panels: option.panels.length === 1 ? [0] : [] };
         option.features.push(f);
@@ -1489,7 +1519,7 @@
       }
       case 'remove-feature': option.features = option.features.filter(f => f.id !== btn.closest('[data-feature-row]').dataset.id); break;
       case 'remove-binding': option.bindings = option.bindings.filter(b => b !== binding); break;
-      case 'toggle-row-link': toggleRowLink(binding, indexOf(btn), btn.dataset.fieldKey); break;
+      case 'toggle-row-link': toggleRowLink(option, binding, indexOf(btn), btn.dataset.fieldKey); break;
       case 'add-carrier': {
         const i = indexOf(btn);
         const row = binding.rows[i];
@@ -1537,7 +1567,7 @@
     if (btn.dataset.segJob) state.job[btn.dataset.segJob] = v;
     else if (btn.dataset.segOpt === 'panelCount') {
       setPanelCount(option, v === 'gatefold' ? 3 : Number(v));
-      option.gatefold = v === 'gatefold';
+      setGatefold(option, v === 'gatefold');
     }
     else if (btn.dataset.segOpt) option[btn.dataset.segOpt] = v;
     else if (btn.dataset.segDecor) {
@@ -1557,13 +1587,30 @@
   }
   const closeSaveMenu = () => toggleSaveMenu(false);
 
+  // Add artwork (browse) and files dropped on the preview both go to
+  // handleFiles (current option)
   function wireDropzone() {
-    const zone = $('[data-dropzone]');
     const picker = $('[data-action="pick-art"]');
     picker.addEventListener('change', () => { handleFiles([...picker.files]); picker.value = ''; });
-    ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('is-dragover'); }));
-    ['dragleave', 'drop'].forEach(t => zone.addEventListener(t, () => zone.classList.remove('is-dragover')));
-    zone.addEventListener('drop', e => { e.preventDefault(); handleFiles([...e.dataTransfer.files]); });
+    wireFileDrop($('.mcs-preview'));
+  }
+
+  function wireFileDrop(zone) {
+    const hasFiles = e => [...e.dataTransfer.types].includes('Files');
+    zone.addEventListener('dragover', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      zone.classList.add('is-dragover');
+    });
+    // Moving between children fires dragleave on the zone; only clear when the pointer really leaves
+    zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('is-dragover'); });
+    zone.addEventListener('drop', e => {
+      zone.classList.remove('is-dragover');
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      handleFiles([...e.dataTransfer.files]);
+    });
   }
 
   /* ── Embed: the job page's Construction tab ───────────────────────
@@ -1668,7 +1715,7 @@
     wireDropzone();
     // Print root sits on <body> so printing can hide everything else (job page too)
     document.body.append($('[data-print-root]'));
-    window.addEventListener('resize', scalePreview);
+    window.addEventListener('resize', () => { if (editing) makeRoom(); scalePreview(); });
     renderEditor();
     await loadLibrary();
     if (EMBEDDED) { state.job.number = Proto.param('jobId') || ''; lookupJob(); }

@@ -11,10 +11,15 @@
        New rows start with the binding type's default offsets (OFFSETS,
        the Bindery Calculator's settings).
      • A panel no binding holds inserts on (e.g. a check presenter's back)
-       matches the widest bound board.
+       matches the widest board.
      • Every board is cut to the tallest board's height.
-     • Gatefold (3 panels): the center board is widened by
-       GATEFOLD_ALLOWANCE on each side so the flaps close over it.
+     • A panel width (panel.width) or the height (option.height) can be
+       typed instead. The typed size wins; the insert + offsets then only
+       check it: a size under what they call for is a warning, never a block.
+     • Gatefold (3 panels): the two flaps add up to the center's width.
+       Flaps hold half-size inserts, so the center needs twice the flaps'
+       H offset; linked binding fields keep both ratios (GATEFOLD_WEIGHT).
+       Typing one width moves the others to keep the sum (gatefoldWidths).
      • Center gap is fixed at CENTER_GAP: a production control, not an
        input.
      • Flat cover = boards + (panels − 1) × center gap.
@@ -25,7 +30,7 @@
   'use strict';
 
   const CENTER_GAP = 0.75;            // production control
-  const GATEFOLD_ALLOWANCE = 0.125;   // PROPOSED: per side, center panel
+  const GATEFOLD_WEIGHT = [0.5, 1, 0.5];   // insert width and H offset: flaps are half the center
 
   // Binding types. offsets: the default for new rows (h = left/right,
   // v = top/bottom). interiorBoards … cord: from the Bindery Calculator
@@ -75,6 +80,29 @@
     return option.bindings.find(b => rowInUse(b.rows[i])) || null;
   }
 
+  // Gatefold widths [left, center, right]: left + right = center. Typed
+  // widths win; the rest follow them, or their own insert + offsets.
+  function gatefoldWidths(typed, need) {
+    let [l, c, r] = typed;
+    const rest = (whole, part) => (whole > part ? whole - part : part);
+    if (c) {
+      if (!l && !r) {
+        const share = need[0] && need[2] ? need[0] / (need[0] + need[2]) : 0.5;
+        l = c * share;
+        r = c - l;
+      }
+      return [l || rest(c, r), c, r || rest(c, l)];
+    }
+    const typedFlap = l || r;
+    l = l || need[0];
+    r = r || need[2];
+    c = need[1];
+    if (!l && !r) return [c / 2, c, c / 2];
+    if (!l) l = c ? rest(c, r) : r;
+    if (!r) r = c ? rest(c, l) : l;
+    return [l, typedFlap || !c ? l + r : c, r];
+  }
+
   function compute(option) {
     const n = option.panels.length;
     const gatefold = n === 3 && option.gatefold;
@@ -88,33 +116,75 @@
       const binding = holders[0] || null;
       const row = binding ? binding.rows[i] : null;
       const off = row ? { h: num(row.hOff), v: num(row.vOff) } : { h: 0, v: 0 };
-      const gatefoldAdd = gatefold && i === 1 ? GATEFOLD_ALLOWANCE : 0;
       const insertW = row ? num(row.w) : 0;
       const insertH = row ? num(row.h) : 0;
+      const needW = insertW ? insertW + 2 * off.h : 0;
+      const typedW = Math.max(0, num(p.width));
       return {
         label: labels[i],
         binding,
         row,
-        offsets: off,
-        gatefoldAdd,
+        offsets: off,          // replaced below by what the board leaves
         insertW,
         insertH,
         count: row ? num(row.count) : 0,
         carriers: binding && binding.carriers ? binding.carriers.filter(c => c.panel === i && rowInUse(c)) : [],
-        boardW: insertW ? insertW + 2 * off.h + 2 * gatefoldAdd : 0,
-        boardHOwn: insertH ? insertH + 2 * off.v : 0,
-        matched: false,
+        needW,                 // insert + offsets
+        needH: insertH ? insertH + 2 * off.v : 0,
+        typedW,
+        boardW: typedW || needW,
+        matched: !row,         // no insert of its own: sized from the other panels
       };
     });
 
-    // Panels with no binding match the widest bound board
-    const widest = Math.max(0, ...panels.map(p => p.boardW - 2 * p.gatefoldAdd));
-    panels.forEach(p => {
-      if (!p.boardW && widest) { p.boardW = widest + 2 * p.gatefoldAdd; p.matched = true; }
-    });
-    if (!widest) warnings.push('Add a binding with an insert size to size the boards.');
+    // boardW fills in what isn't typed; calcW is what Reset goes back to
+    if (gatefold) {
+      const typed = panels.map(p => p.typedW);
+      const need = panels.map(p => p.needW);
+      gatefoldWidths(typed, need).forEach((w, i) => {
+        panels[i].boardW = w;
+        panels[i].calcW = gatefoldWidths(typed.map((t, k) => (k === i ? 0 : t)), need)[i];
+      });
+    } else {
+      // Insert + offsets, or the widest other board
+      const widths = panels.map(p => p.boardW);
+      panels.forEach((p, i) => {
+        p.calcW = p.needW || Math.max(0, ...widths.filter((_, k) => k !== i));
+        p.boardW = p.boardW || p.calcW;
+      });
+    }
 
-    const boardH = Math.max(0, ...panels.map(p => p.boardHOwn));
+    const calcH = Math.max(0, ...panels.map(p => p.needH));
+    const typedH = Math.max(0, num(option.height));
+    const boardH = typedH || calcH;
+    if (!boardH || panels.some(p => !p.boardW)) warnings.push('Type the panel widths and height, or add a binding with an insert size.');
+
+    // Check the sizes against the insert + offsets
+    const under = (size, need) => size < need - 1e-6;
+    panels.forEach(p => {
+      p.tooNarrow = under(p.boardW, p.needW);
+      if (!p.tooNarrow) return;
+      warnings.push(under(p.boardW, p.insertW)
+        ? p.label + ': ' + formatInches(p.boardW) + ' is too narrow for the ' + formatInches(p.insertW) + ' insert.'
+        : p.label + ': ' + formatInches(p.boardW) + ' is narrower than the ' + formatInches(p.needW) + ' its insert and offsets call for.');
+    });
+    const tooShort = !!typedH && under(boardH, calcH);
+    if (tooShort) {
+      const insertH = Math.max(...panels.map(p => p.insertH));
+      warnings.push(under(boardH, insertH)
+        ? 'Height: ' + formatInches(boardH) + ' is too short for the ' + formatInches(insertH) + ' insert.'
+        : 'Height: ' + formatInches(boardH) + ' is shorter than the ' + formatInches(calcH) + ' the inserts and offsets call for.');
+    }
+
+    // Outputs print the offset the board actually leaves
+    panels.forEach(p => {
+      if (!p.binding) return;
+      p.offsets = {
+        h: (p.boardW - p.insertW) / 2,
+        v: typedH ? (boardH - p.insertH) / 2 : p.offsets.v,
+      };
+    });
+
     let x = 0;
     panels.forEach((p, i) => {
       p.boardH = boardH;
@@ -122,13 +192,16 @@
       x += p.boardW + (i < n - 1 ? gap : 0);
     });
 
-    if (gatefold && panels[0].boardW && Math.max(panels[0].boardW, panels[2].boardW) > panels[1].boardW) {
-      warnings.push('Gatefold: a flap is wider than the center panel, so it won’t close flat.');
+    if (gatefold) {
+      const flaps = panels[0].boardW + panels[2].boardW;
+      if (Math.abs(flaps - panels[1].boardW) > 1e-6) {
+        warnings.push('Gatefold: the flaps add up to ' + formatInches(flaps) + ', but the center is ' + formatInches(panels[1].boardW) + '.');
+      }
     }
 
     (option.features || []).forEach(f => { if (!f.panels.length) warnings.push(f.name + ': pick the panels it goes on.'); });
 
-    return { labels, panels, gap, gatefold, boardH, flatW: x, flatH: boardH, warnings };
+    return { labels, panels, gap, gatefold, boardH, calcH, typedH: !!typedH, tooShort, flatW: panels.some(p => p.boardW) ? x : 0, flatH: boardH, warnings };
   }
 
   // Inches → shop notation to the nearest 1/16 (e.g. 19 1/2")
@@ -145,10 +218,13 @@
     return (whole ? whole + ' ' : '') + numr + '/' + den + s;
   }
 
+  // Offsets can be 0 or, under a typed size that's too small, negative
+  const formatOffset = n => (Math.abs(n) < 1e-6 ? '0"' : n < 0 ? '−' + formatInches(-n) : formatInches(n));
+
   const formatSize = (w, h) => (w && h ? formatInches(w) + ' × ' + formatInches(h) : '—');
 
   window.CoverGeometry = {
-    CENTER_GAP, GATEFOLD_ALLOWANCE, BINDINGS, INTERIORS, CORES,
-    bindingType, panelLabels, bindingFor, rowInUse, compute, formatInches, formatSize, num,
+    CENTER_GAP, GATEFOLD_WEIGHT, BINDINGS, INTERIORS, CORES,
+    bindingType, panelLabels, bindingFor, rowInUse, compute, formatInches, formatOffset, formatSize, num,
   };
 })();

@@ -36,44 +36,21 @@
     clip-path: inset(50%);
 }
 
-/* ==================================================================
-   McsHeader
-   ================================================================== */
-
-.mcs-header {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--scale-400);
-    padding: var(--scale-400) var(--scale-600);
-    background: var(--bg-surface);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.mcs-header__title {
-    display: flex;
-    align-items: baseline;
-    gap: var(--scale-300);
-    min-width: 0;
-}
-
-.mcs-header__title h1 {
-    margin: 0;
-}
-
-
-
-.mcs-library-status {
-    color: var(--text-secondary);
-}
-
-/* Rail | editor | preview */
+/* Rail | preview */
 .mcs-workspace {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: var(--container-sidebar-md) minmax(480px, 1fr) clamp(360px, 28vw, 480px);
+    grid-template-columns: var(--container-sidebar-md) minmax(0, 1fr);
+}
+
+/* While the flyout is open the preview moves over instead of sitting under it */
+.mcs-workspace.is-editing {
+    padding-right: var(--flyout-overlap, 0);   /* set by JS: how far the flyout reaches over the workspace */
+}
+
+.mcs-workspace.is-editing .mcs-preview__edit {
+    display: none;
 }
 
 /* --- SaveSplitButton (pattern: Bindery Proofing's .split-button) --- */
@@ -81,6 +58,8 @@
 .mcs-split {
     position: relative;
     display: flex;
+    flex: none;
+    margin-left: auto;
 }
 
 .mcs-split__main {
@@ -135,8 +114,8 @@
    Embedded in the job page's Construction tab ([data-mcs-embedded])
    ================================================================== */
 
-/* The job page owns the header (Save) and the Platinum job fields */
-[data-mcs-embedded] .mcs-header,
+/* The job page owns Save (in its header) and the Platinum job fields */
+[data-mcs-embedded] .mcs-split,
 [data-mcs-embedded] .mcs-platinum-owned {
     display: none;
 }
@@ -200,19 +179,12 @@
     cursor: pointer;
 }
 
-/* The option's flat-layout drawing, inside its rail card */
-.mcs-option-item__drawing {
-    display: block;
-    width: 100%;
+.mcs-option-item__checks {
+    align-self: flex-start;
 }
 
-.mcs-option-item__drawing .cover-drawing {
-    display: block;
-    width: 100%;
-    height: auto;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-sm);
+.mcs-option-item__checks:empty {
+    display: none;
 }
 
 .mcs-option-item__text {
@@ -236,153 +208,13 @@
     display: flex;
 }
 
-/* ==================================================================
-   SpecView — read-only (edits happen in the flyouts)
-   ================================================================== */
-
-.mcs-spec {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-400);
-    min-height: 0;
-    min-width: 0;
-    overflow: auto;
-    padding: var(--scale-600);
-    border-left: 1px solid var(--border-subtle);
-}
-
-/* Card: same build as the job page's header card and detail cards.
-   PROPOSED: graduate one shared card class (detail-card) into
-   widgets.css so both pages use it. */
-.mcs-card {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-default);
-    border-radius: var(--border-radius-md);
-}
-
-.mcs-card__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--scale-200) var(--scale-300) var(--scale-200) var(--scale-400);
-    background: var(--bg-muted);
-    border-bottom: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
-}
-
-.mcs-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-400);
-    padding: var(--scale-400);
-}
-
-.mcs-card__sections {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-400);
-}
-
-.mcs-option-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--scale-400);
-    padding-top: var(--scale-200);
-}
-
-.mcs-option-heading .btn-secondary {
-    flex: none;
-    white-space: nowrap;
-}
-
-.mcs-option-heading h3 {
-    margin: 0;
-}
-
-/* Empty state inside a card: same look as the job page's .detail-empty-prompt */
+/* Empty state: same look as the job page's .detail-empty-prompt */
 .mcs-empty {
     margin: 0;
     font-size: var(--fontsize-body-sm);
     line-height: var(--line-height-body-sm);
     font-style: italic;
     color: var(--text-tertiary);
-}
-
-/* --- SpecRow (materials, hardware, decoration) ------------------- */
-
-.mcs-spec-list {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.mcs-spec-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--scale-300);
-    padding: var(--scale-200) 0;
-    border-bottom: 1px solid var(--border-tertiary);
-}
-
-.mcs-spec-row:last-child {
-    border-bottom: 0;
-}
-
-.mcs-spec-row__lead {
-    flex: none;
-    min-width: var(--scale-1600);
-    font-family: var(--font-family-mono);
-    font-size: var(--fontsize-body-sm);
-    line-height: var(--line-height-body-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-secondary);
-}
-
-.mcs-spec-row__text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.mcs-spec-row__flag:empty {
-    display: none;
-}
-
-/* --- Artwork thumbnails ----------------------------------------- */
-
-.mcs-art-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--scale-400);
-}
-
-.mcs-art-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-100);
-    margin: 0;
-    width: calc(var(--scale-1600) * 2);
-}
-
-.mcs-art-item__img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-sm);
-    background: var(--bg-muted);
-}
-
-.mcs-art-item figcaption {
-    display: flex;
-    flex-direction: column;
 }
 
 /* ==================================================================
@@ -510,6 +342,87 @@
 
 .mcs-italic {
     font-style: italic;
+}
+
+/* --- SizeEditor: the drawing with editable widths and height ---------
+   Height field | drawing, with a width field under each panel. Wide
+   covers (many panels) scroll sideways inside it. */
+
+.mcs-size-editor {
+    display: grid;
+    grid-template-columns: var(--mcs-size-field-width) minmax(0, 1fr);
+    column-gap: var(--scale-200);
+    overflow-x: auto;
+    /* Tallest drawing + its fields, so the panel buttons below stay put
+       when the count changes */
+    min-height: 360px;
+    align-content: center;
+    --mcs-size-field-width: 84px;   /* fits 19.0625; no token */
+}
+
+.mcs-size-editor__height {
+    align-self: center;
+}
+
+.mcs-size-editor__drawing .cover-drawing {
+    overflow: visible;
+}
+
+.mcs-size-editor__widths {
+    grid-column: 2;
+    display: flex;
+    gap: var(--gap-w);
+    padding-left: 20px;   /* the drawing's left margin (buildEditorDrawing) */
+}
+
+.mcs-size-editor__width {
+    flex: none;
+    width: max(var(--panel-w), 72px);
+}
+
+.mcs-size-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--scale-100);
+}
+
+.mcs-size-field .form-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.mcs-size-field .form-input {
+    max-width: var(--mcs-size-field-width);
+    padding-left: var(--scale-200);
+    padding-right: var(--scale-200);
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.mcs-size-field .form-input::-webkit-outer-spin-button,
+.mcs-size-field .form-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.mcs-size-field__reset {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: var(--fontsize-label);
+    line-height: var(--line-height-label);
+    color: var(--interactive-default);
+    cursor: pointer;
+}
+
+.mcs-size-field__reset:hover {
+    text-decoration: underline;
+}
+
+.mcs-size-field__reset.is-off {
+    visibility: hidden;
 }
 
 /* --- Linked rows: core materials + sailcloth reveal (Cover Visualizer) --- */
@@ -686,13 +599,6 @@
 
 .mcs-link-input__btn.is-unlinked {
     color: var(--text-tertiary);
-}
-
-.mcs-binding-card__parts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--scale-200);
 }
 
 /* ==================================================================
@@ -961,50 +867,6 @@
     display: none;
 }
 
-/* --- Artwork ------------------------------------------------------ */
-
-.mcs-dropzone {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--scale-100);
-    padding: var(--scale-600);
-    border: 1px dashed var(--border-default);
-    border-radius: var(--border-radius-md);
-    background: var(--bg-muted);
-    text-align: center;
-    cursor: pointer;
-    transition: background var(--duration-fast), border-color var(--duration-fast);
-}
-
-.mcs-dropzone:hover,
-.mcs-dropzone.is-dragover {
-    border-color: var(--interactive-default);
-    background: var(--interactive-bg-subtle);
-}
-
-.mcs-image-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-300);
-}
-
-.mcs-image-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--scale-300);
-}
-
-.mcs-image-row__thumb {
-    flex: none;
-    width: var(--scale-1600);
-    height: var(--scale-1600);
-    object-fit: contain;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-sm);
-    background: var(--bg-muted);
-}
-
 /* ==================================================================
    OutputPreview
    ================================================================== */
@@ -1019,10 +881,65 @@
 }
 
 .mcs-preview {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 0;
     min-width: 0;
+}
+
+/* ProofSettings: proof page controls above the preview */
+.mcs-preview__tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--scale-300) var(--scale-600);
+    padding: var(--scale-300) var(--scale-600) 0;
+}
+
+.mcs-preview__tool {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+.mcs-preview__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    margin-left: auto;
+}
+
+.mcs-preview__tool > .form-label {
+    margin: 0;
+}
+
+.mcs-preview__add-art {
+    cursor: pointer;
+}
+
+.mcs-preview__add-art:focus-within {
+    outline: 2px solid var(--interactive-default);
+    outline-offset: 2px;
+}
+
+/* Drop target over the whole preview while files are dragged in */
+.mcs-preview__drop-hint {
+    position: absolute;
+    inset: var(--scale-300);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--interactive-default);
+    border-radius: var(--border-radius-md);
+    background: var(--interactive-bg-subtle);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.mcs-preview.is-dragover .mcs-preview__drop-hint {
+    display: flex;
 }
 
 .mcs-preview__stage {
@@ -1086,6 +1003,11 @@
     stroke-width: 1.5;
 }
 
+.cover-drawing__board--unsized {
+    stroke: var(--text-tertiary);
+    stroke-dasharray: 6 4;
+}
+
 .cover-drawing__part {
     fill: none;
     stroke: var(--interactive-default);
@@ -1094,6 +1016,11 @@
 
 .cover-drawing__part--insert {
     stroke-dasharray: 6 3;
+}
+
+/* An insert bigger than its panel */
+.cover-drawing__part--over {
+    stroke: var(--status-error-border);
 }
 
 .cover-drawing__reveal { fill: url(#cd-hatch-light); }
@@ -1587,11 +1514,6 @@
 
 .sheet-page__table tbody:not(:has(tr)) {
     display: none;
-}
-
-.sheet-page__part {
-    font-family: var(--font-family-mono);
-    font-weight: var(--font-weight-bold);
 }
 
 .sheet-page__drawing .cover-drawing {

@@ -2,7 +2,7 @@
      IntegratedMcs workspace — the tool's markup, included by:
        • app/tools/integrated-mcs/integrated-mcs.html (the Tools page)
        • app/job/job-management/job-management-page.html (Construction tab,
-         wrapped in [data-mcs-embedded], which hides the tool's own header)
+         wrapped in [data-mcs-embedded], which hides the tool's own Save)
      Pulled in by shared/prototype/include.js; the scripts that need it
      (import/*, cover-geometry.js, integrated-mcs.js) load after it via
      include.js's data-then. Angular: the IntegratedMcs component.
@@ -11,32 +11,6 @@
      IntegratedMcs
      ══════════════════════════════════════════════════════════════ -->
 <div class="mcs-page">
-
-  <!-- ── McsHeader (hidden when embedded: the job page header holds Save) ── -->
-  <header class="mcs-header">
-    <div class="mcs-header__title">
-      <h1 class="type-heading-h5">Integrated MCS</h1>
-    </div>
-    <div class="flexbox-row-skinny align-center gap-300">
-      <span class="type-body-sm mcs-library-status" data-field="libraryStatus">Loading material library…</span>
-
-      <!-- SaveSplitButton (pattern: Bindery Proofing). The main action follows
-           the stage: Proof → client proof; Prototype → construction sheet +
-           production art; Production → construction sheet + interior boards +
-           production art. The menu saves any one output. -->
-      <div class="mcs-split" data-split>
-        <button type="button" class="btn-primary mcs-split__main" data-action="save-default" data-field="saveLabel">Save proof</button>
-        <button type="button" class="btn-primary mcs-split__toggle" data-action="toggle-save-menu" aria-haspopup="menu" aria-expanded="false" aria-label="More save options"><i class="fa-solid fa-chevron-down"></i></button>
-        <ul class="mcs-split__menu" role="menu" data-save-menu hidden>
-          <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="proof">Client proof</button></li>
-          <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="sheet">Construction sheet</button></li>
-          <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="boards">Interior board sheet</button></li>
-          <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="art">Production art</button></li>
-        </ul>
-      </div>
-    </div>
-  </header>
-  <!-- ── /McsHeader ── -->
 
   <div class="mcs-workspace" data-workspace>
 
@@ -54,8 +28,8 @@
                 <span class="type-body-sm semibold" data-field="title"></span>
                 <span class="type-body-label mcs-muted" data-field="summary"></span>
               </span>
-              <!-- CoverDrawing (#tpl-drawing) for this option -->
-              <span class="mcs-option-item__drawing" data-option-drawing></span>
+              <!-- Open checks on this option (hover lists them) -->
+              <span class="pill pill-warning mcs-option-item__checks" data-option-checks></span>
             </button>
             <div class="mcs-option-item__actions">
               <button type="button" class="icon-btn" title="Duplicate option" data-action="duplicate-option"><i class="fa-regular fa-copy"></i></button>
@@ -79,140 +53,63 @@
           <button type="button" class="seg-toggle-btn" data-seg-job="stage" data-value="Production" aria-pressed="false">Production</button>
         </div>
         <span class="type-body-sm mcs-muted" data-field="previewNote"></span>
+        <!-- SaveSplitButton (pattern: Bindery Proofing). The main action follows
+             the stage: Proof → client proof; Prototype → construction sheet +
+             production art; Production → construction sheet + interior boards +
+             production art. The menu saves any one output.
+             Hidden when embedded: the job page header holds Save. -->
+        <div class="mcs-split" data-split>
+          <button type="button" class="btn-primary mcs-split__main" data-action="save-default" data-field="saveLabel">Save proof</button>
+          <button type="button" class="btn-primary mcs-split__toggle" data-action="toggle-save-menu" aria-haspopup="menu" aria-expanded="false" aria-label="More save options"><i class="fa-solid fa-chevron-down"></i></button>
+          <ul class="mcs-split__menu" role="menu" data-save-menu hidden>
+            <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="proof">Client proof</button></li>
+            <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="sheet">Construction sheet</button></li>
+            <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="boards">Interior board sheet</button></li>
+            <li><button type="button" class="mcs-split__item" role="menuitem" data-action="save-output" data-output="art">Production art</button></li>
+          </ul>
+        </div>
+      </div>
+      <!-- ProofSettings: page, image layout and page color for the proof and
+           production art pages. Add artwork browses; files can also be dropped
+           anywhere on the preview. Labels, reorder and remove are on the images. -->
+      <div class="mcs-preview__tools" data-proof-settings>
+        <div class="mcs-preview__tool">
+          <span class="form-label">Page</span>
+          <div class="seg-toggle" role="group" aria-label="Proof page">
+            <button type="button" class="seg-toggle-btn" data-seg-opt="orientation" data-value="landscape" aria-pressed="false">17 × 11</button>
+            <button type="button" class="seg-toggle-btn" data-seg-opt="orientation" data-value="portrait" aria-pressed="false">11 × 17</button>
+          </div>
+        </div>
+        <div class="mcs-preview__tool">
+          <span class="form-label">Images</span>
+          <div class="seg-toggle" role="group" aria-label="Image layout">
+            <button type="button" class="seg-toggle-btn" data-seg-opt="layout" data-value="row" aria-pressed="false">Side by side</button>
+            <button type="button" class="seg-toggle-btn" data-seg-opt="layout" data-value="column" aria-pressed="false">Stacked</button>
+          </div>
+        </div>
+        <div class="mcs-preview__tool">
+          <label class="form-label" for="page-color">Page color</label>
+          <input class="mcs-color-input" id="page-color" type="color" data-input="job.pageColor" />
+          <span class="type-body-sm mcs-muted" data-field="contrastNote"></span>
+        </div>
+        <div class="mcs-preview__actions">
+          <button type="button" class="btn-secondary mcs-preview__edit" data-action="edit-option" data-edit-tab="construction">Edit option</button>
+          <label class="btn-secondary mcs-preview__add-art">
+            <input type="file" multiple accept=".psd,.png,.jpg,.jpeg,.opt" class="mcs-visually-hidden" data-action="pick-art" />
+            Add artwork
+          </label>
+        </div>
       </div>
       <div class="mcs-preview__stage" data-preview-stage>
         <div class="mcs-preview__page" data-preview-slot></div>
       </div>
+      <!-- PreviewDropHint: shows while files are dragged over the preview;
+           dropping adds them to the current option, same as Add artwork -->
+      <div class="mcs-preview__drop-hint" aria-hidden="true">
+        <span class="type-body-md semibold">Drop artwork to add it to this option</span>
+      </div>
     </section>
     <!-- ── /OutputPreview ── -->
-
-
-      <!-- ══ SpecView: read-only. Pencils open the drawer at that tab. ══ -->
-      <section class="mcs-spec" aria-label="Specification" data-spec-view>
-
-        <!-- OptionHeading -->
-        <div class="mcs-option-heading">
-          <div>
-            <h3 class="type-body-lg semibold" data-field="option.title"></h3>
-            <p class="type-body-sm mcs-muted" data-field="option.summary"></p>
-          </div>
-          <button type="button" class="btn-secondary" data-action="edit-option" data-edit-tab="construction">Edit option</button>
-        </div>
-
-        <!-- ConstructionCard -->
-        <section class="mcs-card">
-          <header class="mcs-card__header">
-            <span class="widget-section-label">Construction</span>
-            <button type="button" class="icon-btn" title="Edit construction" data-action="edit-option" data-edit-tab="construction"><i class="fa-regular fa-pen"></i></button>
-          </header>
-          <div class="mcs-card__body">
-            <div class="spec-tiles">
-              
-              <div class="spec-tile"><span class="spec-tile-label">Panels</span><span class="spec-tile-value" data-field="c.panels"></span></div>
-              
-              <div class="spec-tile"><span class="spec-tile-label">Flat cover</span><span class="spec-tile-value" data-field="c.flat"></span></div>
-            </div>
-            <ul class="callout callout--warning mcs-warning-list" data-list="viewWarnings">
-              <template><li class="type-body-sm" data-field="text"></li></template>
-            </ul>
-            <div class="mcs-card__sections" data-list="viewPanels">
-              <template>
-                <div class="widget-section">
-                  <div class="widget-section-header">
-                    <span class="widget-section-label" data-field="label"></span>
-                    <span class="pill" data-field="board"></span>
-                  </div>
-                  <div class="spec-tiles" data-list="tiles">
-                    <template>
-                      <div class="spec-tile">
-                        <span class="spec-tile-label" data-field="label"></span>
-                        <span class="spec-tile-value" data-field="value"></span>
-                      </div>
-                    </template>
-                  </div>
-                </div>
-              </template>
-            </div>
-          </div>
-        </section>
-
-        <!-- BindingCard -->
-        <section class="mcs-card">
-          <header class="mcs-card__header">
-            <span class="widget-section-label">Binding</span>
-            <button type="button" class="icon-btn" title="Edit binding" data-action="edit-option" data-edit-tab="binding"><i class="fa-regular fa-pen"></i></button>
-          </header>
-          <div class="mcs-card__body">
-            <ul class="mcs-spec-list" data-list="viewBindings" data-show="hasBindings"></ul>
-            <p class="mcs-empty" data-show="noBindings">No binding specified.</p>
-          </div>
-        </section>
-
-        <!-- MaterialsCard -->
-        <section class="mcs-card">
-          <header class="mcs-card__header">
-            <span class="widget-section-label">Materials</span>
-            <button type="button" class="icon-btn" title="Edit materials" data-action="edit-option" data-edit-tab="materials"><i class="fa-regular fa-pen"></i></button>
-          </header>
-          <div class="mcs-card__body">
-            <ul class="mcs-spec-list" data-list="viewMaterials" data-show="hasMaterials"></ul>
-            <p class="mcs-empty" data-show="noMaterials">No materials specified.</p>
-          </div>
-        </section>
-
-        <!-- DecorationCard -->
-        <section class="mcs-card">
-          <header class="mcs-card__header">
-            <span class="widget-section-label">Decoration</span>
-            <button type="button" class="icon-btn" title="Edit decoration" data-action="edit-option" data-edit-tab="decoration"><i class="fa-regular fa-pen"></i></button>
-          </header>
-          <div class="mcs-card__body">
-            <ul class="mcs-spec-list" data-list="viewDecoration" data-show="hasDecoration"></ul>
-            <p class="mcs-empty" data-show="noDecoration">No decoration specified.</p>
-          </div>
-        </section>
-
-        <!-- SpecRow: shared by the Binding, Materials and Decoration cards -->
-        <template id="tpl-spec-row">
-          <li class="mcs-spec-row">
-            <span class="mcs-spec-row__lead" data-field="lead"></span>
-            <div class="mcs-spec-row__text">
-              <span class="type-body-sm semibold" data-field="main"></span>
-              <span class="type-body-sm mcs-muted" data-field="sub"></span>
-            </div>
-            <span class="pill pill-warning mcs-spec-row__flag" data-field="flag"></span>
-          </li>
-        </template>
-
-        <!-- ArtworkCard -->
-        <section class="mcs-card">
-          <header class="mcs-card__header">
-            <span class="widget-section-label">Artwork</span>
-            <button type="button" class="icon-btn" title="Edit artwork" data-action="edit-option" data-edit-tab="artwork"><i class="fa-regular fa-pen"></i></button>
-          </header>
-          <div class="mcs-card__body">
-            <div class="spec-tiles">
-              <div class="spec-tile"><span class="spec-tile-label">Proof page</span><span class="spec-tile-value" data-field="art.page"></span></div>
-              <div class="spec-tile"><span class="spec-tile-label">Images</span><span class="spec-tile-value" data-field="art.layout"></span></div>
-            </div>
-            <div class="mcs-art-grid" data-list="viewImages" data-show="hasImages">
-              <template>
-                <figure class="mcs-art-item">
-                  <img class="mcs-art-item__img" alt="" data-view-img />
-                  <figcaption class="type-body-sm">
-                    <span class="semibold" data-field="label"></span>
-                    <span class="mcs-muted" data-field="detail"></span>
-                  </figcaption>
-                </figure>
-              </template>
-            </div>
-            <p class="mcs-empty" data-show="noImages">No artwork. The proof still prints its specs.</p>
-          </div>
-        </section>
-      </section>
-      <!-- ══ /SpecView ══ -->
-
-
 
   </div>
 </div>
@@ -241,7 +138,6 @@
           <button type="button" class="detail-edit-tab" data-mcs-tab="binding">Binding</button>
           <button type="button" class="detail-edit-tab" data-mcs-tab="materials">Materials</button>
           <button type="button" class="detail-edit-tab" data-mcs-tab="decoration">Decoration</button>
-          <button type="button" class="detail-edit-tab" data-mcs-tab="artwork">Artwork</button>
         </div>
 
 
@@ -317,22 +213,51 @@
           <!-- ═══ ConstructionPanel ═══ -->
           <div class="mcs-tab-panel active" data-mcs-tab-panel="construction">
 
-            <!-- Size warnings (from cover-geometry.js) -->
-            <ul class="callout callout--warning mcs-warning-list" data-list="warnings">
-              <template><li class="type-body-sm" data-field="text"></li></template>
-            </ul>
-
             <div class="form-section">
               <div class="form-section-header"><span>Panels</span></div>
               <div class="form-stack">
-                <!-- PanelCount: 1 / 2 / 3 / Gatefold, or a custom number of panels -->
-                <div class="btn-group" role="group" aria-label="Panels">
-                  <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="1" aria-pressed="false">1</button>
-                  <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="2" aria-pressed="false">2</button>
-                  <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="3" aria-pressed="false">3</button>
-                  <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="gatefold" aria-pressed="false">Gatefold</button>
-                  <input type="number" class="btn-group-input" data-panel-custom min="1" max="12" step="1" placeholder="Custom" aria-label="Custom panel count" />
+                <!-- SizeEditor: the flat layout with its panel widths and height
+                     editable. Fields show the calculated size (insert + offsets)
+                     until one is typed; Reset goes back to it. -->
+                <div class="mcs-size-editor" data-size-editor>
+                  <div class="mcs-size-field mcs-size-editor__height" data-size-field="height">
+                    <label class="form-label" for="mcs-size-height">Height</label>
+                    <input class="form-input" id="mcs-size-height" type="number" step="0.0625" min="0" data-size-input />
+                    <button type="button" class="mcs-size-field__reset" data-action="reset-size"></button>
+                  </div>
+                  <!-- CoverDrawing (#tpl-drawing), drawn to fit -->
+                  <div class="mcs-size-editor__drawing" data-size-drawing></div>
+                  <!-- One field under each panel (JS sets --panel-w and --gap-w
+                       so each lines up with its panel) -->
+                  <div class="mcs-size-editor__widths" data-list="panelWidths">
+                    <template>
+                      <div class="mcs-size-field mcs-size-editor__width" data-size-field="width">
+                        <label class="form-label" data-field="label"></label>
+                        <input class="form-input" type="number" step="0.0625" min="0" data-size-input />
+                        <button type="button" class="mcs-size-field__reset" data-action="reset-size"></button>
+                      </div>
+                    </template>
+                  </div>
                 </div>
+                <!-- /SizeEditor -->
+                <p class="form-help">Sizes come from the inserts and offsets until you type your own.</p>
+
+                <!-- PanelCount: 1 / 2 / 3 / Gatefold, or a custom number of panels -->
+                <div class="form-group">
+                  <span class="form-label">Number of panels</span>
+                  <div class="btn-group" role="group" aria-label="Number of panels">
+                    <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="1" aria-pressed="false">1</button>
+                    <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="2" aria-pressed="false">2</button>
+                    <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="3" aria-pressed="false">3</button>
+                    <button type="button" class="btn-group-option" data-seg-opt="panelCount" data-value="gatefold" aria-pressed="false">Gatefold</button>
+                    <input type="number" class="btn-group-input" data-panel-custom min="1" max="12" step="1" placeholder="Custom" aria-label="Custom panel count" />
+                  </div>
+                </div>
+
+                <!-- Size warnings (from cover-geometry.js) -->
+                <ul class="callout callout--warning mcs-warning-list" data-list="warnings">
+                  <template><li class="type-body-sm" data-field="text"></li></template>
+                </ul>
               </div>
             </div>
 
@@ -438,6 +363,7 @@
               <button type="button" class="btn-add-sub mcs-add-button" data-action="add-binding" data-type="other">+ Other</button>
             </div>
             <p class="mcs-empty" data-show="noBindings">No binding yet. Add one above.</p>
+            <p class="type-body-sm mcs-muted" data-show="isGatefold">Gatefold: linked insert widths and H offsets keep each flap at half the center.</p>
 
             <div class="mcs-binding-cards" data-list="bindings">
               <template>
@@ -531,7 +457,7 @@
                     </div>
 
                     <!-- HardwarePick (rings, screwposts, cord, clips, bands): creative
-                         picks spec and color; bindery gets the part number -->
+                         picks spec and color; no part numbers shown (creative view) -->
                     <div class="form-row form-row-3" data-show-binding="hasHardware">
                       <div class="form-group" data-show-binding="hasSpec">
                         <label class="form-label">Spec</label>
@@ -559,11 +485,7 @@
                       <input class="form-input" type="text" data-binding-input="description" />
                     </div>
 
-                    <!-- PartNumbers + checks -->
-                    <div class="mcs-binding-card__parts" data-show-binding="hasParts">
-                      <span class="type-body-sm mcs-muted">Part #</span>
-                      <span data-list="parts"><template><span class="pill" data-field="text"></span></template></span>
-                    </div>
+                    <!-- Checks -->
                     <ul class="callout callout--warning mcs-warning-list" data-list="bindingWarnings">
                       <template><li class="type-body-sm" data-field="text"></li></template>
                     </ul>
@@ -578,6 +500,7 @@
 <!-- ═══ MaterialsPanel ═══ -->
             <div class="mcs-tab-panel" data-mcs-tab-panel="materials">
               <p class="type-body-sm mcs-muted">Pick from the material library. The proof prints each material’s customer-facing name; the construction sheet prints the internal name.</p>
+              <p class="type-body-sm mcs-muted" data-field="libraryStatus">Loading material library…</p>
 
               <div class="form-section" data-material-side="ext">
                 <div class="form-section-header"><span>Exterior</span></div>
@@ -726,67 +649,7 @@
               </div>
             </div>
             <!-- ═══ /DecorationPanel ═══ -->
-<!-- ═══ ArtworkPanel ═══ -->
-            <div class="mcs-tab-panel" data-mcs-tab-panel="artwork">
-              <label class="mcs-dropzone" data-dropzone>
-                <input type="file" multiple accept=".psd,.png,.jpg,.jpeg,.opt" class="mcs-visually-hidden" data-action="pick-art" />
-                <span class="type-body-md semibold">Drop artwork here or browse</span>
-                <span class="type-body-sm mcs-muted">PSD, PNG or JPG for this option. An .opt file from the Photoshop script adds one option per Photoshop option.</span>
-              </label>
 
-              <div class="form-section">
-                <div class="form-section-header"><span>Proof layout</span></div>
-                <div class="form-row form-row-2">
-                  <div class="form-group">
-                    <span class="form-label">Page</span>
-                    <div class="seg-toggle" role="group" aria-label="Proof page">
-  <button type="button" class="seg-toggle-btn" data-seg-opt="orientation" data-value="landscape" aria-pressed="false">17 × 11</button>
-  <button type="button" class="seg-toggle-btn" data-seg-opt="orientation" data-value="portrait" aria-pressed="false">11 × 17</button>
-</div>
-                  </div>
-                  <div class="form-group">
-                    <span class="form-label">Images</span>
-                    <div class="seg-toggle" role="group" aria-label="Image layout">
-  <button type="button" class="seg-toggle-btn" data-seg-opt="layout" data-value="row" aria-pressed="false">Side by side</button>
-  <button type="button" class="seg-toggle-btn" data-seg-opt="layout" data-value="column" aria-pressed="false">Stacked</button>
-</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-section">
-                <div class="form-section-header"><span>Page color</span></div>
-                <div class="form-row form-row-2">
-                  <div class="form-group">
-                    <label class="form-label" for="page-color">Proof background</label>
-                    <div class="flexbox-row-skinny align-center gap-200">
-                      <input class="mcs-color-input" id="page-color" type="color" data-input="job.pageColor" />
-                      <span class="type-body-sm" data-field="contrastNote"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-section">
-                <div class="form-section-header"><span>Images</span><span class="type-body-sm mcs-muted push-right" data-field="scaleNote"></span></div>
-                <p class="type-body-sm mcs-muted" data-show="noImages">No artwork yet. The proof still prints its specs.</p>
-                <div class="mcs-image-list" data-list="images">
-                  <template>
-                    <div class="mcs-image-row">
-                      <img class="mcs-image-row__thumb" alt="" data-image-thumb />
-                      <div class="form-group fill">
-                        <label class="form-label">Label</label>
-                        <input class="form-input" type="text" list="mcs-location-labels" data-image-input="label" />
-                        <p class="form-help" data-field="detail"></p>
-                        <p class="form-error" data-field="warning"></p>
-                      </div>
-                      <button type="button" class="icon-btn danger" title="Remove image" data-action="remove-image"><i class="fa-regular fa-trash-can"></i></button>
-                    </div>
-                  </template>
-                </div>
-              </div>
-            </div>
-            <!-- ═══ /ArtworkPanel ═══ -->
         
       </div>
     </div>
@@ -989,12 +852,6 @@
       <div><dt>Property</dt><dd data-field="property"></dd></div>
       <div><dt>Job description</dt><dd data-field="description"></dd></div>
       <div><dt>Option</dt><dd data-field="optionName"></dd></div>
-    </dl>
-
-    <h3 class="sheet-page__band">Size specs</h3>
-    <dl class="sheet-page__meta">
-      <div><dt>Cover size (flat)</dt><dd data-field="coverSize"></dd></div>
-      <div><dt>Center gap</dt><dd data-field="gap"></dd></div>
       <div><dt>Construction</dt><dd data-field="construction"></dd></div>
     </dl>
 
@@ -1023,10 +880,10 @@
 
     <h3 class="sheet-page__band">Hardware</h3>
     <table class="sheet-page__table">
-      <thead><tr><th>Part #</th><th>Item</th><th>Spec / color</th><th>Panels</th></tr></thead>
+      <thead><tr><th>Item</th><th>Spec / color</th><th>Panels</th></tr></thead>
       <tbody data-list="sheetHardware">
         <template>
-          <tr><td class="sheet-page__part" data-field="partNumber"></td><td data-field="category"></td><td data-field="spec"></td><td data-field="panels"></td></tr>
+          <tr><td data-field="category"></td><td data-field="spec"></td><td data-field="panels"></td></tr>
         </template>
       </tbody>
     </table>
