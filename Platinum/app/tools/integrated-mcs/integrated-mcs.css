@@ -59,7 +59,6 @@
     position: relative;
     display: flex;
     flex: none;
-    margin-left: auto;
 }
 
 .mcs-split__main {
@@ -140,6 +139,65 @@
     justify-content: space-between;
     align-items: center;
     padding: 0 var(--scale-100);
+}
+
+.mcs-rail__header [data-field="optionCount"] {
+    margin-right: auto;
+    margin-left: var(--scale-200);
+}
+
+.mcs-option-item__number {
+    display: none;
+}
+
+/* Collapsed: a strip as wide as the collapsed sidebar, options by number */
+.mcs-workspace.is-rail-collapsed {
+    grid-template-columns: 52px minmax(0, 1fr);   /* side-nav.css --sidebar-cw */
+}
+
+.is-rail-collapsed .mcs-rail {
+    padding-left: var(--scale-200);
+    padding-right: var(--scale-200);
+}
+
+.is-rail-collapsed .mcs-rail__header {
+    justify-content: center;
+    padding: 0;
+}
+
+.is-rail-collapsed .mcs-rail__toggle i {
+    transform: rotate(180deg);
+}
+
+.is-rail-collapsed .mcs-rail__header > span,
+.is-rail-collapsed .mcs-rail__add-text,
+.is-rail-collapsed .mcs-option-item__text,
+.is-rail-collapsed .mcs-option-item__checks,
+.is-rail-collapsed .mcs-option-item .mcs-option-item__actions {
+    display: none;
+}
+
+.is-rail-collapsed .mcs-option-item__main {
+    align-items: center;
+}
+
+.is-rail-collapsed .mcs-option-item__number {
+    display: block;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Something to check: a dot, since the count doesn't fit */
+.is-rail-collapsed .mcs-option-item:has(.mcs-option-item__checks:not(:empty))::after {
+    content: "";
+    position: absolute;
+    top: var(--scale-100);
+    right: var(--scale-100);
+    width: 6px;
+    height: 6px;
+    border-radius: var(--border-radius-full);
+    background: var(--status-warning-border);
 }
 
 .mcs-rail__list {
@@ -235,108 +293,139 @@
     pointer-events: auto;
 }
 
-/* Aside tabs bleed to the panel edges (cancels .aside-body padding).
-   LOCAL COPY of job-management-page.css's .detail-edit-tabs--flush. */
-.detail-edit-tabs--flush {
+/* FlyoutHead: tabs (and Features' jump links), stuck to the top while the
+   flyout scrolls. Bleeds to the panel edges (cancels .aside-body padding);
+   the space above the tabs scrolls away. */
+.mcs-flyout-head {
+    position: sticky;
+    top: calc(-1 * var(--scale-600) - var(--scale-500));
+    z-index: 20;   /* above the panel drawing and open lists */
     margin: calc(-1 * var(--scale-600)) calc(-1 * var(--scale-800)) 0;
+    background: var(--bg-surface);
 }
 
-/* Segmented toggle. LOCAL COPY of Core's .seg-toggle / .seg-toggle-btn
-   (features/job/.../interior-boards-tool.component.css), tokenized.
-   See HANDOFF-DECISIONS.md. */
-.seg-toggle {
-    display: inline-flex;
-    align-self: flex-start;
-    gap: var(--scale-200);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-full);
-    overflow: hidden;
-    background: var(--bg-muted);
+/* Jumping or tabbing to something stops below the stuck head (height set by JS) */
+.mcs-flyout .aside-body {
+    scroll-padding-top: var(--flyout-head-height, 0);
 }
 
-.seg-toggle-btn {
-    padding: var(--scale-100) 14px;   /* Core value; no token (HANDOFF-DECISIONS.md) */
+.mcs-jump-links {
+    display: flex;
+    gap: var(--scale-600);
+    padding: 0 var(--scale-800);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.mcs-jump-links[hidden] {
+    display: none;
+}
+
+.mcs-jump-link {
+    padding: var(--scale-300) 0;
     border: none;
-    border-radius: var(--border-radius-full);
+    border-bottom: 2px solid transparent;
     background: transparent;
     font-family: inherit;
     font-size: var(--fontsize-body-sm);
     line-height: var(--line-height-body-sm);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-tertiary);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.mcs-jump-link:hover {
+    color: var(--interactive-default);
+}
+
+.mcs-jump-link.active {
+    border-bottom-color: var(--interactive-default);
+    color: var(--interactive-default);
+}
+
+.mcs-jump-link:focus-visible {
+    outline: 2px solid var(--border-focus);
+}
+
+/* Segmented toggle: every short "pick one". Core's class names with a
+   new look (pattern: Bindery Proofing's .segmented): a gray tray with the
+   selected choice raised out of it, so blue stays for buttons.
+   PROPOSED replacement for Core's .seg-toggle (HANDOFF-DECISIONS.md 8e).
+   Scoped to the tool because the job page also loads
+   detail-edit-modal.css, which has the old look under the same names. */
+:is(.mcs-preview, .mcs-flyout) .seg-toggle {
+    display: inline-flex;
+    align-self: flex-start;
+    flex: none;
+    gap: 0;
+    padding: var(--scale-50);
+    border: none;
+    border-radius: var(--border-radius-md);
+    overflow: visible;
+    background: var(--bg-subtle);
+}
+
+:is(.mcs-preview, .mcs-flyout) .seg-toggle-btn {
+    padding: var(--scale-50) var(--scale-300);
+    border: 1px solid transparent;
+    border-radius: 6px;   /* tray radius minus its padding; no token */
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-secondary);
+    white-space: nowrap;
     cursor: pointer;
     user-select: none;
     transition: background var(--duration-fast), color var(--duration-fast);
 }
 
-.seg-toggle-btn:hover:not(.active) {
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
+:is(.mcs-preview, .mcs-flyout) .seg-toggle-btn:hover:not(.active) {
+    background: transparent;
+    color: var(--text-primary);
 }
 
-.seg-toggle-btn.active {
-    background: var(--interactive-default);
-    color: var(--color-white);
+:is(.mcs-preview, .mcs-flyout) .seg-toggle-btn.active {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
 }
 
-/* Single-select button group (panel count). LOCAL COPY of the Bindery
-   Calculator's .btn-group / .btn-group-option (components/shared-inputs.css),
-   tokenized, plus .btn-group-input for the Custom number.
-   See HANDOFF-DECISIONS.md. */
-.btn-group {
+:is(.mcs-preview, .mcs-flyout) .seg-toggle-btn:focus-visible {
+    outline: 2px solid var(--border-focus);
+}
+
+/* Large: the stage, which switches the whole preview */
+:is(.mcs-preview, .mcs-flyout) .seg-toggle--lg .seg-toggle-btn {
+    padding: var(--scale-100) var(--scale-400);
+    font-size: 14px;   /* between body-sm and body-md; no token */
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Segmented toggle with a field beside it for any other number
+   (panel count, eyelet count) */
+.mcs-seg-custom {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: var(--scale-200);
 }
 
-.btn-group-option,
-.btn-group-input {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    border-radius: var(--border-radius-sm);
-    padding: var(--scale-200) var(--scale-400);
-    font-family: inherit;
-    font-size: var(--fontsize-body-sm);
-    line-height: var(--line-height-body-sm);
-    font-weight: var(--font-weight-medium);
-    transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
-}
-
-.btn-group-option {
-    min-width: var(--scale-1000);
-    cursor: pointer;
-}
-
-.btn-group-option:hover,
-.btn-group-input:hover {
-    border-color: var(--interactive-default);
-}
-
-.btn-group-option.active {
-    background: var(--interactive-default);
-    border-color: var(--interactive-default);
-    color: var(--color-white);
-}
-
-.btn-group-input {
+.mcs-seg-custom__input.form-input {
     width: 8em;
+    padding-top: var(--scale-100);
+    padding-bottom: var(--scale-100);
     -moz-appearance: textfield;
 }
 
-.btn-group-input::-webkit-outer-spin-button,
-.btn-group-input::-webkit-inner-spin-button {
+.mcs-seg-custom__input::-webkit-outer-spin-button,
+.mcs-seg-custom__input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
-.btn-group-input:focus {
-    outline: none;
-    border-color: var(--interactive-default);
-}
-
-.btn-group-input.active {
-    border-color: var(--interactive-default);
+.mcs-seg-custom__input.active {
+    border-color: var(--border-focus);
     font-weight: var(--font-weight-semibold);
 }
 
@@ -355,7 +444,7 @@
     overflow-x: auto;
     /* Tallest drawing + its fields, so the panel buttons below stay put
        when the count changes */
-    min-height: 360px;
+    min-height: 400px;
     align-content: center;
     --mcs-size-field-width: 84px;   /* fits 19.0625; no token */
 }
@@ -366,6 +455,113 @@
 
 .mcs-size-editor__drawing .cover-drawing {
     overflow: visible;
+}
+
+/* --- PanelEditors: fields laid over the drawing, one box per panel --- */
+
+.mcs-size-editor__drawing {
+    position: relative;
+}
+
+.mcs-panel-editors {
+    position: absolute;
+    top: 2px;       /* the drawing's margins (buildEditorDrawing) */
+    left: 20px;
+    display: flex;
+    gap: var(--gap-w);
+}
+
+/* Starts below the corner / tab hatching, centered; scrolls if carriers pile up */
+.mcs-panel-editor {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--panel-w);
+    height: var(--board-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    gap: var(--scale-200);
+    padding: var(--scale-400) var(--scale-300);
+    overflow-y: auto;
+}
+
+.mcs-panel-editor__fields,
+.mcs-panel-editor__carriers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.mcs-panel-editor__carriers:not(:has(.mcs-panel-editor__row, .mcs-panel-editor__feature)) {
+    display: none;
+}
+
+.mcs-panel-editor__row {
+    display: grid;
+    grid-template-columns: var(--scale-400) 1fr auto 1fr var(--scale-800);
+    align-items: center;
+    gap: var(--scale-100);
+}
+
+.mcs-panel-editor__feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mcs-panel-editor .form-input {
+    padding: var(--scale-100);
+    text-align: center;
+    -moz-appearance: textfield;
+}
+
+.mcs-panel-editor .form-input::-webkit-outer-spin-button,
+.mcs-panel-editor .form-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.mcs-panel-editor .form-select {
+    flex: none;
+    padding-top: var(--scale-100);
+    padding-bottom: var(--scale-100);
+}
+
+.mcs-panel-editor__count {
+    text-align: center;
+    font-size: var(--fontsize-body-sm);
+}
+
+/* No icon (slide pocket) still holds its column */
+.mcs-insert-icon {
+    width: 100%;
+}
+
+.mcs-insert-icon[hidden] {
+    display: block;
+    visibility: hidden;
+}
+
+/* Text on a panel: the size on narrow panels, the cover's binding, or the material */
+.mcs-panel-editor__size {
+    display: none;
+    font-size: var(--fontsize-label);
+    line-height: var(--line-height-label);
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+}
+
+.mcs-panel-editor__size:not(:empty) {
+    display: block;
+}
+
+.mcs-panel-editor.is-compact {
+    padding: var(--scale-200);
+}
+
+.mcs-panel-editor.is-compact .mcs-panel-editor__fields {
+    display: none;
 }
 
 .mcs-size-editor__widths {
@@ -406,6 +602,8 @@
     margin: 0;
 }
 
+/* Small text-only button: Reset to…, Show offsets */
+.mcs-text-btn,
 .mcs-size-field__reset {
     padding: 0;
     border: none;
@@ -417,6 +615,12 @@
     cursor: pointer;
 }
 
+.mcs-text-btn {
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+}
+
+.mcs-text-btn:hover,
 .mcs-size-field__reset:hover {
     text-decoration: underline;
 }
@@ -433,7 +637,7 @@
     gap: var(--scale-200);
 }
 
-.mcs-link-rows:not(:has(.mcs-link-row)) {
+.mcs-link-rows:not(:has(.mcs-link-row, .mcs-general-row)) {
     display: none;
 }
 
@@ -468,6 +672,34 @@
     gap: var(--scale-200);
 }
 
+/* General materials: where | material | remove */
+.mcs-general-row {
+    display: grid;
+    grid-template-columns: 9rem 1fr var(--scale-800);
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+.mcs-general-row + .mcs-general-row {
+    margin-top: var(--scale-200);
+}
+
+.mcs-carrier-rows .mcs-general-row + .mcs-general-row,
+.mcs-link-rows .mcs-general-row + .mcs-general-row {
+    margin-top: 0;
+}
+
+/* Core material, plus the component's material on woodshop panels */
+.mcs-core-fields {
+    display: flex;
+    gap: var(--scale-200);
+}
+
+.mcs-core-fields > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 /* --- BindingPanel ------------------------------------------------- */
 
 .mcs-add-buttons {
@@ -484,6 +716,10 @@
     width: fit-content;
     padding: var(--scale-200);
     justify-content: flex-start;
+}
+
+.mcs-add-buttons:not(:has(button)) {
+    display: none;
 }
 
 .mcs-add-button:disabled {
@@ -520,13 +756,41 @@
     padding: var(--scale-400);
 }
 
-/* Grid: label | width | height | count | H offset | V offset */
+/* Grid: label | width × height | count | (offsets) | remove */
 .mcs-binding-grid__head,
 .mcs-binding-row {
     display: grid;
-    grid-template-columns: var(--scale-1600) 1fr 1fr var(--scale-1600) 1fr 1fr;
+    grid-template-columns: var(--scale-1600) 1fr auto 1fr var(--scale-1600) auto;
     align-items: center;
     gap: var(--scale-200);
+}
+
+.has-offsets .mcs-binding-grid__head,
+.has-offsets .mcs-binding-row {
+    grid-template-columns: var(--scale-1600) 1fr auto 1fr var(--scale-1200) 1fr 1fr auto;
+}
+
+/* The header has no × or remove button: hold their space */
+.mcs-binding-grid__head > :nth-child(3) {
+    width: 1ch;
+}
+
+.mcs-binding-grid__head > :last-child {
+    width: var(--scale-800);
+}
+
+.mcs-binding-row .icon-btn {
+    width: var(--scale-800);
+}
+
+.mcs-carrier-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.mcs-carrier-rows:not(:has(.mcs-binding-row, .mcs-general-row)) {
+    display: none;
 }
 
 .mcs-binding-grid__head {
@@ -543,6 +807,12 @@
     gap: var(--scale-200);
     padding: var(--scale-300) 0;
     border-top: 1px solid var(--border-tertiary);
+}
+
+/* Wrapped and Lexide cards have no column header, so no line above the first panel */
+[data-list="coveringRows"] > .mcs-binding-group:nth-child(1 of .mcs-binding-group) {
+    padding-top: 0;
+    border-top: none;
 }
 
 .mcs-binding-row__label {
@@ -565,6 +835,194 @@
 .mcs-binding-row .form-input {
     min-width: 0;
     width: 100%;
+}
+
+/* Cards with nothing in them take no space */
+.mcs-binding-cards:not(:has(> .mcs-binding-card)) {
+    display: none;
+}
+
+.mcs-binding-card__switch {
+    width: auto;
+}
+
+/* --- Whole-cover bindings: insert size, fold, insert count --- */
+
+.mcs-insert-size {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--scale-300);
+}
+
+.mcs-insert-size .form-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.mcs-insert-size__by {
+    padding-bottom: var(--scale-200);
+}
+
+.mcs-fold {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: none;
+    white-space: nowrap;
+}
+
+.mcs-fold__icon {
+    width: var(--scale-800);
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.mcs-fold[data-fold="Vertical"] .mcs-fold__icon {
+    transform: rotate(90deg);
+}
+
+.mcs-check {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+.mcs-range {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+}
+
+.mcs-range input {
+    flex: 1;
+    accent-color: var(--interactive-default);
+}
+
+.mcs-range output {
+    min-width: 3ch;
+}
+
+/* --- Combobox (suggestions). From Bindery Proofing's .combobox, on
+   Platinum tokens; behavior in import/combobox.js --- */
+
+.combobox {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.combobox[hidden] {
+    display: none;
+}
+
+/* Same chevron as .form-select (forms.css) */
+.form-input.combobox__input {
+    padding-right: var(--scale-800);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--scale-300) center;
+}
+
+.combobox__listbox {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + var(--scale-100));
+    left: 0;
+    right: 0;
+    min-width: 220px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--scale-100);
+    list-style: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-menu);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+.combobox__listbox[hidden] {
+    display: none;
+}
+
+.combobox__option {
+    padding: var(--scale-200) var(--scale-300);
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option.is-active {
+    background: var(--bg-hover);
+}
+
+.combobox__option[aria-selected="true"] {
+    font-weight: var(--font-weight-semibold);
+    color: var(--interactive-default);
+}
+
+.combobox__match {
+    background: none;
+    color: inherit;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-decoration-color: var(--interactive-default);
+    text-underline-offset: 2px;
+}
+
+.combobox__group {
+    padding: var(--scale-200) var(--scale-300) var(--scale-100);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+}
+
+.combobox__empty,
+.combobox__more {
+    padding: var(--scale-200) var(--scale-300);
+    color: var(--text-secondary);
+}
+
+.combobox__more {
+    margin-top: var(--scale-100);
+    border-top: 1px solid var(--border-subtle);
+}
+
+/* On the proof: full size whatever the preview's scale, and not in capitals */
+.proof-image__label .combobox__listbox {
+    zoom: calc(1 / var(--page-scale, 1));
+    text-align: left;
+    text-transform: none;
+    font-weight: var(--font-weight-book);
+}
+
+/* --- Offsets: hidden while standard --- */
+
+.mcs-offsets {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--scale-100);
+}
+
+.mcs-offsets:not(:has(button:not([hidden]), li)) {
+    display: none;
+}
+
+.mcs-offsets__notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 /* Field with a link toggle inside it (wireframe) */
@@ -654,14 +1112,74 @@
     max-width: 100%;
 }
 
-.mcs-color-input {
-    width: var(--scale-1200);
-    height: var(--scale-900);
+/* PageStylePicker: a swatch button that opens the 12 page styles.
+   Swatches get their color from data-page-style, same as the page. */
+.mcs-page-style {
+    position: relative;
+}
+
+.mcs-page-style__button {
+    display: block;
     padding: 0;
-    border: 1px solid var(--border-default);
-    border-radius: var(--border-radius-sm);
-    background: var(--bg-surface);
+    border: none;
+    border-radius: var(--border-radius-full);
+    background: transparent;
     cursor: pointer;
+}
+
+.mcs-page-style__swatch {
+    display: block;
+    width: var(--scale-1200);
+    height: var(--scale-800);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-full);
+    background: var(--proof-backdrop);
+}
+
+.mcs-page-style__panel {
+    position: absolute;
+    top: calc(100% + var(--scale-200));
+    left: 0;
+    z-index: var(--overlay-z-index);
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-items: center;
+    gap: var(--scale-200) var(--scale-300);
+    padding: var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-menu);
+}
+
+.mcs-page-style__panel[hidden] {
+    display: none;
+}
+
+.mcs-page-style__heading {
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-secondary);
+}
+
+.mcs-page-style__option {
+    position: relative;
+    cursor: pointer;
+}
+
+.mcs-page-style__option:hover .mcs-page-style__swatch {
+    border-color: var(--interactive-default);
+}
+
+.mcs-page-style__option :checked + .mcs-page-style__swatch {
+    outline: 2px solid var(--interactive-default);
+    outline-offset: 2px;
+}
+
+.mcs-page-style__option :focus-visible + .mcs-page-style__swatch,
+.mcs-page-style__button:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
 }
 
 /* Info-colored callout. PROPOSED: shared .callout--info in callouts.css */
@@ -671,92 +1189,19 @@
     color: var(--status-info-text);
 }
 
-/* --- PanelCard -------------------------------------------------- */
-
-/* --- Interior features: name, Where? dropdown, remove --- */
-
-.mcs-feature-rows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-200);
-}
-
-.mcs-feature-rows:not(:has(.mcs-feature-row)) {
-    display: none;
-}
-
-.mcs-feature-row {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, 14rem) auto;
-    align-items: center;
-    gap: var(--scale-300);
-}
-
-.mcs-feature-row__name {
-    font-size: var(--fontsize-body-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-primary);
-}
-
-.mcs-where {
-    position: relative;
-}
-
-.mcs-where__summary {
-    list-style: none;
-    user-select: none;
-}
-
-.mcs-where__summary::-webkit-details-marker {
-    display: none;
-}
-
-.mcs-where[open] .mcs-where__summary {
-    border-color: var(--border-focus);
-}
-
-/* The menu floats over the content below, like a select's list */
-.mcs-where__options {
-    position: absolute;
-    top: calc(100% + var(--scale-100));
-    left: 0;
-    right: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    padding: var(--scale-100) 0;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-md);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-menu);
-}
-
-.mcs-where__option {
-    display: flex;
-    align-items: center;
-    gap: var(--scale-200);
-    padding: var(--scale-200) var(--scale-300);
-    font-size: var(--fontsize-body-sm);
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.mcs-where__option:hover {
-    background: var(--bg-subtle);
-}
-
 /* Decoration: a choice (seg toggle) with its follow-up field beside it */
 .mcs-decor-choice {
     display: flex;
-    align-items: center;
-    gap: var(--scale-300);
+    align-items: flex-start;
+    gap: var(--scale-400);
 }
 
-.mcs-decor-choice .seg-toggle {
-    flex-shrink: 0;
+.mcs-decor-choice[hidden],
+.mcs-decor-choice__detail[hidden] {
+    display: none;
 }
 
-.mcs-decor-choice .form-input {
+.mcs-decor-choice__detail {
     flex: 1;
     min-width: 0;
 }
@@ -814,48 +1259,45 @@
     width: var(--scale-1600);
 }
 
-/* Hardware: fixed columns so the selects share the width evenly */
-.mcs-table--hardware {
+/* Components: rows grouped under their feature */
+.mcs-component-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.mcs-table--components {
     table-layout: fixed;
 }
 
-.mcs-table--hardware .mcs-table__part {
-    width: 18%;
+.mcs-table--components td {
+    vertical-align: middle;
 }
 
-.mcs-table .pill {
-    white-space: nowrap;
+.mcs-table--components th:nth-child(2) {
+    width: 34%;
 }
 
-.mcs-table--readout td {
-    padding: var(--scale-200) var(--scale-200) var(--scale-200) 0;
+.mcs-table__feature th {
+    padding: var(--scale-300) 0 var(--scale-100);
     border-bottom: 1px solid var(--border-tertiary);
+    color: var(--text-primary);
 }
 
-/* A row with a problem (orphaned hardware, missing size) */
-.mcs-table tr.is-invalid td {
-    background: var(--status-error-bg);
-}
-
-
-
-.mcs-totals {
+.mcs-table__feature-row {
     display: flex;
-    gap: var(--scale-800);
-    margin: var(--scale-300) 0 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
 }
 
-.mcs-totals dt {
-    font-size: var(--fontsize-body-sm);
-    line-height: var(--line-height-body-sm);
-    color: var(--text-secondary);
+.mcs-table__feature-row .form-select {
+    width: 12rem;
 }
 
-.mcs-totals dd {
-    margin: 0;
-    font-size: var(--fontsize-body-md);
-    line-height: var(--line-height-body-md);
-    font-weight: var(--font-weight-semibold);
+.mcs-table__fixed {
+    display: block;
+    padding: var(--scale-200) var(--scale-300);
 }
 
 .mcs-warning-list {
@@ -871,13 +1313,16 @@
    OutputPreview
    ================================================================== */
 
+/* PreviewBar: stage, Edit option, Save. Page settings sit under it. */
 .mcs-preview__bar {
     flex: none;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--scale-300);
-    padding: var(--scale-600) var(--scale-600) 0;
+    padding: var(--scale-300) var(--scale-600);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
 }
 
 .mcs-preview {
@@ -915,8 +1360,12 @@
     margin: 0;
 }
 
+.mcs-preview__note:empty {
+    display: none;
+}
+
 .mcs-preview__add-art {
-    cursor: pointer;
+    margin-left: auto;
 }
 
 .mcs-preview__add-art:focus-within {
@@ -1056,8 +1505,56 @@
    ProofPage — client-facing, 17 × 11 / 11 × 17 (from Bindery Proofing)
    ================================================================== */
 
-.proof-page {
+/* PageStyles: used by the proof page and the picker's swatches.
+   Cool, warm and accent, each light, medium, dark and gradient. */
+[data-page-style] {
     --proof-bg: var(--color-white);
+    --proof-bg-end: var(--proof-bg);   /* the page's color behind the footer */
+    --proof-backdrop: var(--proof-bg);
+}
+
+[data-page-style="cool-medium"]   { --proof-bg: var(--color-titanium-300); }
+[data-page-style="cool-dark"]     { --proof-bg: var(--color-carbon-100); }
+[data-page-style="warm-light"]    { --proof-bg: var(--color-ivory-00); }
+[data-page-style="warm-medium"]   { --proof-bg: var(--color-ivory-300); }
+[data-page-style="warm-dark"]     { --proof-bg: var(--color-ivory-700); }
+[data-page-style="accent-light"]  { --proof-bg: var(--color-patina-00); }
+[data-page-style="accent-medium"] { --proof-bg: #c6dadf; }   /* no token (HANDOFF-DECISIONS.md #50) */
+[data-page-style="accent-dark"]   { --proof-bg: var(--color-patina-600); }
+
+/* Gradients: a photographer's paper backdrop. Dark at the top, a soft pool of
+   light behind the art, then a light floor by the time the footer starts. */
+[data-page-style="cool-gradient"] {
+    --proof-ink-flip: 28;   /* % down the page where black text reads better than white */
+    --proof-bg: var(--color-carbon-100);
+    --proof-bg-end: var(--color-titanium-200);
+}
+
+[data-page-style="warm-gradient"] {
+    --proof-ink-flip: 23;
+    --proof-bg: var(--color-ivory-900);   /* darker than Warm, dark so white text reads */
+    --proof-bg-end: var(--color-ivory-50);
+}
+
+[data-page-style="accent-gradient"] {
+    --proof-ink-flip: 26;
+    --proof-bg: var(--color-patina-600);
+    --proof-bg-end: var(--color-patina-00);
+}
+
+[data-page-style$="-gradient"] {
+    --proof-backdrop:
+        radial-gradient(ellipse 55% 36% at 50% 50%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)),
+        linear-gradient(to bottom,
+            var(--proof-bg) 0%,
+            color-mix(in srgb, var(--proof-bg) 95%, var(--proof-bg-end)) 22%,
+            color-mix(in srgb, var(--proof-bg) 58%, var(--proof-bg-end)) 42%,
+            color-mix(in srgb, var(--proof-bg) 22%, var(--proof-bg-end)) 60%,
+            color-mix(in srgb, var(--proof-bg) 5%, var(--proof-bg-end)) 72%,
+            var(--proof-bg-end) 82%);
+}
+
+.proof-page {
     --proof-ink: var(--color-carbon-900);
     --art-gap-x: 0.6in;
     --art-gap-y: 0.35in;
@@ -1066,7 +1563,7 @@
     width: 17in;
     height: 11in;
     overflow: hidden;
-    background: var(--proof-bg);
+    background: var(--proof-backdrop, var(--color-white));
     color: var(--proof-ink);
     font-family: var(--font-family-primary);
     box-shadow: var(--shadow-modal);
@@ -1079,8 +1576,20 @@
     height: 17in;
 }
 
-.proof-page[data-ink="light"] {
+/* White text on the dark pages. Warm, dark is light enough that black reads better. */
+.proof-page:is([data-page-style="cool-dark"], [data-page-style="accent-dark"]) {
     --proof-ink: var(--color-white);
+}
+
+/* Gradients: white header, black footer; labels by position (inkByPosition in the JS) */
+.proof-page[data-page-style$="-gradient"] :is(.proof-header, [data-ink="light"]) {
+    --proof-ink: var(--color-white);
+    color: var(--proof-ink);
+}
+
+.proof-page [data-ink="dark"] {
+    --proof-ink: var(--color-carbon-900);
+    color: var(--proof-ink);
 }
 
 .proof-header {
@@ -1201,7 +1710,11 @@
     display: flex;
     align-items: center;
     pointer-events: auto;
-    background: var(--proof-bg);   /* covers the first label if they overlap */
+    background: var(--proof-bg, var(--color-white));   /* covers the first label if they overlap */
+}
+
+.proof-page[data-page-style$="-gradient"] .proof-image__extra-label {
+    background: none;   /* a solid box would show on the gradient */
 }
 
 .proof-image__extra-label-input {
@@ -1247,9 +1760,63 @@
 }
 
 .proof-image__img {
+    position: relative;
+    z-index: 1;   /* above every image's shadow */
     display: block;
     width: 100%;
     height: auto;
+}
+
+/* Polish, from Bindery Proofing. Cast shadow: the art's own shape laid on the
+   floor, squashed and slanted to the left, darker near the art, then blurred. */
+.proof-image__shadow {
+    --shadow-height: 0.2;                 /* share of the art's height */
+    --shadow-angle: 65deg;                /* more = longer, lower shadow */
+    --shadow-near: rgb(0 0 0 / 0.42);     /* at the art's base */
+    --shadow-far: rgb(0 0 0 / 0.08);      /* at the tip */
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    filter: blur(0.08in);
+    pointer-events: none;
+}
+
+.proof-image__shadow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--shadow-near), var(--shadow-far));
+    mask: var(--img-src) 0 0 / 100% 100% no-repeat;
+    transform-origin: 50% 100%;
+    transform: skewX(var(--shadow-angle)) scaleY(var(--shadow-height));
+}
+
+/* Sheen: lighter at the top, darker at the bottom, only where the art is */
+.proof-image__sheen {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(to bottom,
+        rgb(255 255 255 / 0.14) 0%,
+        rgb(255 255 255 / 0) 40%,
+        rgb(0 0 0 / 0) 55%,
+        rgb(0 0 0 / 0.14) 100%);
+    mask: var(--img-src) 0 0 / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+.proof-page--production :is(.proof-image__shadow, .proof-image__sheen) {
+    display: none;
+}
+
+/* Saved PDFs: print-images.js paints the sheen into the image, and masks
+   transparent art back to its shape */
+.proof-image[data-print-copy] .proof-image__sheen {
+    display: none;
+}
+
+.proof-image[data-print-copy="masked"] .proof-image__img {
+    mask: var(--img-src) 0 0 / 100% 100% no-repeat;
 }
 
 .proof-image__scale {
@@ -1259,7 +1826,7 @@
     font-style: italic;
     text-align: center;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--proof-ink) 85%, var(--proof-bg));
+    color: var(--proof-ink);
 }
 
 /* Production art: first image scaled down → highlighted */
@@ -1275,6 +1842,7 @@
 /* Screen-only controls over the image */
 .proof-image__controls {
     position: absolute;
+    z-index: 2;
     top: 8pt;
     right: 8pt;
     display: flex;
@@ -1316,7 +1884,7 @@
 }
 
 /* Saved pages: the printed text copies, no inputs or controls */
-.mcs-print .proof-image__label-input,
+.mcs-print .proof-image__label-combobox,
 .mcs-print .proof-image__controls,
 .mcs-print .proof-image__extra-label-control {
     display: none;
@@ -1329,7 +1897,7 @@
 .proof-footer {
     flex: none;
     display: flex;
-    --footer-rule: color-mix(in srgb, var(--proof-ink) 35%, var(--proof-bg));
+    --footer-rule: color-mix(in srgb, var(--proof-ink) 35%, var(--proof-bg-end, var(--color-white)));
 }
 
 .proof-footer__boxes {
@@ -1400,11 +1968,10 @@
 
 .proof-footer__logo-img { height: 0.6in; }
 .proof-footer__logo-img--on-dark { display: none; }
-.proof-page[data-ink="light"] .proof-footer__logo-img--on-light { display: none; }
-.proof-page[data-ink="light"] .proof-footer__logo-img--on-dark { display: block; }
+.proof-page:is([data-page-style="cool-dark"], [data-page-style="accent-dark"]) .proof-footer__logo-img--on-light { display: none; }
+.proof-page:is([data-page-style="cool-dark"], [data-page-style="accent-dark"]) .proof-footer__logo-img--on-dark { display: block; }
 
 /* Production art page: no footer, white, no polish */
-.proof-page--production { --proof-bg: var(--color-white); --proof-ink: var(--color-carbon-900); }
 .proof-page--production .proof-footer { display: none; }
 
 /* ==================================================================
@@ -1519,7 +2086,7 @@
 .sheet-page__drawing .cover-drawing {
     width: 100%;
     height: auto;
-    max-height: 3in;
+    max-height: var(--drawing-h, 3in);
 }
 
 .sheet-page__notes {

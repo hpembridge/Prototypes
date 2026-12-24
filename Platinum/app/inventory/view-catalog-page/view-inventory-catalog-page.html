@@ -168,6 +168,13 @@
                           <th class="left">
                             <button class="th-sort" type="button"><span>Item Name</span><i class="fa-solid sort-caret"></i></button>
                           </th>
+                          <!-- One column per attribute the catalog defines (prototype-only:
+                               inventory-catalog-attributes). Bookcloth has none yet. -->
+                          <template data-attribute-header>
+                            <th class="left">
+                              <button class="th-sort" type="button"><span data-field="name"></span><i class="fa-solid sort-caret"></i></button>
+                            </th>
+                          </template>
                           <!-- One column per stock type (Core: *ngFor="let stockTypeId of stockTypeIdsArray") -->
                           <template>
                             <th class="col-num">
@@ -190,6 +197,10 @@
                           <tr class="row-link">
                             <td class="left"><a class="item-link" data-field="itemName"></a></td>
                           </tr>
+                        </template>
+                        <!-- Attribute cell, one per catalog attribute -->
+                        <template data-attribute-cell>
+                          <td class="left"><span data-field="value"></span></td>
                         </template>
                         <!-- Quantity cell, one per stock type -->
                         <template data-qty-cell>
@@ -231,7 +242,8 @@
     Core's catalog page, translated to static HTML.
       ViewInventoryCatalogPage → .page-scroll, .page-inner, table.data / view-inventory-catalog-page.component.css
     Prototype only (view-inventory-catalog-page.js): fills the table
-    from shared/prototype/data, search filter. Sorting, Add Item and
+    from shared/prototype/data, search filter. Attribute columns are new
+    (not in Core): see shared/prototype/data/README.md. Sorting, Add Item and
     the item page are not carried over yet.
     Flag: Core's breadcrumb for this page comes from
     inventory-breadcrumb.service; icon and label here are a guess.

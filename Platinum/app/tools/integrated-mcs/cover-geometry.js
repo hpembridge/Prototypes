@@ -5,13 +5,14 @@
    computed signals) that the editor and every output read.
 
    Rules (inches):
-     • A panel's insert comes from the binding card that has a size on
-       that panel's row (Interior Boards, Menu Cord, Ring Binder…).
-     • Board = insert + 2 × that row's offsets (H left/right, V top/bottom).
-       New rows start with the binding type's default offsets (OFFSETS,
-       the Bindery Calculator's settings).
-     • A panel no binding holds inserts on (e.g. a check presenter's back)
-       matches the widest board.
+     • A panel's insert comes from what's on it (panel.hold): corners,
+       tabs or a slide pocket, each with its own size (panel.insert).
+     • Panels with no insert of their own take the size of the cover's
+       binding (menu cord, ring binder, screwposts…), which has one
+       insert size for the whole cover. Folded inserts use the folded size.
+     • Board = insert + 2 × offsets (H left/right, V top/bottom). Offsets
+       start at the type's standard ones (the Bindery Calculator's).
+     • A panel with neither matches the widest board.
      • Every board is cut to the tallest board's height.
      • A panel width (panel.width) or the height (option.height) can be
        typed instead. The typed size wins; the insert + offsets then only
@@ -32,28 +33,32 @@
   const CENTER_GAP = 0.75;            // production control
   const GATEFOLD_WEIGHT = [0.5, 1, 0.5];   // insert width and H offset: flaps are half the center
 
-  // Binding types. offsets: the default for new rows (h = left/right,
-  // v = top/bottom). interiorBoards … cord: from the Bindery Calculator
-  // settings. clips, bands, other: PROPOSED.
-  // hardware: what the card asks for. spec/color read hardware.csv rows
-  // of that category; color2 = a second category (cord eyelets).
+  // What can be on a panel. insert: it holds one (needs a size).
+  // board: rides on an interior board, so it has carriers, a board type
+  // and an interior board sheet. features: pockets, slots and pen loops
+  // can go on it. one: singular, for field labels.
+  const HOLDS = [
+    { key: 'corners',     label: 'Corners',       one: 'Corner', insert: true, board: true, offsets: { h: 0.25, v: 0.25 } },
+    { key: 'tabs',        label: 'Tabs',          one: 'Tab',    insert: true, board: true, offsets: { h: 0.25, v: 0.25 } },
+    { key: 'slidePocket', label: 'Slide Pocket',  insert: true, offsets: { h: 0.25, v: 0.25 } },
+    { key: 'wrapped',     label: 'Wrapped Panel', features: true },
+    { key: 'lexide',      label: 'Lexide Panel',  features: true },
+    { key: 'liner',       label: 'Liner' },
+  ];
+  const holdType = key => HOLDS.find(h => h.key === key);
+  const BOARD_TYPES = ['Black Lexide', 'White Board', 'Wrapped Board'];
+
+  // Bindings that hold inserts for the whole cover. offsets for clips,
+  // bands and other are PROPOSED; the rest are the Bindery Calculator's.
   const BINDINGS = [
-    { key: 'interiorBoards', label: 'Interior Boards', offsets: { h: 0.25, v: 0.25 }, carriers: true },
-    { key: 'cord',        label: 'Menu Cord',    offsets: { h: 0.25, v: 0.5 },   hardware: { color: 'Menu Cord', color2: 'Eyelets' } },
-    { key: 'screwpost',   label: 'Screwposts',   offsets: { h: 0.375, v: 0.25 }, hardware: { spec: 'Screwposts', color: 'Screwposts' } },
-    { key: 'rings',       label: 'Ring Binder',  offsets: { h: 0.375, v: 0.25 }, hardware: { spec: 'Ring Binder', color: 'Ring Binder' } },
-    { key: 'slidePocket', label: 'Slide Pocket', offsets: { h: 0.25, v: 0.25 } },
-    { key: 'clips',       label: 'Clips',        offsets: { h: 0.25, v: 0.25 },  hardware: { color: 'Clips' } },     // PROPOSED offsets
-    { key: 'bands',       label: 'Bands',        offsets: { h: 0.25, v: 0.25 },  hardware: { spec: 'Bands', color: 'Bands' } }, // PROPOSED offsets
-    { key: 'other',       label: 'Other',        offsets: { h: 0.25, v: 0.25 } },  // PROPOSED offsets
+    { key: 'cord',      label: 'Menu Cord',   offsets: { h: 0.25, v: 0.5 } },
+    { key: 'screwpost', label: 'Screwposts',  offsets: { h: 0.375, v: 0.25 } },
+    { key: 'rings',     label: 'Ring Binder', offsets: { h: 0.375, v: 0.25 } },
+    { key: 'clips',     label: 'Clips',       offsets: { h: 0.25, v: 0.25 } },
+    { key: 'bands',     label: 'Bands',       offsets: { h: 0.25, v: 0.25 } },
+    { key: 'other',     label: 'Other',       offsets: { h: 0.25, v: 0.25 } },
   ];
   const bindingType = key => BINDINGS.find(b => b.key === key);
-
-  const INTERIORS = [
-    { key: 'liner',   label: 'Liner only' },
-    { key: 'lexide',  label: 'Lexide panel' },
-    { key: 'wrapped', label: 'Wrapped panel' },
-  ];
 
   const CORES = [
     { key: 'davey',    label: 'Davey Board' },
@@ -73,12 +78,14 @@
     return Number.isFinite(n) ? n : 0;
   }
 
-  const rowInUse = row => !!(row && num(row.w) && num(row.h));
+  const sized = x => !!(x && num(x.w) && num(x.h));
+  const holdsInsert = panel => !!holdType(panel.hold).insert;
+  const panelsWith = (option, hold) => option.panels.map((p, i) => i).filter(i => option.panels[i].hold === hold);
 
-  // The binding that holds inserts on panel i (the first card with a size there)
-  function bindingFor(option, i) {
-    return option.bindings.find(b => rowInUse(b.rows[i])) || null;
-  }
+  // Only menu cord always folds; screwposts, bands and other can
+  const isFolded = b => b.type === 'cord' || (!!b.folded && ['screwpost', 'bands', 'other'].includes(b.type));
+  // Horizontal opens sideways (twice as wide), vertical opens up (twice as tall)
+  const flatSize = b => (b.fold === 'Vertical' ? { w: num(b.w), h: 2 * num(b.h) } : { w: 2 * num(b.w), h: num(b.h) });
 
   // Gatefold widths [left, center, right]: left + right = center. Typed
   // widths win; the rest follow them, or their own insert + offsets.
@@ -110,30 +117,39 @@
     const gap = n > 1 ? CENTER_GAP : 0;
     const warnings = [];
 
+    const covers = option.bindings.filter(sized);
+    if (covers.length > 1) warnings.push(covers.map(b => bindingType(b.type).label).join(' and ') + ' both hold inserts. Pick one.');
+    const cover = covers[0] || null;
+
     const panels = option.panels.map((p, i) => {
-      const holders = option.bindings.filter(b => rowInUse(b.rows[i]));
-      if (holders.length > 1) warnings.push(labels[i] + ': ' + holders.map(b => bindingType(b.type).label).join(' and ') + ' both hold inserts. Pick one.');
-      const binding = holders[0] || null;
-      const row = binding ? binding.rows[i] : null;
-      const off = row ? { h: num(row.hOff), v: num(row.vOff) } : { h: 0, v: 0 };
-      const insertW = row ? num(row.w) : 0;
-      const insertH = row ? num(row.h) : 0;
+      const own = holdsInsert(p) && sized(p.insert);
+      const from = own ? p.insert : !holdsInsert(p) ? cover : null;
+      const type = own ? holdType(p.hold) : from ? bindingType(from.type) : null;
+      // Gatefold: the center needs twice the flaps' H offset. A panel's own
+      // fields already hold that; a cover binding has one set for all panels.
+      const wide = gatefold && i === 1 ? 2 : 1;
+      const half = gatefold && from === cover && cover ? GATEFOLD_WEIGHT[i] : 1;
+      const off = from ? { h: num(from.hOff) * (from === cover ? wide : 1), v: num(from.vOff) } : { h: 0, v: 0 };
+      const insertW = from ? num(from.w) * half : 0;
+      const insertH = from ? num(from.h) : 0;
       const needW = insertW ? insertW + 2 * off.h : 0;
       const typedW = Math.max(0, num(p.width));
       return {
         label: labels[i],
-        binding,
-        row,
+        hold: p.hold,
+        binding: from === cover ? cover : null,
+        hasInsert: !!from,
+        setOffsets: off,       // from the fields
         offsets: off,          // replaced below by what the board leaves
+        standard: type ? { h: type.offsets.h * wide, v: type.offsets.v } : null,
         insertW,
         insertH,
-        count: row ? num(row.count) : 0,
-        carriers: binding && binding.carriers ? binding.carriers.filter(c => c.panel === i && rowInUse(c)) : [],
+        carriers: holdType(p.hold).board ? p.carriers.filter(sized) : [],
         needW,                 // insert + offsets
         needH: insertH ? insertH + 2 * off.v : 0,
         typedW,
         boardW: typedW || needW,
-        matched: !row,         // no insert of its own: sized from the other panels
+        matched: !from,        // no insert: sized from the other panels
       };
     });
 
@@ -157,7 +173,6 @@
     const calcH = Math.max(0, ...panels.map(p => p.needH));
     const typedH = Math.max(0, num(option.height));
     const boardH = typedH || calcH;
-    if (!boardH || panels.some(p => !p.boardW)) warnings.push('Type the panel widths and height, or add a binding with an insert size.');
 
     // Check the sizes against the insert + offsets
     const under = (size, need) => size < need - 1e-6;
@@ -178,7 +193,7 @@
 
     // Outputs print the offset the board actually leaves
     panels.forEach(p => {
-      if (!p.binding) return;
+      if (!p.hasInsert) return;
       p.offsets = {
         h: (p.boardW - p.insertW) / 2,
         v: typedH ? (boardH - p.insertH) / 2 : p.offsets.v,
@@ -199,9 +214,14 @@
       }
     }
 
-    (option.features || []).forEach(f => { if (!f.panels.length) warnings.push(f.name + ': pick the panels it goes on.'); });
 
     return { labels, panels, gap, gatefold, boardH, calcH, typedH: !!typedH, tooShort, flatW: panels.some(p => p.boardW) ? x : 0, flatH: boardH, warnings };
+  }
+
+  // Whether a panel's insert sits at anything but the type's standard offsets
+  function offsetIsOff(gp) {
+    const differs = (a, b) => Math.abs(a - b) > 1e-6;
+    return !!gp.standard && (differs(gp.offsets.h, gp.standard.h) || differs(gp.offsets.v, gp.standard.v));
   }
 
   // Inches → shop notation to the nearest 1/16 (e.g. 19 1/2")
@@ -224,7 +244,8 @@
   const formatSize = (w, h) => (w && h ? formatInches(w) + ' × ' + formatInches(h) : '—');
 
   window.CoverGeometry = {
-    CENTER_GAP, GATEFOLD_WEIGHT, BINDINGS, INTERIORS, CORES,
-    bindingType, panelLabels, bindingFor, rowInUse, compute, formatInches, formatOffset, formatSize, num,
+    CENTER_GAP, GATEFOLD_WEIGHT, HOLDS, BOARD_TYPES, BINDINGS, CORES,
+    holdType, bindingType, panelLabels, panelsWith, holdsInsert, sized, isFolded, flatSize,
+    compute, offsetIsOff, formatInches, formatOffset, formatSize, num,
   };
 })();

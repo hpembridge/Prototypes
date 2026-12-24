@@ -1,0 +1,45 @@
+id,catalogId,name,sortOrder
+1,16,Vendor ID,1
+2,16,Min Insert Size,2
+3,16,Max Insert Size,3
+4,16,Band Width,4
+5,16,Color,5
+6,17,Color,1
+7,18,Length,1
+8,18,Color,2
+9,18,Diameter,3
+10,19,Type,1
+11,19,Note,2
+12,20,Brand,1
+13,20,Binding Style,2
+14,20,Page Size,3
+15,20,Stocked,4
+16,21,Line,1
+17,21,Finish,2
+18,22,Vendor ID,1
+19,22,Grade,2
+20,22,Shape,3
+21,22,Size,4
+22,22,Thickness,5
+23,23,Cord Color,1
+24,23,End Style,2
+25,23,End Color,3
+26,23,Length,4
+27,24,Hole Size,1
+28,24,Finish,2
+29,24,Part Number,3
+30,25,Type,1
+31,25,Note,2
+32,26,Ring Type,1
+33,26,Part Number,2
+34,26,Max Inserts,3
+35,26,Ring Size,4
+36,26,Max Insert Size,5
+37,26,Min Insert Size,6
+38,26,Ring Spacing,7
+39,26,Finish,8
+40,26,Note,9
+41,27,Color,1
+42,27,Size,2
+43,28,Description,1
+44,28,Note,2

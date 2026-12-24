@@ -101,28 +101,34 @@
   <!-- Workspace markup, then the scripts that need it: import/* copied from
        Bindery Proofing (material library + artwork), then this tool -->
   <script src="../../../shared/prototype/include.js"
-          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/sortable.js cover-geometry.js integrated-mcs.js"></script>
+          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/sortable.js import/combobox.js print-images.js cover-geometry.js cover-components.js integrated-mcs.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
     Components → markup + styles (integrated-mcs.css)
       IntegratedMcs        → .mcs-page, .mcs-workspace (rail | preview)
-      SaveSplitButton      → .mcs-split, in the preview bar beside the stage toggle; hidden when embedded
+      SaveSplitButton      → .mcs-split, in .mcs-preview__bar with the stage and Edit option; hidden when embedded
       OptionsRail          → .mcs-rail, .mcs-option-item          (@for over options; .mcs-option-item__checks = open warnings)
       OutputPreview        → .mcs-preview: the stage's output pages; these are the summary view (no separate read-only view)
       EditFlyout           → #modal-mcsEdit: Core .aside-* shell + .mcs-flyout (no dimming)
-        FlyoutTabs         → .detail-edit-tabs / .detail-edit-tab (local copy of the job page's)
+        FlyoutHead         → .mcs-flyout-head (sticky)
+          FlyoutTabs       → .detail-edit-tabs / .detail-edit-tab (local copy of the job page's)
+          JumpLinks        → .mcs-jump-links / .mcs-jump-link (Features only; markSection() highlights the section in view)
         GeneralPanel       → [data-mcs-tab-panel="general"] (job-level)
-        SegToggle          → .seg-toggle / .seg-toggle-btn (local copy of Core's interior boards tool)
+        SegToggle          → .seg-toggle / .seg-toggle-btn (new look for Core's), .seg-toggle--lg (stage), .mcs-seg-custom (with a Custom number)
         ConstructionPanel  → [data-mcs-tab-panel="construction"]
           SizeEditor       → .mcs-size-editor, .mcs-size-field: CoverDrawing with a field per panel width + one for height
+            PanelEditors   → .mcs-panel-editors, .mcs-panel-editor: what's on each panel, laid over the drawing
+          GeneralMaterials → .mcs-general-row
+        Combobox           → .combobox* + #tpl-combobox-* (import/combobox.js); every material, size and label suggestion field
           CoreMaterials, SailclothReveal → .mcs-link-rows / .mcs-link-row (chain-linked, as in the Cover Visualizer)
-        BindingPanel       → [data-mcs-tab-panel="binding"]
-          BindingCard      → .mcs-binding-card (@for over bindings; candidate Angular component)
-            BindingGrid    → .mcs-binding-grid, .mcs-binding-row (+ --carrier), .mcs-link-input
-        MaterialsPanel     → [data-mcs-tab-panel="materials"], #tpl-material-row, .mcs-table
-        DecorationPanel    → [data-mcs-tab-panel="decoration"], .mcs-table
+        FeaturesPanel      → [data-mcs-tab-panel="features"]
+          HoldCard         → #tpl-hold-card, .mcs-binding-card (corners, tabs, slide pocket, wrapped, Lexide: a row per panel, with its carriers or interior features)
+          BindingCard      → [data-binding-card], .mcs-binding-card, .mcs-insert-size, .mcs-range (whole-cover bindings)
+          DecorationCard   → [data-decor-card]
+        ComponentsPanel    → [data-mcs-tab-panel="components"], .mcs-table--components
       OutputPreview
         ProofSettings      → [data-proof-settings], .mcs-preview__tools, .mcs-preview__tool, .mcs-preview__add-art
+        PageStylePicker    → .mcs-page-style*; the 12 colors are [data-page-style="…"] in the CSS, shared by the swatches and the proof page
         PreviewDropHint    → .mcs-preview__drop-hint (shown by .mcs-preview.is-dragover)
       Outputs
         CoverDrawing       → #tpl-drawing, .cover-drawing*
@@ -133,10 +139,12 @@
     Simulated in integrated-mcs.js (→ Angular state, services, event handlers):
       • State: job + options[]; every input writes back to it.
       • Flyout: edits apply live; opening snapshots state, Cancel / Escape restores it.
-      • Linking: core material, sailcloth reveal and binding fields copy to every linked panel.
+      • Linking: core material, sailcloth reveal and insert fields copy to every linked panel.
       • Sizes: cover-geometry.js (→ CoverGeometryService). Center gap is fixed at ¾".
         A typed panel width or height replaces the calculated one; insert + offsets then only validate it.
-      • Hardware: data/hardware.csv (→ an API / sheet tab); the row's part number stays in the data for downstream tools but is never shown (creative view).
+      • One value, several fields: fieldRef() maps every field to the value it edits (→ [(ngModel)] on one model).
+      • Hardware: cover-components.js reads the Hardware library from the shared inventory data (→ inventory API); part numbers are never shown (creative view).
+      • Components: CoverComponents.list() (→ a computed signal).
       • Material library: import/sheet-data.js reads the Google Sheet (→ an API).
       • Artwork: import/*.js read PSD previews, CMYK via Little CMS, .opt files.
         Add artwork (browse) or files dropped anywhere on the preview add to the current option.

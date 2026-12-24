@@ -24,6 +24,7 @@ A column named `a.b` becomes a nested object (`detailPaper.size` →
 | job-ship-tos.csv, job-ship-to-packages.csv | JobShipTo, JobShipToPackage | |
 | job-types, production-types, job-note-types, job-contact-types, customer-types, shipping-* | lookups | |
 | inventory-*.csv | InventoryLibrary, InventoryCatalog, InventoryStockType, InventoryItem | quantities are `onOrder / inHouse / allocated` per stock type |
+| inventory-catalog-attributes.csv, inventory-item-attributes.csv | — | prototype-only. Which attributes a catalog has (Ring Size, End Style…) and each item's values. Hardware differs too much by catalog for product line / family / color |
 | scan-locations.csv, departments.csv | — | real Loc_tab.xlsx contents (from the Location Board) |
 | job-scans, job-time-entries, board-views | — | prototype-only, Location Board |
 | users.csv, current-user.csv | PlatinumUser | `departmentId`, `position`, `authType`, `enableDUO2Factor`, `isSalesman`, `trelloUser`, `trelloBoardId` are prototype-only |
@@ -36,5 +37,9 @@ A column named `a.b` becomes a nested object (`detailPaper.size` →
 - Lookup ids (note types 1–4, contact types 1–3, customer types) are assumed,
   not taken from the database. Core code shows 1 = General note, 3 = Shipping
   note, 1 = Proofing contact, 3 = Shipping notification; the rest are guesses.
-- Catalog item counts (`numItems`) are display numbers; only Bookcloth has items.
+- Catalog item counts (`numItems`) are display numbers; only Bookcloth and the
+  Hardware catalogs have items.
+- The Hardware library is the contents of hardware.xlsx, one catalog per tab.
+  Ring binders are split into one item per finish. Barcodes are made up, and
+  there are no quantities yet (they show N/A). The Integrated MCS reads it.
 - The Rollout Manager and Bindery Calculator still use their own data files.

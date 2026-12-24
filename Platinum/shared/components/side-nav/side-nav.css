@@ -267,3 +267,9 @@
     display: none;
   }
 }
+
+/* The empty slot, when the sidebar was left collapsed (52px = Core's --sidebar-cw) */
+.side-nav-slot.is-collapsed {
+    width: 52px;
+    min-width: 52px;
+}

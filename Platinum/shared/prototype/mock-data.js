@@ -45,6 +45,7 @@
     // Inventory
     'inventory-libraries', 'inventory-catalogs', 'inventory-stock-types',
     'inventory-items', 'inventory-item-quantities',
+    'inventory-catalog-attributes', 'inventory-item-attributes',
   ];
 
   const dataUrl = new URL('data/', document.currentScript.src);

@@ -2,3 +2,8 @@
    ViewInventoryCatalogPage — prototype-only additions
    .back-link now uses the global style (shared/styles/components/buttons.css).
    ================================================================== */
+
+/* Attribute columns make the table wide: keep names on one line, let it scroll */
+table.data .item-link {
+    white-space: nowrap;
+}

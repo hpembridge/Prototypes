@@ -6,3 +6,110 @@ id,catalogId,itemName,barcodeString,productLine,family,color
 5,1,Majilite-Majilite-Attache-White,BOO-0080,Majilite,Attache,White
 6,1,Majilite-Majilite-Attache-Blue,BOO-0031,Majilite,Attache,Blue
 7,1,Majilite-Majilite-Baby Ostrich-Cobalt Blue,BOO-0017,Majilite,Baby Ostrich,Cobalt Blue
+101,16,"Bands-Standard-Black-8.5"" and up",BND-0001,,,Black
+102,16,"Bands-Standard-Blue-8.5"" and up",BND-0002,,,Blue
+103,16,"Bands-Standard-Red-8.5"" and up",BND-0003,,,Red
+104,16,"Bands-Standard-Orange-8.5"" and up",BND-0004,,,Orange
+105,16,"Bands-Standard-White-8.5"" and up",BND-0005,,,White
+106,16,"Bands-Standard-Black-5.5"" and under",BND-0006,,,Black
+107,16,"Bands-Standard-Blue-5.5"" and under",BND-0007,,,Blue
+108,16,"Bands-Standard-Red-5.5"" and under",BND-0008,,,Red
+109,16,"Bands-Standard-Orange-5.5"" and under",BND-0009,,,Orange
+110,16,"Bands-Standard-White-5.5"" and under",BND-0010,,,White
+111,16,"Bands-Thin-Black-5.5"" and under",BND-0011,,,Black
+112,16,"Bands-Thin-Blue-5.5"" and under",BND-0012,,,Blue
+113,16,"Bands-Thin-Red-5.5"" and under",BND-0013,,,Red
+114,16,"Bands-Thin-Orange-5.5"" and under",BND-0014,,,Orange
+115,16,"Bands-Thin-White-5.5"" and under",BND-0015,,,White
+116,17,Clips-Black,CLP-0001,,,Black
+117,17,Clips-Antique Brass,CLP-0002,,,Antique Brass
+118,17,Clips-Nickel,CLP-0003,,,Nickel
+119,17,Clips-Custom,CLP-0004,,,Custom
+120,18,"Coils-12""-Black-9mm",COI-0001,,,Black
+121,18,"Coils-18""-Black-9mm",COI-0002,,,Black
+122,19,Rivets-Custom,RIV-0001,,,
+123,20,Plastic Sleeves-Rochester-3-Hole-8.5 x 11,SLV-0001,,,
+124,20,Plastic Sleeves-Rochester-3-Hole-8.5 x 14,SLV-0002,,,
+125,20,Plastic Sleeves-Rochester-Spiral,SLV-0003,,,
+126,21,Snaps-Line 20-Shiny Brass Plate,SNP-0001,,,Shiny Brass Plate
+127,21,Snaps-Line 20-Shiny Nickel Plate,SNP-0002,,,Shiny Nickel Plate
+128,21,Snaps-Line 20-Antique Brass Plate,SNP-0003,,,Antique Brass Plate
+129,21,Snaps-Line 20-Antique Nickel Plate,SNP-0004,,,Antique Nickel Plate
+130,21,Snaps-Line 20-Antique Copper Plate,SNP-0005,,,Antique Copper Plate
+131,21,Snaps-Line 20-Gun Metal Matte,SNP-0006,,,Gun Metal Matte
+132,21,Snaps-Line 24-Shiny Brass Plate,SNP-0007,,,Shiny Brass Plate
+133,21,Snaps-Line 24-Shiny Nickel Plate,SNP-0008,,,Shiny Nickel Plate
+134,21,Snaps-Line 24-Antique Brass Plate,SNP-0009,,,Antique Brass Plate
+135,21,Snaps-Line 24-Antique Nickel Plate,SNP-0010,,,Antique Nickel Plate
+136,21,Snaps-Line 24-Antique Copper Plate,SNP-0011,,,Antique Copper Plate
+137,21,Snaps-Line 24-Gun Metal Matte,SNP-0012,,,Gun Metal Matte
+138,21,Snaps-Line 24-Themed,SNP-0013,,,Themed
+139,22,"Magnets-N52-Rectangular-1/2"" x 1""",MAG-0001,,,
+140,22,"Magnets-N52-Round-3/8"" diameter",MAG-0002,,,
+141,23,"Elastic Cords-Black-Barb-Silver-5.5""",CRD-0001,,,Black
+142,23,"Elastic Cords-Black-Barb-Silver-6""",CRD-0002,,,Black
+143,23,"Elastic Cords-Black-Barb-Silver-6.5""",CRD-0003,,,Black
+144,23,"Elastic Cords-Black-Barb-Silver-8""",CRD-0004,,,Black
+145,23,"Elastic Cords-Black-Barb-Silver-8.5""",CRD-0005,,,Black
+146,23,"Elastic Cords-Black-Barb-Silver-10""",CRD-0006,,,Black
+147,23,"Elastic Cords-Black-Barb-Silver-11""",CRD-0007,,,Black
+148,23,"Elastic Cords-Black-Barb-Gold-5""",CRD-0008,,,Black
+149,23,"Elastic Cords-Black-Barb-Gold-5.5""",CRD-0009,,,Black
+150,23,"Elastic Cords-Black-Barb-Gold-8""",CRD-0010,,,Black
+151,23,"Elastic Cords-Black-Barb-Gold-10""",CRD-0011,,,Black
+152,23,"Elastic Cords-Black-Ball-Silver-8""",CRD-0012,,,Black
+153,23,"Elastic Cords-Black-Ball-Silver-9""",CRD-0013,,,Black
+154,23,"Elastic Cords-Black-Ball-Silver-10""",CRD-0014,,,Black
+155,23,"Elastic Cords-Black-Ball-Gold-8""",CRD-0015,,,Black
+156,23,"Elastic Cords-Black-Ball-Gold-10""",CRD-0016,,,Black
+157,23,"Elastic Cords-Gold-Ball-Gold-6""",CRD-0017,,,Gold
+158,23,"Elastic Cords-Gold-Ball-Gold-6.5""",CRD-0018,,,Gold
+159,23,"Elastic Cords-Gold-Ball-Gold-7.5""",CRD-0019,,,Gold
+160,23,"Elastic Cords-Gold-Ball-Gold-8.5""",CRD-0020,,,Gold
+161,23,"Elastic Cords-Gold-Barb-Gold-8""",CRD-0021,,,Gold
+162,23,"Elastic Cords-White-Ball-Silver-9""",CRD-0022,,,White
+163,23,"Elastic Cords-White-Ball-Silver-9.5""",CRD-0023,,,White
+164,24,"Eyelets-3/16""-Brass",EYE-0001,,,Brass
+165,24,"Eyelets-3/16""-Nickel",EYE-0002,,,Nickel
+166,24,"Eyelets-3/16""-Black",EYE-0003,,,Black
+167,24,"Eyelets-3/16""-Copper",EYE-0004,,,Copper
+168,24,"Eyelets-1/4""-Brass",EYE-0005,,,Brass
+169,24,"Eyelets-1/4""-Nickel",EYE-0006,,,Nickel
+170,25,O-Rings-Custom,ORG-0001,,,
+171,26,"Ring Binders-2 Ring-1/2""-Nickel-3 1/4"" apart",RNG-0001,,,Nickel
+172,26,"Ring Binders-2 Ring-1/2""-Gold-3 1/4"" apart",RNG-0002,,,Gold
+173,26,"Ring Binders-2 Ring-1/2""-Black-3 1/4"" apart",RNG-0003,,,Black
+174,26,Ring Binders-3 Ring-15mm-Nickel-Short,RNG-0004,,,Nickel
+175,26,Ring Binders-3 Ring-15mm-Gold-Short,RNG-0005,,,Gold
+176,26,Ring Binders-3 Ring-15mm-Black-Short,RNG-0006,,,Black
+177,26,Ring Binders-3 Ring-15mm-Nickel-Long,RNG-0007,,,Nickel
+178,26,Ring Binders-3 Ring-15mm-Gold-Long,RNG-0008,,,Gold
+179,26,Ring Binders-3 Ring-15mm-Black-Long,RNG-0009,,,Black
+180,26,"Ring Binders-3 Ring-1/2""-Nickel-Short",RNG-0010,,,Nickel
+181,26,"Ring Binders-3 Ring-1/2""-Gold-Short",RNG-0011,,,Gold
+182,26,"Ring Binders-3 Ring-1/2""-Black-Short",RNG-0012,,,Black
+183,26,"Ring Binders-3 Ring-1/2""-Nickel-Long",RNG-0013,,,Nickel
+184,26,"Ring Binders-3 Ring-1/2""-Gold-Long",RNG-0014,,,Gold
+185,26,"Ring Binders-3 Ring-1/2""-Black-Long",RNG-0015,,,Black
+186,26,"Ring Binders-3 Ring-3/4""-Nickel-Short",RNG-0016,,,Nickel
+187,26,"Ring Binders-3 Ring-3/4""-Gold-Short",RNG-0017,,,Gold
+188,26,"Ring Binders-3 Ring-3/4""-Black-Short",RNG-0018,,,Black
+189,26,"Ring Binders-3 Ring-3/4""-Nickel-Long",RNG-0019,,,Nickel
+190,26,"Ring Binders-3 Ring-3/4""-Gold-Long",RNG-0020,,,Gold
+191,26,"Ring Binders-3 Ring-3/4""-Black-Long",RNG-0021,,,Black
+192,27,"Screw Posts-Aluminum-1/8""",SCR-0001,,,Aluminum
+193,27,"Screw Posts-Aluminum-1/4""",SCR-0002,,,Aluminum
+194,27,"Screw Posts-Aluminum-3/8""",SCR-0003,,,Aluminum
+195,27,"Screw Posts-Aluminum-1/2""",SCR-0004,,,Aluminum
+196,27,"Screw Posts-Aluminum-5/8""",SCR-0005,,,Aluminum
+197,27,"Screw Posts-Brass-1/8""",SCR-0006,,,Brass
+198,27,"Screw Posts-Brass-3/16""",SCR-0007,,,Brass
+199,27,"Screw Posts-Brass-1/4""",SCR-0008,,,Brass
+200,27,"Screw Posts-Brass-3/8""",SCR-0009,,,Brass
+201,27,"Screw Posts-Brass-1/2""",SCR-0010,,,Brass
+202,27,"Screw Posts-Black-1/8""",SCR-0011,,,Black
+203,27,"Screw Posts-Black-3/16""",SCR-0012,,,Black
+204,27,"Screw Posts-Black-1/4""",SCR-0013,,,Black
+205,27,"Screw Posts-Black-3/8""",SCR-0014,,,Black
+206,27,"Screw Posts-Black-1/2""",SCR-0015,,,Black
+207,28,Custom Hardware-Custom,CUS-0001,,,

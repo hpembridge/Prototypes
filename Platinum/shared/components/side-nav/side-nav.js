@@ -12,7 +12,10 @@
      3. Marks the item named by data-side-nav as active
         (Angular: [class.active]="currentRoute === navLink.route").
      4. Wires the collapse button to toggle .collapsed
-        (Angular: toggleSidebar()).
+        (Angular: toggleSidebar()). The choice is saved in localStorage,
+        so the sidebar stays collapsed from page to page.
+        Pages can follow it: SideNav.isCollapsed(), SideNav.setCollapsed(),
+        and the 'sidenav:collapsed' event on window.
 
    Page setup:
      <link rel="stylesheet" href="../../shared/styles/index.css" />
@@ -32,6 +35,23 @@
   const scriptUrl = document.currentScript.src;
   const repoRoot = new URL('../../../', scriptUrl);
   const markupUrl = new URL('side-nav.html', scriptUrl);
+
+  // Storage can be blocked (private windows); the sidebar still works without it
+  const COLLAPSED_KEY = 'platinum.sideNav.collapsed';
+  function wasCollapsed() {
+    try { return localStorage.getItem(COLLAPSED_KEY) === 'true'; } catch { return false; }
+  }
+  let collapsed = wasCollapsed();
+  function setCollapsed(value) {
+    collapsed = value;
+    try { localStorage.setItem(COLLAPSED_KEY, String(value)); } catch { /* not saved */ }
+    document.getElementById('sidebar')?.classList.toggle('collapsed', value);
+    window.dispatchEvent(new CustomEvent('sidenav:collapsed', { detail: { collapsed: value } }));
+  }
+  window.SideNav = { isCollapsed: () => collapsed, setCollapsed };
+
+  // Before the markup loads, so the empty slot doesn't hold the full width
+  const applySlot = () => document.querySelector('[data-side-nav]')?.classList.toggle('is-collapsed', collapsed);
 
   function mount(markup) {
     const slot = document.querySelector('[data-side-nav]');
@@ -54,13 +74,15 @@
     });
 
     sidebar.querySelector('[data-side-nav-toggle]').addEventListener('click', () => {
-      sidebar.classList.toggle('collapsed');
+      setCollapsed(!collapsed);
     });
+    sidebar.classList.toggle('collapsed', collapsed);
 
     slot.replaceWith(sidebar);
   }
 
   function load() {
+    applySlot();
     fetch(markupUrl)
       .then(response => response.text())
       .then(mount)
