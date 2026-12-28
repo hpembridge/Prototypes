@@ -2020,14 +2020,9 @@
     display: none;
 }
 
-/* Saved PDFs: print-images.js paints the sheen into the image, and masks
-   transparent art back to its shape */
+/* Saved PDFs: print-images.js paints the sheen into the image */
 .proof-image[data-print-copy] .proof-image__sheen {
     display: none;
-}
-
-.proof-image[data-print-copy="masked"] .proof-image__img {
-    mask: var(--img-src) 0 0 / 100% 100% no-repeat;
 }
 
 .proof-image__scale {
@@ -2445,10 +2440,27 @@
 
 .mcs-print { display: none; }
 
+/* While a save is being prepared: laid out off screen, so the art can be
+   measured and everything has loaded before the print dialog opens */
+@media screen {
+    .mcs-print.is-preparing {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: -100000px;
+    }
+}
+
 /* The print root sits on <body>; while saving, everything else is hidden
    (works on the Tools page and the job page alike) */
 @media print {
     @page { margin: 0; }
+
+    /* The job page's body is a flex row. Chrome then shrinks every page to 2/3
+       when an 11 × 17 page comes before a 17 × 11 one. */
+    body.mcs-printing {
+        display: block;
+    }
 
     body.mcs-printing > *:not(.mcs-print) {
         display: none !important;

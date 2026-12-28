@@ -337,7 +337,7 @@
     const twin = (list, item, i, kind) => list.filter(x => kind(x) === kind(item))[src[list === was.decoration ? 'decoration' : list === was.hardware ? 'hardware' : 'bindings'].slice(0, i).filter(x => kind(x) === kind(item)).length];
     const colorsOf = (item, mine) => {
       if (!keep || !mine) return;
-      Object.keys(item).filter(k => /Color$/.test(k) || ['mechanismMaterial', 'backingMaterial', 'underlay'].includes(k)).forEach(k => { item[k] = own(mine[k], item[k]); });
+      Object.keys(item).filter(k => /Color$/.test(k) || ['mechanismMaterial', 'backingMaterial', 'underlay'].includes(k) || (k === 'info' && item.type === 'colorprint')).forEach(k => { item[k] = own(mine[k], item[k]); });
       Object.keys(item.specs || {}).filter(k => /color|finish/i.test(k)).forEach(k => { item.specs[k] = own((mine.specs || {})[k], item.specs[k]); });
     };
 
@@ -473,9 +473,37 @@
     return f;
   }
 
+  /* Panel sizes first, then a binding: its insert fills in from the panel, less
+     the offsets. insert: the fields to fill; board: the panel it goes on. */
+  function fillInsert(insert, board, boardH, offH, replace) {
+    const fit = (size, off) => (size - 2 * off > 0 ? Number((size - 2 * off).toFixed(4)) : '');
+    const w = fit(board.boardW, offH), h = fit(boardH, num(insert.vOff));
+    if (w && (!num(insert.w) || (replace && board.typedW))) insert.w = w;
+    if (h && (!num(insert.h) || (replace && num(replace.height)))) insert.h = h;
+  }
+
+  // A typed size that's now just insert + offsets goes back to being worked out,
+  // so the panel follows the insert from here on
+  function dropTypedSizes(option) {
+    const geo = G.compute(option), same = (a, b) => Math.abs(a - b) < 1e-6;
+    if (geo.typedH && same(geo.boardH, geo.calcH)) option.height = '';
+    geo.panels.forEach((gp, i) => { if (gp.typedW && gp.needW && same(gp.typedW, gp.calcW)) option.panels[i].width = ''; });
+  }
+
+  // A binding that holds inserts for the whole cover: sized for the narrowest
+  // panel, or a gatefold's center. Not when the panels hold their own.
+  function fillBinding(option, b) {
+    if (G.sidesOf(option).some(s => G.holdsInsert(s) && G.sized(s.insert)) || option.bindings.some(x => x !== b && G.sized(x))) return;
+    const geo = G.compute(option);
+    const board = geo.gatefold ? geo.panels[1] : geo.panels.reduce((a, p) => (p.boardW < a.boardW ? p : a));
+    fillInsert(b, board, geo.boardH, num(b.hOff) * (geo.gatefold ? 2 : 1));
+  }
+
   // Puts something on a panel. A new wrapped panel starts with the other wrapped panels' material.
   function setHold(option, i, hold) {
     const p = sideOf(option, i);
+    // A size left from something taken off earlier gives way to a typed panel size
+    if (G.holdType(hold).insert) fillInsert(p.insert, G.compute(option).sides[i], G.compute(option).boardH, num(p.insert.hOff), !G.holdsInsert(p) && option);
     if (hold === 'wrapped' && !p.material) p.material = (G.sidesOf(option).find(x => x.hold === 'wrapped' && x.material) || p).material;
     // Corners and tabs can't be mixed on one cover (for now), so the other
     // panels change with this one and keep the same settings
@@ -486,6 +514,7 @@
       mixed.forEach(j => { sideOf(option, j).hold = hold; });
     }
     p.hold = hold;
+    if (G.holdType(hold).insert) dropTypedSizes(option);
     // A single panel shows its exterior on one side, never on both or neither
     if (option.panels.length === 1 && !G.holdsSomething(p)) {
       const other = sideOf(option, 1 - i);
@@ -1486,7 +1515,7 @@
   };
 
   function newDecoration(type) {
-    return { id: newId(), type, side: '', artwork: '', material: '', materialPicked: false, die: '', dieJob: '', finish: '', foilColor: '', dieType: '', backing: '', backingMaterial: '', process: '', underlay: '', printColor: '', info: '', w: '', h: '', x: '', y: '' };
+    return { id: newId(), type, side: '', artwork: '', material: '', materialPicked: false, die: '', dieJob: '', finish: '', foilColor: '', dieType: '', backing: '', backingMaterial: '', process: '', underlay: '', info: '', w: '', h: '', x: '', y: '' };
   }
 
   // "Deboss", or "Deboss 1", "Deboss 2" when there are several
@@ -1518,7 +1547,7 @@
   // What the client proof calls it: "Deboss with Foil (Gold)", "Color Print (White)", "Engrave"
   function decorName(d) {
     if (d.type === 'deboss' && d.finish === 'Foil') return 'Deboss with Foil' + (d.foilColor ? ' (' + d.foilColor + ')' : '');
-    if (d.type === 'colorprint') return 'Color Print' + (d.printColor ? ' (' + d.printColor + ')' : '');
+    if (d.type === 'colorprint') return 'Color Print' + (d.info.trim() ? ' (' + d.info.trim().replace(/\s+/g, ' ') + ')' : '');
     if (d.type === 'laser' && d.process) return d.process;
     return DECOR_TYPES[d.type];
   }
@@ -1531,7 +1560,7 @@
       emboss: [die],
       diecut: [die, d.backing ? d.backing + (d.backingMaterial ? ': ' + d.backingMaterial : '') : ''],
       laser: [d.process, d.process === 'Laser-Cut' && d.underlay ? 'underlay ' + d.underlay : ''],
-      colorprint: [d.printColor, d.info],
+      colorprint: [d.info],
       sewing: [d.info],
       other: [d.info],
     }[d.type] || [];
@@ -2434,29 +2463,48 @@
     return [];
   }
 
-  async function save(outputs, name) {
-    const root = $('[data-print-root]');
-    const pages = [];
-    state.options.forEach((option, i) => outputs.forEach(o => pages.push(...pagesFor(o, option, i))));
-    if (!pages.length) { Toastr.warning('Nothing to save: ' + outputs.map(o => OUTPUT_NAMES[o].toLowerCase()).join(', ') + ' has no pages yet.'); return; }
-    root.replaceChildren(...pages.map(p => p[0]));
-    await Promise.all($$('img', root).map(img => img.decode().catch(() => {})));
-    // Lay the pages out (off screen) so the art can be measured
-    root.style.cssText = 'display:block;position:absolute;left:-100000px;top:0';
-    pages.forEach(([page, option, type]) => {
-      if (type === 'proof') fitProofImages(page, option);
-      if (type === 'art') fitProductionImages(page, option);
-      if (type === 'sheet') fitSheetDrawing(page);
-    });
-    await PrintImages.prepare(root);   // print-sized copies, so the PDF can be emailed
-    root.style.cssText = '';
+  let saving = false;
 
+  async function save(outputs, name) {
+    if (saving) return;   // the last one is still being prepared
+    const root = $('[data-print-root]');
+    saving = true;
+    try {
+      const pages = [];
+      state.options.forEach((option, i) => outputs.forEach(o => pages.push(...pagesFor(o, option, i))));
+      if (!pages.length) { Toastr.warning('Nothing to save: ' + outputs.map(o => OUTPUT_NAMES[o].toLowerCase()).join(', ') + ' has no pages yet.'); return; }
+      root.replaceChildren(...pages.map(p => p[0]));
+      root.classList.add('is-preparing');
+      const imagesReady = () => Promise.all($$('img', root).map(img => img.decode().catch(() => {})));
+      await imagesReady();
+      pages.forEach(([page, option, type]) => {
+        if (type === 'proof') fitProofImages(page, option);
+        if (type === 'art') fitProductionImages(page, option);
+        if (type === 'sheet') fitSheetDrawing(page);
+      });
+      await PrintImages.prepare(root);   // print-sized copies, so the PDF can be emailed
+      await document.fonts.ready;
+      printPages(root, (state.job.number || 'Job') + ' ' + name);
+    } catch (err) {
+      console.error(err);
+      Toastr.error('Couldn’t save the ' + name.toLowerCase() + '. Refresh the page and try again.');   // the details are in the console
+    } finally {
+      root.classList.remove('is-preparing');
+      saving = false;
+    }
+  }
+
+  // The dialog can open late (Chrome waits for anything still loading), so the
+  // page is put back when printing ends, not when print() returns
+  function printPages(root, fileName) {
     const title = document.title;
-    document.title = (state.job.number || 'Job') + ' ' + name;
+    document.title = fileName;   // the PDF's file name
     document.body.classList.add('mcs-printing');
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('mcs-printing');
+      document.title = title;
+    }, { once: true });
     window.print();
-    document.body.classList.remove('mcs-printing');
-    document.title = title;
   }
 
   const saveDefault = () => {
@@ -2769,8 +2817,10 @@
       }
       case 'add-binding': {
         const b = newBinding(btn.dataset.type);
-        C.settlePicks(b);
         option.bindings.push(b);
+        fillBinding(option, b);
+        dropTypedSizes(option);
+        C.settlePicks(b);
         added = 'binding:' + b.id;
         break;
       }

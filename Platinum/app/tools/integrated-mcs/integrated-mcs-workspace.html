@@ -7,7 +7,13 @@
      Pulled in by shared/prototype/include.js; the scripts that need it
      (import/*, cover-geometry.js, integrated-mcs.js) load after it via
      include.js's data-then. Angular: the IntegratedMcs component.
+
+     PROTOTYPE ONLY: keep the body tags around the markup. Live Server adds
+     its reload script at the closing body tag. Without one it uses the
+     closing svg tags instead, and with more than one of those it cuts off
+     the end of this file (the construction sheet's template).
      ============================================================ -->
+<body>
 <!-- ══════════════════════════════════════════════════════════════
      IntegratedMcs
      ══════════════════════════════════════════════════════════════ -->
@@ -905,15 +911,11 @@
                         </div>
                       </div>
 
-                      <!-- Color print: its color prints on the client proof -->
-                      <div class="form-group" data-decor-for="colorprint">
-                        <label class="form-label">Print color</label>
-                        <input class="form-input" type="text" aria-label="Print color" data-decor-input="printColor" />
-                      </div>
                       <!-- Color print, Sewing and Other: free text -->
                       <div class="form-group" data-decor-for="colorprint sewing other">
                         <label class="form-label" data-field="infoLabel"></label>
                         <textarea class="form-input" rows="2" data-decor-input="info"></textarea>
+                        <p class="form-help" data-decor-for="colorprint">Prints on the client proof, like Color Print (White).</p>
                       </div>
                       <ul class="callout callout--warning mcs-warning-list" data-list="ownerWarnings">
                         <template><li class="type-body-sm" data-field="text"></li></template>
@@ -1663,4 +1665,4 @@
   </article>
 </template>
 
-
+</body>
