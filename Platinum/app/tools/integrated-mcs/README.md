@@ -12,12 +12,16 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 
 ## Layout
 
-**Options rail | preview.** The output pages (proof, construction sheet, interior boards, production art) are the summary; there's no separate read-only view.
+**Options rail | preview | edit panel.** The output pages (proof, construction sheet, interior boards, production art) are the summary; there's no separate read-only view.
 
-- **Options rail (left):** one card per option with its panel count and how many things are left to check (hover the count to list them). Hover a card to duplicate or delete it. **Add option** opens the new option in the flyout; Cancel removes it again. The rail collapses together with the sidebar (one shared setting, saved in `localStorage` by side-nav.js): options show as numbers, with a dot when there's something to check.
-- **Preview (middle):** Client proof · Production art.
-- **Edit option** (next to Save, above the preview) opens the flyout at Construction.
-- **Edit flyout:** Core's `<aside-flyout>` shell, but the page isn't dimmed and stays usable, so the preview and rail update as you type. **Done** keeps the edits; **Cancel**, ✕ or Escape puts back what was there when it opened. Tabs (the job page's aside tabs): General (job-level) · Construction · Features · Components. Proof artwork settings live on the preview (see below).
+- **Options rail (left):** one card per option with its panel count and how many things are left to check (hover the count to list them). Hover a card to duplicate or delete it. **Add option** adds one and selects it. The rail collapses together with the sidebar (one shared setting, saved in `localStorage` by side-nav.js): options show as numbers, with a dot when there's something to check.
+- **Preview (middle):** in the Proof stage, a toggle picks **Mechanical** (the cover drawing, edited in place, with size warnings) or **Client proof**. Adding artwork switches to Client proof. The other stages show their output pages.
+- **Edit panel (right):** always open, showing the selected option. Edits apply as you type; there's no Done or Cancel. Three tabs (the job page's aside tabs): **Construction**, one long form with jump links (General · Construction · Binding · Decoration · Interior panels · Hardware), **Components**, with the construction notes under the table, and **Lead time**, the tier and configuration (read-only).
+- **Hardware:** for pieces that aren't part of a binding (magnets, snaps…). Any catalog in the inventory's Hardware library.
+- **Decorations on the drawing:** each panel has "+ Add decoration", on the interior and the exterior. It adds the card in the form and fills in the panel and the material showing there. The construction sheet's drawing names them on their panels.
+- **Non-standard** is worked out, not checked (`CoverComponents.nonStandard()`): offsets changed, an Other binding, or custom hardware. The reasons show on the Lead time tab and on the construction sheet. The conditions are still to be settled.
+- **Top bar:** the stage and Save, over the preview and the edit panel. On narrow screens (workspace under 1100px) the options rail collapses to numbers.
+- **Copy to other options:** on each section's header when there's more than one option (`copySections()`). Pick the sections and the options. Nothing stays linked. By default each option keeps its own colors and materials, for options that only differ in color. Binding, decoration and interior panels need the same panels, so options with different ones are off unless Panels is copied too.
 - **Toggles:** one segmented toggle (`.seg-toggle`) for every short "pick one": a gray tray with the selected choice raised, from Bindery Proofing. `.seg-toggle--lg` is the stage. Panel count and eyelet count have a Custom number beside it (`.mcs-seg-custom`).
 - **Page color:** cool, warm or accent, each light, medium, dark or a photo backdrop gradient. The colors live in the CSS as `[data-page-style="…"]`, shared by the swatches and the proof page. On gradients the header is white, the footer is black, and image labels switch by position (`inkByPosition()`). Mockup polish (shadow and sheen) is always on for the client proof.
 - **Save (split button):** the main action follows the stage.
@@ -29,7 +33,24 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 | Production | Save production set | Construction sheet, interior board sheet, production art |
 
   The menu saves any one output: client proof, construction sheet, interior board sheet or production art.
-- **Job page:** the job page has a **Construction** tab between Production and Shipping. It includes the same workspace markup (`integrated-mcs-workspace.html`, via include.js) inside `[data-mcs-embedded]`, so the flyout covers the whole screen like any other aside. The header's main action there becomes the Save split button, and Print Ticket steps down to secondary.
+- **Job page:** a **Construction** button beside Activity Log opens the tool in a full page aside: it slides up from the bottom, covers everything but the sidebar, and has the customer and job in its header. It includes the same workspace markup (`integrated-mcs-workspace.html`, via include.js) inside `[data-mcs-embedded]`. Save is the tool's own; closing the aside keeps the work for as long as the page is open.
+
+## Job detail and lead time tier
+
+- **Job detail** (General): picks one of the Platinum job's details and takes its quantity. A job with one detail picks it by itself. Shows on the job page too.
+- **Tier:** an estimate per option, in the top bar and on the Lead time tab with its reasons. `lead-time-tier.js` holds the lead time calculator's rules (`determineTierFromState()` in Bridge Tools/leadtime-calculator); `tierFacts()` works out what this tool knows for them.
+
+| Calculator asks for | Here |
+| --- | --- |
+| Order quantity | The job detail |
+| Wood Shop | Any Woodshop Component panel, or a Laser-Cut / Engrave decoration |
+| Metal Shop | A material that is Metal, or an Emboss (counted as full). Tip-in only when it's just a diecut window's Tip-In |
+| Flatbed print | A Color Print decoration |
+| Offset print | 4C Litho picked for any material. A material that's just "Printed" asks which |
+| Sewing | A Sewing decoration |
+| Corners / Tabs: 5+ panels | Counted from the panels |
+| Corners / Tabs / Pockets: non-standard | Any wrap but Regular Black, or any size but Standard. Pockets have no size to pick, so only their material counts |
+| Material availability | Not in this tool (the coordinator's part) |
 
 ## Files
 
@@ -43,11 +64,20 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 ## Construction
 
 - **Panels:** 1, 2, 3 or Gatefold (3 panels), or a custom number (applied when the field loses focus). Center gap is fixed at ¾" (no input). It only spaces the drawing: creative doesn't set the spine, so no overall cover width or gap is shown or printed.
-- **Panel sizes:** the drawing on the Construction tab has a field for each panel's width and one for the overall height. They show the calculated size (insert + offsets) until you type your own; Reset goes back. The insert and offsets check a typed size: anything under what they call for gets a warning, but isn't blocked. Bigger is fine. The construction sheet prints the offset the typed size leaves.
-- **Gatefold:** the two flaps add up to the center's width. Flaps hold half-size inserts, so the center gets twice the flaps' H offset; linked binding fields keep both ratios. Typing one panel's width moves the others to keep the sum. If they still don't add up, there's a warning.
-- **Core materials and sailcloth reveal:** work as in the Cover Visualizer. Each panel picks Davey Board, Plastic or Woodshop Component. Panels are chain-linked, so changing a linked panel changes the others; click the chain to unlink. Picking Woodshop Component only changes that panel. Sailcloth reveal only shows woodshop panels and has its own chain. Reveal edge (Exposed / Closed / Flush) is kept from the MCS.
-- **What's on each panel:** picked on the drawing (Corners, Tabs, Slide Pocket, Wrapped Panel, Lexide Panel, Liner), with the insert size, carriers and interior features. The same fields are on Features. Materials show as text there; they're picked below the drawing, on Features or in Components. Panels too narrow for the fields show the type and the size as text.
-- **General materials:** the exterior, and the liner or center. It reads **Liner** when a panel in the drawing is set to Liner, otherwise **Center** (production treats them as different things). Woodshop panels also ask for the component's material. A woodshop front switches the exterior from Full Wrap to **Sailcloth & Back**; woodshop on every panel makes it **Sailcloth**. Sailcloth reveal is 1" or more.
+- **Panel sizes:** the drawing (Mechanical, in the preview) has a field for each panel's width and one for the overall height. They show the calculated size (insert + offsets) until you type your own; Reset goes back. The insert and offsets check a typed size: anything under what they call for gets a warning, but isn't blocked. Bigger is fine. The construction sheet prints the offset the typed size leaves.
+- **Gatefold:** the two flaps add up to the center's width. Flaps hold half-size inserts, so the center gets twice the flaps' H offset. Switching gatefold on sets that once; after that each field is its own. Typing one panel's width moves the others to keep the sum. If they still don't add up, there's a warning.
+- **Core materials and sailcloth reveal:** work as in the Cover Visualizer. Each panel picks Davey Board, Plastic or Woodshop Component. Each panel is set on its own. Sailcloth reveal is hidden until a panel is a Woodshop Component, and lists only those panels. Reveal edge (Exposed / Closed / Flush) is kept from the MCS.
+- **What's on each panel:** picked above it (Corners, Tabs, Slide Pocket, Wrapped Panel, Lexide Panel, Liner). The drawing shows sizes, carriers, features and materials as text; they're edited in the edit panel.
+- **Click the drawing:** every part goes to its field in the edit panel: boards and panels, corners and tabs, features, center or liner, the wrap, sailcloth, woodshop panels, decorations (`data-jump-to`, `partField()`).
+- **Decoration boxes:** pick a decoration above a panel (or Draw on cover on its card), then drag on the cover. Drag a box to move it anywhere, including onto or across a spine; drag a corner to resize it. It snaps to 1/8" and to the middle of what it's on. The panel or spine under its middle is the one it's placed on, and it measures from that area's top left as you look at that side. On a wrapped or Lexide panel it measures from that panel instead, unless Applies to is the material around it. Blank means centered; a negative From left starts before the panel. The spine is drawn at the fixed ¾", so a decoration that crosses it makes the configuration non-standard. The construction sheet draws the box and prints its size and place.
+- **Interior features** are drawn on their wrapped or Lexide panel and measure from it (`CoverGeometry.featureBox()`). Angled Pocket: the panel's width, on its bottom edge, high side on the outer edge; drag either end. Flat Pocket: the same with one height; drag its top. CC Slit: fixed size (from `assets/SVG/CC Slit.svg`), starts 1/4" from the top and right, drag to move and use the round handle to turn it. CC Pocket: fixed size, moves. Pen Loop: 0.5 × 0.8, sticks out from the panel's outer edge, starts halfway down; drag it along the edge or across to the other one.
+- **Two sides:** every panel has an interior and an exterior (a single panel's front and back, `panel.back`). Two buttons above the drawing change the view. **Flip** turns the cover over: Interior to Exterior (panels run the other way), or Folded front to Folded back. **Fold** shows the Folded front, and **Unfold** goes back to the side it was open on. Fold is for two panels, three panels (the right one folds in first) and gatefolds (for looking only). Boards added to a single panel go on both sides. The construction sheet draws the second side when something is on it. Code refers to sides by number, interiors first (`CoverGeometry.sidesOf()`).
+- **The drawing** shows the finished cover in layers (`drawCover()`): exterior wrap, woodshop panels, center or liner, then boards. The wrap you see around a board is its offset; turn-ins and cut sizes are never drawn. It's line art, filled white so each layer hides the one under it.
+- **Nothing on a panel:** a Davey panel is lined and a woodshop panel is bare. Picking that choice in the drawing takes off whatever was there. A single panel shows its exterior on one side and is lined on the other.
+- **Wrapped and Lexide panels** fill their board less the panel offsets (standard 1/4"), which the center or liner shares, so they're the same height. A size can be typed on its card; Reset goes back to calculated.
+- **Cover bindings** (menu cord, rings, screwposts, clips, bands) size the boards but aren't drawn: the drawing only shows what's picked for each panel.
+- **Center or liner** (`CoverGeometry.linerPieces()`): one piece over each gap. Covered panels (anything adhered: corners, tabs, slide pocket, wrapped, Lexide) on both sides make it a **Center**; otherwise it's a **Liner** that carries on over the empty panel. It goes 1" under a covered panel and stops at the sailcloth edge of a woodshop panel. For drawing only.
+- **General materials:** the exterior, and the center or liner. One exterior material is labeled with what it covers; with more than one, each picks where it goes. The field is named by what the cover needs (Center or Liner) and is hidden when nothing needs one. A cover with both gets a second field, Center, that stays "Same as liner" unless it's filled. Woodshop panels also ask for the component's material, suggesting the ones marked Woodshop Component in the material sheet. A wood also gets a finish, from the sheet's Wood Finish tab. With woodshop panels, the exterior is named by what's left: **Sailcloth & Back**, **Sailcloth & Center**, or just **Sailcloth** when every panel is woodshop. The client proof names woodshop components by their panels, `Left & Right: CMRB Breeze`, or `Board` on a single panel. Sailcloth reveal is 1" or more. A single panel has no spine, so it has no sailcloth or reveal.
 - **Suggestions:** Bindery Proofing's combobox (`import/combobox.js`, copied as is). Typing something that isn't on the list is allowed and flagged.
 
 ## Features and Components
@@ -55,12 +85,13 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 A feature is a combination of inserts, materials and hardware, so everything it's made of is defined on its card, once. **Components** is a second view of the same values, not a second place to enter them.
 
 - **Features:** Binding, Decoration and Interior features. Corners, Tabs and Slide Pocket have a row per panel. The other bindings hold inserts for the whole cover and have one insert size.
-- **Components:** every material and hardware item, grouped by Artwork View, then by feature. **Function** is the label of the field it was defined in. Editing a row edits that field. It's built by `CoverComponents.list()`; nothing is stored for it.
-- **Artwork View:** decoration has to pick one. Everything else gets one automatically (the exterior goes to the proof's Exterior, else Cover, else Front; the rest to Interior) and can be moved on its card or in Components.
+- **Components:** every material and hardware item, grouped by Artwork View, then by feature. Each row reads Function, value, count; **Function** is the label of the field it was defined in. Empty ones say "Not set". Editing a row edits that field. It's built by `CoverComponents.list()`; nothing is stored for it.
+- **Applies to:** worked out from where the decoration is (`settleMaterial()`) and shown as text under Placed on. The field shows when there's more than one material there (a wrapped or Lexide panel, or another decoration's underlay or backing), when none could be found, or after Change.
+- **Artwork View:** a decoration's is its **Placed on**: Exterior, or a label on the proof. Picking one puts the decoration on that view's first panel, and dragging it to another panel moves it to the view that shows it (`viewPlaces()`, `viewAt()`). The exact panel or spine is still kept for the drawing and the construction sheet. Everything else gets one automatically (the exterior goes to the proof's Exterior, else Cover, else Front; the rest to Interior) and can be moved on its card or in Components.
 
 | Binding | Insert | Hardware |
 | --- | --- | --- |
-| Corners, Tabs | One per panel, plus carriers with their own size and count | None in inventory yet: size and wrap are fields |
+| Corners, Tabs | One per panel, plus carriers with their own size and insert count (multiples of 2: a carrier holds two) | None in inventory yet: size and wrap are fields |
 | Slide Pocket | Folded size per panel, no carriers | — |
 | Menu Cord | Always folded | Cord; eyelets for barb ends only |
 | Screwposts | Flat or folded, estimated count | Color and size; a screwpost mechanism also needs a material |
@@ -69,10 +100,10 @@ A feature is a combination of inserts, materials and hardware, so everything it'
 | Bands | Flat or folded | Width and color, 2 per cover to start |
 | Other | Flat or folded | Any catalog without its own card (snaps, magnets, coils…) |
 
-- **Interior features** (Angled, Flat and CC Pocket, CC Slot, Pen Loop) go on a wrapped or Lexide panel, as many of each as needed (check presenters often have two CC slots), added on its card or on the drawing. Each has a material except the CC slot; a pen loop starts as Elastic. A panel holds one type at a time (no corners over a slide pocket), and corners and tabs can't be mixed on one cover: changing one panel changes the others.
+- **Interior features** (Angled, Flat and CC Pocket, CC Slit, Pen Loop) go on a wrapped or Lexide panel, as many of each as needed (check presenters often have two CC slits), added on its card or on the drawing. Each has a material except the CC slit; a pen loop starts as Elastic. A panel holds one type at a time (no corners over a slide pocket), and corners and tabs can't be mixed on one cover: changing one panel changes the others.
+- **Hardware** that isn't part of a binding: a button per catalog in inventory's Hardware library. The card's fields are that catalog's attributes, so new ones show up without a code change (`CoverComponents.specFields()`). An Other binding uses the same fields.
 - Each hardware pick only lists what exists with the picks before it. A choice with one possibility left fills itself in.
 - Checks: made for a different insert height, over capacity, not stocked in-house, material not in the library.
-- Width, height and offsets have a **link**: linked fields are the same on every linked panel.
 - **Offsets** are hidden while they're standard. They show when one isn't, when a typed panel size leaves a different offset, or with **Show offsets**.
 - Part numbers aren't shown anywhere (this is the creative view).
 
@@ -81,10 +112,12 @@ A feature is a combination of inserts, materials and hardware, so everything it'
 | | Client proof | Construction sheet |
 | --- | --- | --- |
 | Material | Customer Facing Name (sheet), e.g. `Majilite (#50)` | Internal name: `Bookcloth — Majilite Attache Copper (#50)` |
-| Hardware | Customer Facing Name, folded into the Inserts line: `Black corners hold (1) 8.5 x 11` | The Components table: item, function, count |
-| Inserts | `Front: Corners hold (1) 8.5 x 11` | Per panel, with carriers and offsets |
+| Hardware | Customer Facing Name, folded into the Inserts line: `Gold 3-ring binder holds Multiple 8 x 10` | The Components table: item, function, count |
+| Inserts | `Corners hold (6) 8.5 x 11`: matching panels count together, and so do inserts in carriers of the same size. Other carrier sizes follow: `+ (4) 5.5 x 8.5 in carriers`. Panels that differ get their own line, `Front: Corners hold (1) 8.5 x 11`. Cords, rings and screwposts hold `Multiple`; folded inserts give both sizes | Per panel, with carriers and offsets |
+| Decoration | `Deboss with Foil (Gold)`, `Color Print (White)`, `Engrave`; the view in front when the box doesn't say it, `Front: Engrave` | Type, material, view, size and place (a place prints without a size too) |
+| Interior | `Panels:` and `Corners:` always listed. The center only when it isn't the cover's own material | Every part |
 | Notes | Never | Yes |
-| Art scale | One shared %: the largest that fits, rounded down to 5%, never above 100% | Production art: the first image at 100% (or as large as fits, highlighted if reduced), the rest share the space left |
+| Art scale | One shared %: the largest that fits, rounded down to 5%, never above 100% | Production art: images share a page only if they all fit at 100%. Otherwise each gets its own page, turned whichever way shows it largest, at the largest 5% step that fits (highlighted when under 100%) |
 
 ## Hardware data: from inventory
 
@@ -92,17 +125,21 @@ A feature is a combination of inserts, materials and hardware, so everything it'
 
 ## Flagged / proposed (not confirmed)
 
+- **CC Pocket size, 1.6 × 1.7:** from an old Photoshop library. Healey to confirm (`CC_POCKET` in cover-geometry.js).
+- Pocket starting heights: Angled Pocket in the proportions of its SVG, Flat Pocket 4" (`ANGLED`, `FLAT_POCKET` in cover-geometry.js).
 - Offsets for clips, bands and other (`BINDINGS` in cover-geometry.js): 1/4" placeholders.
 - Corner size 1¼" and tab height 1" in the drawing (carried over from the Cover Visualizer).
 - CSS that may go shared at handoff: see `HANDOFF-DECISIONS.md`. Nothing in `shared/styles` or `shared/components` was changed.
 
 ## Copied verbatim from Bindery Proofing
 
-`import/` (sheet-config, sheet-data, psd-import, opt-import, cmyk-convert), `vendor/` (ag-psd with its patches, lcms-wasm), `data/*.csv` snapshots and `assets/` logos. Update them by re-copying.
+`import/` (psd-import, opt-import, cmyk-convert), `vendor/` (ag-psd with its patches, lcms-wasm), `data/*.csv` snapshots and `assets/` logos. Update them by re-copying.
+
+**Don't re-copy** `sheet-config.js`, `sheet-data.js`, `materials.csv`, `Wood.csv` or `Wood Finish.csv`: this tool has its own Google Sheet now, with a Woodshop Component column and the Wood and Wood Finish tabs.
 
 ## Not built yet
 
-- Saving the spec into the PDF and reloading it by drag-and-drop (MCS and Bindery Proofing both do this)
+- Saving and reopening: comes with the move into Platinum, so nothing is embedded in the PDFs
 - Folder link / "art changed" flags, the image label grip (multiple labels per image), and the page-color gradient
 - Drag to reorder options, panel parts or rows
 - Platinum hydrating the MCS, and the MCS feeding the Bindery Calculator

@@ -7,7 +7,8 @@
 // not opened by double-clicking (file://).
 //
 // Exposes: window.loadSheetData() → Promise<{ source, data }>
-//   data.materials    [{ name, functions: [..], detailList }]
+//   data.materials    [{ name, functions: [..], detailList, woodshop: true|false }]
+//   data.woodFinishes [{ type, name, customer }]  (Wood Finish tab, optional)
 //   data.functions    ['Front', 'Back', …]  (column order from the sheet)
 //   data.imageLabels  ['Exterior', 'Cover', 'Interior', …]  (location_labels tab, optional: image-label suggestions)
 //   data.bindingTypes [{ name, standard, folded, variable }]  (x columns → true/false)
@@ -23,6 +24,7 @@
   const cfg = window.SHEET_CONFIG;
   const MATERIAL_COL = 'Material';
   const DETAIL_COL = 'Detail List';
+  const WOODSHOP_COL = 'Woodshop Component';   // Integrated MCS patch
 
   function sheetUrl(tab) {
     return 'https://docs.google.com/spreadsheets/d/' + cfg.SHEET_ID +
@@ -104,23 +106,25 @@
 
   async function loadFrom(useSheet) {
     const t = cfg.TABS;
-    const [matRows, locationRows, bindRows, featRows, sizeRows] = await Promise.all([
+    const [matRows, locationRows, bindRows, featRows, sizeRows, finishRows] = await Promise.all([
       fetchTab(t.materials, useSheet),
       // optional: older copies of the sheet don't have this tab
       fetchTab(t.locationLabels, useSheet).catch(() => null),
       fetchTab(t.bindingTypes, useSheet),
       fetchTab(t.features, useSheet),
       fetchTab(t.sizes, useSheet),
+      fetchTab(t.woodFinish, useSheet).catch(() => null),   // Integrated MCS patch: optional
     ]);
 
     // Every column except "Material" and "Detail List" is a function
     // (read by header name, so the column order doesn't matter).
-    const functions = matRows[0].filter(h => h && h !== MATERIAL_COL && h !== DETAIL_COL);
+    const functions = matRows[0].filter(h => h && h !== MATERIAL_COL && h !== DETAIL_COL && h !== WOODSHOP_COL);
 
     const materials = toRecords(matRows).map(r => ({
       name: r[MATERIAL_COL],
       functions: functions.filter(f => r[f].toLowerCase() === 'x'),
       detailList: r[DETAIL_COL] || '',
+      woodshop: isX(r[WOODSHOP_COL]),   // Integrated MCS patch
     }));
 
     const detailTabs = [...new Set(materials.map(m => m.detailList).filter(Boolean))];
@@ -157,6 +161,11 @@
         variable: isX(r.variable),   // suggest "Variable" for insert count
       })),
       features: toRecords(featRows).map(r => ({ name: r.Feature, type: r.Type || 'Other' })),
+      // Integrated MCS patch. Google answers with the first tab when one is missing,
+      // so this only counts with its own headers
+      woodFinishes: finishRows && finishRows[0].includes('Type') && finishRows[0].includes('Name')
+        ? toRecords(finishRows).filter(r => r.Name).map(r => ({ type: r.Type, name: r.Name, customer: r['Customer Facing Name'] || '' }))
+        : [],
       detailLists,
       customerNames,
       sizes: readSizes(sizeRows),

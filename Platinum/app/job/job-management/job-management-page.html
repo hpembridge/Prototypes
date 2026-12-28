@@ -40,7 +40,7 @@
   <!-- Linked Jobs flyout: reuses the Shipment Tracker flyout's styles as-is -->
   <link rel="stylesheet" href="../../customer/customer-jobs-page/shipment-tracker.css" />
 
-  <!-- Construction tab: the Integrated MCS's styles (app/tools/integrated-mcs) -->
+  <!-- Construction aside: the Integrated MCS's styles (app/tools/integrated-mcs) -->
   <link rel="stylesheet" href="../../tools/integrated-mcs/integrated-mcs.css" />
 
   <!-- Duplicate Job flyout (app/job/create-new-job) -->
@@ -176,20 +176,6 @@
                     <i class="fa-regular fa-print"></i>
                     Print Ticket
                   </button>
-                  <!-- NEW: on the Construction tab the main action is the MCS's Save,
-                       and Print Ticket steps down to secondary. The main label follows
-                       the job's MCS stage (Proof / Prototype / Production); the menu
-                       saves any one output. Pattern: Bindery Proofing's split button. -->
-                  <div class="job-mcs-save" data-mcs-save hidden>
-                    <button class="btn-primary job-mcs-save__main" type="button" data-mcs-save-main>Save proof</button>
-                    <button class="btn-primary job-mcs-save__toggle" type="button" data-mcs-save-toggle aria-haspopup="menu" aria-expanded="false" aria-label="More save options"><i class="fa-solid fa-chevron-down"></i></button>
-                    <ul class="job-mcs-save__menu" role="menu" data-mcs-save-menu hidden>
-                      <li><button class="job-mcs-save__item" type="button" role="menuitem" data-mcs-output="proof">Client proof</button></li>
-                      <li><button class="job-mcs-save__item" type="button" role="menuitem" data-mcs-output="sheet">Construction sheet</button></li>
-                      <li><button class="job-mcs-save__item" type="button" role="menuitem" data-mcs-output="boards">Interior board sheet</button></li>
-                      <li><button class="job-mcs-save__item" type="button" role="menuitem" data-mcs-output="art">Production art</button></li>
-                    </ul>
-                  </div>
                 </div>
               </div>
 
@@ -244,6 +230,8 @@
                     <button class="btn-secondary" type="button" data-open-aside="activityLog">Activity Log</button>
                     <button class="btn-secondary" type="button" data-open-aside="billingInfo">Billing Details</button>
                     <button class="btn-secondary" type="button" data-open-linked-jobs>Linked Jobs</button>
+                    <!-- NEW: opens the Integrated MCS as a full page aside -->
+                    <button class="btn-secondary" type="button" data-open-aside="construction">Construction</button>
                   </div>
                   <p class="job-header-modified type-body-sm">Last modified by <span data-field="job.lastModifiedBy"></span> on <span data-field="job.lastModifiedOn"></span></p>
                 </div>
@@ -254,8 +242,6 @@
             <!-- Tabs (Core: tabsOptions = production | shipping) -->
             <div class="flexbox-row job-tabs">
               <button type="button" class="tab-btn active" data-tab="production" aria-pressed="true">production</button>
-              <!-- NEW: Construction (Integrated MCS) -->
-              <button type="button" class="tab-btn" data-tab="construction" aria-pressed="false">construction</button>
               <button type="button" class="tab-btn" data-tab="shipping" aria-pressed="false">shipping</button>
             </div>
 
@@ -392,16 +378,6 @@
               </div>
             </div>
             <!-- ══ /Production tab ══ -->
-
-            <!-- ══ Construction tab (NEW): the Integrated MCS for this job.
-                 Same markup as the Tools page (integrated-mcs-workspace.html),
-                 pulled in by include.js. [data-mcs-embedded] hides the tool's
-                 own header (Save lives in this page's header) and the job
-                 fields Platinum owns. Angular: the IntegratedMcs component. ══ -->
-            <div class="tab-panel job-construction-panel" data-tab-panel="construction" data-mcs-embedded hidden>
-              <div data-include="../../tools/integrated-mcs/integrated-mcs-workspace.html"></div>
-            </div>
-            <!-- ══ /Construction tab ══ -->
 
             <!-- ══ Shipping tab ══ -->
             <div class="tab-panel" data-tab-panel="shipping" hidden>
@@ -1128,6 +1104,30 @@
           <!-- Duplicate Job flyout (app/job/create-new-job), pulled in by include.js -->
           <div data-include="../create-new-job/duplicate-job-modal.html"></div>
         </div>
+
+        <!-- ══ Construction (NEW): the Integrated MCS for this job, in a full page
+             aside. A variation of <aside-flyout>: slides up from the bottom and
+             covers everything but the sidebar. The workspace is the Tools page's
+             markup (integrated-mcs-workspace.html), pulled in by include.js;
+             [data-mcs-embedded] hides the job fields Platinum owns.
+             Angular: <aside-flyout variant="full"> with the IntegratedMcs component. ══ -->
+        <div class="aside-overlay aside-overlay--full" id="modal-construction">
+          <div class="aside-panel" role="dialog" aria-modal="true" aria-labelledby="construction-title">
+            <div class="aside-header">
+              <div class="aside-header-content">
+                <p class="aside-header-customer type-body-sm" data-field="customer.name"></p>
+                <h2 class="aside-title" id="construction-title"><span data-field="job.id"></span> <span data-field="job.jobDescription"></span></h2>
+              </div>
+              <button type="button" class="aside-close" data-close-construction aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="aside-body aside-body--flush" data-mcs-embedded>
+              <div class="job-construction">
+                <div data-include="../../tools/integrated-mcs/integrated-mcs-workspace.html"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ══ /Construction ══ -->
       </main>
     </div>
 
@@ -1152,18 +1152,18 @@
   <script src="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.js"></script>
   <script src="job-management-page.js"></script>
   <script src="linked-jobs.js"></script>
-  <!-- include.js pulls in the Duplicate Job flyout and the Construction tab's
+  <!-- include.js pulls in the Duplicate Job flyout and the Construction aside's
        MCS workspace, then loads the scripts that need them -->
-  <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js ../../tools/integrated-mcs/import/sheet-config.js ../../tools/integrated-mcs/import/sheet-data.js ../../tools/integrated-mcs/vendor/ag-psd-31.0.3.js ../../tools/integrated-mcs/import/cmyk-convert.js ../../tools/integrated-mcs/import/psd-import.js ../../tools/integrated-mcs/import/opt-import.js ../../tools/integrated-mcs/import/sortable.js ../../tools/integrated-mcs/import/combobox.js ../../tools/integrated-mcs/print-images.js ../../tools/integrated-mcs/cover-geometry.js ../../tools/integrated-mcs/cover-components.js ../../tools/integrated-mcs/integrated-mcs.js"></script>
+  <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js ../../tools/integrated-mcs/import/sheet-config.js ../../tools/integrated-mcs/import/sheet-data.js ../../tools/integrated-mcs/vendor/ag-psd-31.0.3.js ../../tools/integrated-mcs/import/cmyk-convert.js ../../tools/integrated-mcs/import/psd-import.js ../../tools/integrated-mcs/import/opt-import.js ../../tools/integrated-mcs/import/sortable.js ../../tools/integrated-mcs/import/combobox.js ../../tools/integrated-mcs/print-images.js ../../tools/integrated-mcs/cover-geometry.js ../../tools/integrated-mcs/cover-components.js ../../tools/integrated-mcs/lead-time-tier.js ../../tools/integrated-mcs/integrated-mcs.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
     Page is Core's job page, translated to static HTML. Component map:
       JobManagementPage             → .page-content, tabs        / job-management-page.component.css
       JobGeneralDataManagement      → .header-wrap + the asides  / job-general-data-management.component.css
       JobDetailManagement           → [data-tab-panel=production] / job-detail-management.component.css
-      Construction tab (NEW)        → [data-tab-panel=construction] / .job-construction-* (job-management-page.css);
+      Construction (NEW)            → #modal-construction, .aside-overlay--full (job-management-page.css);
                                       the Integrated MCS workspace (app/tools/integrated-mcs), included.
-                                      Header: .job-mcs-save split button replaces Print Ticket as primary there.
+                                      Opened by the Construction button beside Activity Log.
       ShippingDistributionManagement→ .ship-table-area           / shipping-distribution-management.component.css
       Widgets, spec tiles, forms    → global Core classes (shared/styles/components)
     Prototype only (job-management-page.js): fills the page from

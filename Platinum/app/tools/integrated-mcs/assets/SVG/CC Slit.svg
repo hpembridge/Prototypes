@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 17.78 161.56">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: #c49a6c;
+      }
+
+      .cls-3 {
+        clip-path: url(#clippath-1);
+      }
+
+      .cls-4 {
+        clip-path: url(#clippath);
+      }
+    </style>
+    <clipPath id="clippath">
+      <rect class="cls-1" width="17.78" height="161.56"/>
+    </clipPath>
+    <clipPath id="clippath-1">
+      <rect class="cls-1" width="17.78" height="161.56"/>
+    </clipPath>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <g id="CC_SLIT" data-name="CC SLIT">
+      <g class="cls-4">
+        <g class="cls-3">
+          <path class="cls-2" d="M13.07,144.83V16.73c2.8-1.5,4.7-4.45,4.7-7.84C17.78,3.98,13.8,0,8.89,0S0,3.98,0,8.89C0,12.29,1.91,15.23,4.71,16.73v128.1C1.91,146.32,0,149.27,0,152.67c0,4.91,3.98,8.89,8.89,8.89s8.89-3.98,8.89-8.89c0-3.4-1.91-6.35-4.7-7.84"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

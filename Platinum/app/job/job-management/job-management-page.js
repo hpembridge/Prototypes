@@ -142,48 +142,20 @@ MockData.ready.then(db => {
       b.setAttribute('aria-pressed', b === btn);
     });
     document.querySelectorAll('[data-tab-panel]').forEach(p => Proto.show(p, p.dataset.tabPanel === btn.dataset.tab));
-    showConstruction(btn.dataset.tab === 'construction');
   }));
 
-  /* ── Construction tab (NEW): the Integrated MCS ──
+  /* ── Construction (NEW): the Integrated MCS in a full page aside ──
      The workspace markup is included (include.js) and runs its own script
-     (window.IntegratedMcs). On this tab the header's main action is the
-     MCS's Save (label from the 'mcs:stage' event) and Print Ticket steps
-     down to secondary.
-     Angular: the IntegratedMcs component in the tab, Save bound to its service. */
-  const mcsSave = document.querySelector('[data-mcs-save]');
-  const mcsMenu = document.querySelector('[data-mcs-save-menu]');
-  const mcsToggle = document.querySelector('[data-mcs-save-toggle]');
-  const printBtn = document.getElementById('print-btn-simple');
-  const mcs = () => window.IntegratedMcs;
-
-  function showConstruction(on) {
-    Proto.show(mcsSave, on);
-    printBtn.classList.toggle('btn-primary', !on);
-    printBtn.classList.toggle('btn-secondary', on);
-    if (!on) { setMenu(false); return; }
-    if (mcs()) {
-      mcs().setJob(job.id);
-      mcs().refresh();   // the preview measures itself now that the tab is visible
-      document.querySelector('[data-mcs-save-main]').textContent = mcs().saveLabel();
-    }
-  }
-
-  function setMenu(open) {
-    mcsMenu.hidden = !open;
-    mcsToggle.setAttribute('aria-expanded', String(open));
-  }
-
-  window.addEventListener('mcs:stage', e => {
-    document.querySelector('[data-mcs-save-main]').textContent = e.detail.label;
+     (window.IntegratedMcs), with its own Save. The button is a
+     [data-open-aside], so opening it is wired with the other asides below.
+     Angular: the IntegratedMcs component inside the aside. */
+  document.querySelector('[data-open-aside="construction"]').addEventListener('click', () => {
+    if (window.IntegratedMcs) window.IntegratedMcs.open(job.id);
   });
-  document.querySelector('[data-mcs-save-main]').addEventListener('click', () => mcs() && mcs().saveDefault());
-  mcsToggle.addEventListener('click', e => { e.stopPropagation(); setMenu(mcsMenu.hidden); });
-  mcsMenu.querySelectorAll('[data-mcs-output]').forEach(item => item.addEventListener('click', () => {
-    setMenu(false);
-    if (mcs()) mcs().saveOutput(item.dataset.mcsOutput);
-  }));
-  document.addEventListener('click', e => { if (!mcsSave.contains(e.target)) setMenu(false); });
+  document.querySelector('[data-close-construction]').addEventListener('click', () => {
+    if (window.IntegratedMcs) window.IntegratedMcs.close();
+    closeModal('construction');
+  });
 
   /* ── Widgets collapse ── */
   document.querySelectorAll('[data-widget-toggle]').forEach(btn => btn.addEventListener('click', () => {

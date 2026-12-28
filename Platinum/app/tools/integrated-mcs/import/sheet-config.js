@@ -10,7 +10,7 @@
 // Leave SHEET_ID empty to use the CSV snapshots in data/ instead.
 
 window.SHEET_CONFIG = {
-  SHEET_ID: '1ndVj8cH1EqdBIzyGsGOZm-80QJOv1p8U9S7xbIVLmJs',
+  SHEET_ID: '1MrhjkwiHDAnV9QNOPLsRv26G3pDpKf8k7pXdgu8BPcQ',
 
   // Tab names in the sheet (and matching data/<name>.csv snapshots).
   TABS: {
@@ -19,6 +19,7 @@ window.SHEET_CONFIG = {
     bindingTypes: 'binding_types',
     features: 'features',
     sizes: 'sizes',
+    woodFinish: 'Wood Finish',             // stains, paints and lacquers (optional tab)
   },
   // Detail lists (e.g. bookcloth) are loaded from whatever tab name appears
   // in the materials tab's "Detail List" column — no config needed here.

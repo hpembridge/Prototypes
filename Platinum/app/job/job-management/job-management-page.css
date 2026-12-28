@@ -63,83 +63,51 @@
 }
 
 /* ==================================================================
-   NEW (not in Core): Construction tab — the Integrated MCS
-   (app/tools/integrated-mcs). Prototype: an iframe; Angular: the MCS
-   component in the tab. Local to this page until handoff; see
-   app/tools/integrated-mcs/HANDOFF-DECISIONS.md.
+   NEW (not in Core): full page aside, for the Integrated MCS
+   (app/tools/integrated-mcs). A variation of <aside-flyout>: slides up
+   from the bottom and covers the page, not the sidebar. Local to this
+   page until handoff; see app/tools/integrated-mcs/HANDOFF-DECISIONS.md.
    ================================================================== */
 
-/* The MCS needs more room than the production tab (data width) and a
-   fixed height: its columns scroll on their own */
-/* The scroll area becomes a size container while the Construction tab
-   is showing, so the panel can size to it (100cqh). Local to this page. */
-.app-content-body:has(.job-construction-panel:not([hidden])) {
-    container-type: size;
-}
-
-.job-construction-panel {
-    max-width: var(--container-data);
-    /* Fits the visible scroll area under the page chrome (breadcrumbs +
-       search), so scrolled to the bottom the whole workspace shows. */
-    height: calc(100cqh - var(--page-padding));
-    margin-bottom: var(--page-padding);
-    border: 1px solid var(--border-default);
-    border-radius: var(--border-radius-md);
-    overflow: hidden;
-    background: var(--bg-surface);
-}
-
-/* Save split button: same build as the MCS's .mcs-split
-   (HANDOFF-DECISIONS.md: one shared split button) */
-.job-mcs-save {
+/* What the aside covers: everything right of the sidebar */
+.app-content:has(> .aside-overlay--full) {
     position: relative;
-    display: flex;
 }
 
-.job-mcs-save__main {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-.job-mcs-save__toggle {
-    padding-left: var(--scale-300);
-    padding-right: var(--scale-300);
-    border-left: 1px solid var(--interactive-pressed);
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-}
-
-.job-mcs-save__menu {
+.aside-overlay.aside-overlay--full {
     position: absolute;
-    top: calc(100% + var(--scale-100));
-    right: 0;
-    z-index: var(--overlay-z-index);
-    min-width: 100%;
-    margin: 0;
-    padding: var(--scale-100);
-    list-style: none;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-md);
-    box-shadow: var(--shadow-menu);
+    overflow: hidden;
+    background: none;
+    opacity: 1;   /* slides in solid instead of fading */
+    transition: visibility 0.25s;
 }
 
-.job-mcs-save__item {
+.aside-overlay--full > .aside-panel {
     width: 100%;
-    padding: var(--scale-200) var(--scale-300);
-    border: none;
-    border-radius: var(--border-radius-sm);
-    background: transparent;
-    font-family: inherit;
-    font-size: var(--fontsize-body-sm);
-    line-height: var(--line-height-body-sm);
-    text-align: left;
-    white-space: nowrap;
-    color: var(--text-primary);
-    cursor: pointer;
+    height: 100%;
+    transform: translateY(100%);
 }
 
-.job-mcs-save__item:hover,
-.job-mcs-save__item:focus-visible {
-    background: var(--bg-hover);
+.aside-overlay--full.open > .aside-panel {
+    transform: translateY(0);
+}
+
+/* An aside inside this one keeps its own closed position */
+.aside-overlay--full.open .aside-overlay:not(.open) .aside-panel {
+    transform: translateX(100%);
+}
+
+.aside-header-customer {
+    margin: 0;
+    line-height: var(--line-height-body-sm);
+    color: var(--text-secondary);
+}
+
+.aside-overlay--full .aside-title {
+    margin: 0;
+    line-height: var(--line-height-body-md);
+}
+
+.job-construction {
+    height: 100%;
 }
