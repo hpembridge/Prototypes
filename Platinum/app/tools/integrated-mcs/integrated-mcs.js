@@ -843,7 +843,7 @@
     listInto($('[data-list="features"]', root), featuresOn(panel).map(f => ({ id: f.id, name: f.name, label: C.featureLabel(panel, f) })), (row, f) => {
       row.dataset.featureId = f.id;
       const input = $('[data-feature-input]', row);
-      if (input) { input.setAttribute('aria-label', f.label + ' material'); input.closest('.combobox').dataset.source = C.featureSource(f.name); Proto.show(input.closest('.combobox'), C.featureHasMaterial(f.name)); }
+      if (input) { input.setAttribute('aria-label', f.label + ' material'); input.closest('.combobox').dataset.source = C.featureSource(f.name); Proto.show($('[data-feature-material]', row), C.featureHasMaterial(f.name)); }
       showFor(row, 'data-shape-for', C.featureShape(f));
       const own = panel.features.find(x => x.id === f.id);
       const outer = G.outerEdge(current(), G.sidesOf(current()).indexOf(panel));
@@ -997,6 +997,7 @@
       card.dataset.owner = 'decor:' + d.id;
       setFields(card, { title: decorTitle(option, d), infoLabel: d.type === 'colorprint' ? 'Information' : 'Description' });
       fillDecorChoices(card, option, d);
+      renderArtFile(card, option, d);
       $$('[data-seg-decor]', card).forEach(btn => segActive(btn, d[btn.dataset.segDecor] === btn.dataset.value));
       $$('[data-decor-for]', card).forEach(el => Proto.show(el, el.dataset.decorFor.split(' ').includes(d.type)));
       // A follow-up field shows once its choice is made ("die=Existing", or just "backing")
@@ -1052,7 +1053,14 @@
       const p = option.panels[Number(row.dataset.index)];
       Proto.show($('[data-core-input="woodFinish"]', row).closest('.combobox'), !!p && p.core === 'woodshop' && isWood(p.coreMaterial));
     });
-    option.decoration.forEach(d => settleMaterial(option, d));
+    option.decoration.forEach(d => {
+      settleMaterial(option, d);
+      // A file added before the panels had sizes is placed once its artboard matches
+      if (d.art && d.art.waiting && (hasPlace(d) || artSpot(option, d))) {
+        if (!hasPlace(d)) useArt(option, d);
+        d.art.waiting = false;
+      }
+    });
     const geo = G.compute(option);
     const reasons = nonStandardReasons(option, geo);
     const flags = {
@@ -1185,8 +1193,10 @@
     $$('[data-decor-card]').forEach(card => {
       const d = ownerOf(option, card.dataset.owner);
       if (!card.contains(document.activeElement)) fillDecorChoices(card, option, d);
+      renderArtFile(card, option, d);
+      setFields(card, { sideLabel: 'From ' + edgeAt(option, placeOf(option, d.side)) });
       const spot = decorSpot(option, d);
-      $('[data-measured-from]', card).textContent = spot ? 'Measured from the ' + frameName(option, d, spot.frame) + ', looking at that side.' + (spot.crosses ? ' Crosses the spine.' : '') : '';
+      $('[data-measured-from]', card).textContent = spot ? 'Measured from the ' + spot.frame.edge + ' and top of the ' + (spot.frame.name === 'spine' ? 'cover' : frameName(option, d, spot.frame)) + ', looking at that side.' + (spot.crosses ? ' Crosses the spine.' : '') : '';
     });
   }
 
@@ -1239,6 +1249,13 @@
     }));
     return [...G.sideLabels(option).map((label, side) => ({ key: sideKey(option, side), side, exterior: side >= n, label })), ...spines(false), ...spines(true)];
   }
+  // Decorations are measured in from the edge away from the spine, where a ruler
+  // reaches: the right on a front cover, the left on its back. On a spine it's the cover's
+  // right edge (beyond: how far the spine is from it).
+  const edgeAt = (option, place) => (!place || place.side === undefined ? 'right' : G.outerEdge(option, place.side));
+  // How far in from that edge something is; x and w in inches on the whole cover
+  const inFrom = (frame, x, w) => (frame.edge === 'left' ? x - frame.x : frame.x + frame.w + (frame.beyond || 0) - x - w);
+
   const placeOf = (option, key) => placesOf(option).find(p => p.key === key);
 
   // What shows on a spine: the exterior's own row for it, or the center or liner
@@ -1255,12 +1272,12 @@
   function areasOf(option, geo) {
     const exterior = geo.panels[0].side >= option.panels.length;
     const out = geo.panels.map(gp => ({
-      key: sideKey(option, gp.side), x: gp.x, y: 0, w: gp.boardW, h: geo.boardH, name: 'cover panel',
-      on: gp.covering ? { ...partRect(gp, geo.boardH), name: G.holdType(gp.hold).label.toLowerCase().replace('lexide', 'Lexide') } : null,
+      key: sideKey(option, gp.side), x: gp.x, y: 0, w: gp.boardW, h: geo.boardH, edge: G.outerEdge(option, gp.side), name: 'cover panel',
+      on: gp.covering ? { ...partRect(gp, geo.boardH), edge: G.outerEdge(option, gp.side), name: G.holdType(gp.hold).label.toLowerCase().replace('lexide', 'Lexide') } : null,
     }));
     if (geo.gap) geo.panels.slice(1).forEach((gp, i) => {
       const before = geo.panels[i];
-      out.push({ key: (exterior ? 'bs' : 'ps') + Math.min(before.panel, gp.panel), x: before.x + before.boardW, y: 0, w: geo.gap, h: geo.boardH, name: 'spine', on: null });
+      out.push({ key: (exterior ? 'bs' : 'ps') + Math.min(before.panel, gp.panel), x: before.x + before.boardW, y: 0, w: geo.gap, h: geo.boardH, edge: 'right', beyond: geo.panels.slice(i + 1).reduce((sum, p) => sum + p.boardW, 0) + geo.gap * (geo.panels.length - i - 2), name: 'spine', on: null });
     });
     return out;
   }
@@ -1279,7 +1296,7 @@
     const place = placeOf(option, d.side);
     if (!place || !(hasBox(d) || hasPlace(d))) return null;
     const geo = viewGeometry(option, G.compute(option), place.exterior ? 'exterior' : 'interior');
-    if (!geo.boardH || !geo.panels.every(p => p.boardW)) return { frame: { name: place.side === undefined ? 'spine' : 'cover panel' }, fits: true };
+    if (!geo.boardH || !geo.panels.every(p => p.boardW)) return { frame: { name: place.side === undefined ? 'spine' : 'cover panel', edge: edgeAt(option, place) }, fits: true };
     const areas = areasOf(option, geo), frame = frameOf(areas, d), rel = boxOf(d, frame);
     if (!hasBox(d)) return { frame, fits: true };   // where it is, but not how big
     const box = { ...rel, x: frame.x + rel.x, y: frame.y + rel.y };
@@ -1515,7 +1532,99 @@
   };
 
   function newDecoration(type) {
-    return { id: newId(), type, side: '', artwork: '', material: '', materialPicked: false, die: '', dieJob: '', finish: '', foilColor: '', dieType: '', backing: '', backingMaterial: '', process: '', underlay: '', info: '', w: '', h: '', x: '', y: '' };
+    return { id: newId(), type, side: '', artwork: '', material: '', materialPicked: false, die: '', dieJob: '', finish: '', foilColor: '', dieType: '', backing: '', backingMaterial: '', process: '', underlay: '', info: '', w: '', h: '', x: '', y: '', art: null };
+  }
+
+  /* --- ArtworkFile: the file a decoration is made from (import/artwork-file.js).
+     d.art keeps what the file says; the size and place fields start from it
+     and can be changed. */
+  const ART_MATCH = 1 / 16;   // inches an artboard can be off and still match
+
+  // Where the art goes on the cover: { x, y, w, h, on }, or null when its artboard
+  // is neither a panel nor the whole cover
+  function artSpot(option, d) {
+    const place = placeOf(option, d.side), a = d.art;
+    if (!place) return null;
+    const geo = viewGeometry(option, G.compute(option), place.exterior ? 'exterior' : 'interior');
+    if (!geo.boardH || !geo.panels.every(p => p.boardW)) return null;
+    const areas = areasOf(option, geo), own = areas.find(x => x.key === d.side);
+    const same = x => x && Math.abs(x.w - a.boardW) <= ART_MATCH && Math.abs(x.h - a.boardH) <= ART_MATCH;
+    const first = areas.find(x => x.key === (place.exterior ? 'b0' : 'p0'));   // the front, when it's on a spine now
+    const panels = [own, first, ...areas].filter(x => x && x.name !== 'spine');
+    const hit = panels.find(same) || panels.map(x => x.on).find(same);
+    const at = hit || (same(coverOf(areas)) ? coverOf(areas) : null);
+    if (!at) return null;
+    const area = hit && panels.find(x => x === hit || x.on === hit);
+    return { x: at.x + a.x, y: at.y + a.y, w: a.w, h: a.h, areas, on: area ? frameName(option, { side: area.key }, hit) : 'whole cover' };
+  }
+
+  // The fields as the file has them: { side, w, h, x, y }. Without a match, just the size.
+  function artValues(option, d) {
+    const spot = artSpot(option, d);
+    if (!spot) return { w: d.art.w, h: d.art.h };
+    const middle = spot.x + spot.w / 2;
+    const over = spot.areas.find(a => middle >= a.x && middle <= a.x + a.w) || spot.areas.find(a => a.key === d.side);
+    const probe = { side: over.key, material: d.material };
+    if (over.key !== d.side) settleMaterial(option, probe);   // the area's own material decides what it measures from
+    const frame = frameOf(spot.areas, probe);
+    const inches = v => Math.round(v * 10000) / 10000;
+    return { side: over.key, w: spot.w, h: spot.h, x: inches(inFrom(frame, spot.x, spot.w)), y: inches(spot.y - frame.y) };
+  }
+
+  function useArt(option, d) {
+    if (!placeOf(option, d.side)) putDecoration(option, d, viewPlaces(option, 'Exterior')[0]);
+    const { side, ...values } = artValues(option, d);
+    if (side && side !== d.side) putDecoration(option, d, side);
+    Object.assign(d, values);
+  }
+
+  // Blank is centered, so it only differs when the file's isn't
+  function followsArt(option, d) {
+    const values = artValues(option, d), spot = decorSpot(option, d);
+    const box = spot && spot.box ? { w: spot.box.w, h: spot.box.h, x: inFrom(spot.frame, spot.box.x, spot.box.w), y: spot.box.y - spot.frame.y, side: d.side } : { ...d, w: num(d.w), h: num(d.h) };
+    return Object.keys(values).every(k => (k === 'side' ? box.side === values.side : Math.abs(box[k] - values[k]) < 0.002));
+  }
+
+  function renderArtFile(card, option, d) {
+    const a = d.art, box = $('.mcs-art-file', card), thumb = $('[data-art-thumb]', box);
+    const spot = a && artSpot(option, d), follows = a && followsArt(option, d);
+    let note = 'Drop its Illustrator or Photoshop file here to fill in the size and place.';
+    if (a) {
+      const board = G.formatSize(a.boardW, a.boardH) + ' ' + a.kind;
+      const sized = G.compute(option).boardH;
+      note = spot ? board + ', the size of the ' + spot.on + '.'
+        : board + (sized ? ' doesn’t match a panel or the whole cover, so only the size was filled in. Set the place below.' : '. It will be placed once the panels have sizes.');
+      if (!follows) note += ' The file’s art is ' + G.formatSize(a.w, a.h) + '.';
+    }
+    setFields(box, { artFile: a ? a.name : '', artNote: note, artPick: a ? 'Replace' : 'Choose a file' });
+    box.classList.toggle('has-file', !!a);
+    Proto.show(thumb, !!a);
+    if (a && $('[data-art-img]', box).getAttribute('src') !== a.url) $('[data-art-img]', box).src = a.url;
+    const use = $('[data-art-use]', box);
+    use.textContent = spot ? 'Use the file’s size and place' : 'Use the file’s size';
+    Proto.show(use, !!a && !follows);
+    Proto.show($('[data-art-remove]', box), !!a);
+  }
+
+  async function addArtFile(option, d, file) {
+    if (!file) return;
+    if (!window.ArtworkFile.accepts(file)) { Toastr.error('Use an Illustrator, PDF, Photoshop or PNG file.', file.name); return; }
+    try {
+      const { warnings, ...art } = await window.ArtworkFile.read(file);
+      d.art = art;
+      useArt(option, d);
+      art.waiting = !artSpot(option, d) && !hasPlace(d);
+      const place = placeOf(option, d.side);
+      if (option === current()) {   // so you see where it went
+        state.proofView = 'mechanical';
+        state.view = place.exterior ? 'exterior' : 'interior';
+      }
+      warnings.forEach(w => Toastr.warning(w, file.name));
+      renderEditor();
+    } catch (err) {
+      console.error(err);
+      Toastr.error(err.message || String(err));
+    }
   }
 
   // "Deboss", or "Deboss 1", "Deboss 2" when there are several
@@ -1564,25 +1673,26 @@
       sewing: [d.info],
       other: [d.info],
     }[d.type] || [];
-    return [boxText(option, d), ...bits].filter(Boolean).join(' · ');
+    return [boxText(option, d), ...bits, d.art ? 'File: ' + d.art.name : ''].filter(Boolean).join(' · ');
   }
 
   /* --- DecorationBox: a decoration's size and place on its panel, in
-     inches from the panel's top left as you look at that side.
-     Blank x or y = centered that way. */
+     inches as you look at that side. x is in from the panel's outer edge
+     (edgeAt), y is down from its top. Blank x or y = centered that way. */
   const hasBox = d => d.type !== 'sewing' && num(d.w) > 0 && num(d.h) > 0;
-  const hasPlace = d => d.type !== 'sewing' && (d.x !== '' || d.y !== '');   // From left or From top, with or without a size
+  const hasPlace = d => d.type !== 'sewing' && (d.x !== '' || d.y !== '');   // measured from the side or the top, with or without a size
   const boxOf = (d, board) => {
     const w = num(d.w), h = num(d.h);
-    return { w, h, x: d.x === '' ? (board.w - w) / 2 : num(d.x), y: d.y === '' ? (board.h - h) / 2 : num(d.y) };
+    // x here is from the left of the board, for drawing
+    return { w, h, x: d.x === '' ? (board.w - w) / 2 : board.edge === 'left' ? num(d.x) : board.w + (board.beyond || 0) - w - num(d.x), y: d.y === '' ? (board.h - h) / 2 : num(d.y) };
   };
-  // "3" × 2", centered", "3" × 2", 1" from left, 2" from top"
+  // "3" × 2", centered", "3" × 2", 1" from right, 2" from top"
   function boxText(option, d) {
     if (!hasBox(d) && !hasPlace(d)) return '';
     const from = (v, edge) => (v < 0 ? fmt(-v) + ' past the ' + edge + ' edge' : G.formatOffset(v) + ' from ' + edge);
     const spot = decorSpot(option, d);
     const place = d.x === '' && d.y === '' ? 'centered'
-      : (d.x === '' ? 'centered left to right' : from(num(d.x), 'left')) + ', ' + (d.y === '' ? 'centered top to bottom' : from(num(d.y), 'top'));
+      : (d.x === '' ? 'centered left to right' : from(num(d.x), edgeAt(option, placeOf(option, d.side)))) + ', ' + (d.y === '' ? 'centered top to bottom' : from(num(d.y), 'top'));
     return (hasBox(d) ? G.formatSize(num(d.w), num(d.h)) + ', ' : '') + place + (spot && !/^(cover panel|spine)$/.test(spot.frame.name) ? ' of the ' + spot.frame.name : '') + (spot && spot.crosses ? ', crosses the spine' : '');
   }
 
@@ -1954,6 +2064,25 @@
     if (centeredY) group.append(svg('line', 'cover-drawing__guide', { x1: frame.x, y1: box.y + box.h / 2, x2: frame.x + frame.w, y2: box.y + box.h / 2 }));
   }
 
+  // How far a decoration is from the top and from the outer edge, for measuring
+  // with a ruler. Shown even when it's centered.
+  function drawMeasures(layer, frame, b, P, editing) {
+    const g = svg('g', 'cover-drawing__measures');
+    const text = v => Number(v.toFixed(2)) + '"';   // the fields and the sheet's table have the exact number
+    const side = inFrom({ ...frame, x: 0 }, b.x, b.w), top = P(frame.y + b.y);
+    const start = P(frame.edge === 'left' ? frame.x : frame.x + b.x + b.w);
+    if (P(b.y) > 16) dimension(g, 'v', P(frame.x + b.x + b.w / 2), P(frame.y), P(b.y), text(b.y));
+    if (P(side) > 8) {   // level with its top, so the number sits above it
+      dimension(g, 'h', start, top, P(side), text(side));
+      const label = g.lastChild.querySelector('text');
+      if (text(side).length * (editing ? 9 : 22) > P(side)) {   // no room over the line: hang it from the outer edge
+        label.setAttribute('x', frame.edge === 'left' ? start + 4 : start + P(side) - 4);
+        label.setAttribute('text-anchor', frame.edge === 'left' ? 'start' : 'end');
+      }
+    }
+    layer.append(g);
+  }
+
   /* Decorations in this view. With a size: a box in its place, with a handle
      on each corner in the size editor. Without: its name, near the bottom. */
   function drawDecorations(layer, option, geo, perIn, editing) {
@@ -1975,6 +2104,11 @@
       const group = svg('g', 'cover-drawing__decor' + (editing && d.id === selectedBox ? ' is-selected' : ''), editing ? { 'data-decor-id': d.id, 'data-jump-to': 'decor:' + d.id } : {});
       if (editing && dragging && (d === draft || d.id === dragging.id)) drawGuides(group, d.x === '', d.y === '', { x, y, w, h }, { x: P(frame.x), y: P(frame.y), w: P(frame.w), h: P(frame.h) });
       group.append(svg('rect', 'cover-drawing__decor-box', { x, y, width: w, height: h }));
+      if (d.art) {   // the art itself, with its name under it
+        group.classList.add('has-art');
+        group.append(svg('image', '', { href: d.art.url, x, y, width: w, height: h, preserveAspectRatio: 'none' }));
+        partLabels(group, x + w / 2, y + h + 10, Math.max(w, 120), [{ text: name(d).toUpperCase() }]);
+      } else
       if (w < 24 && h > 60) {   // on a spine: reads down it
         const down = svg('g', '', { transform: 'translate(' + (x + w / 2) + ' ' + (y + h / 2) + ') rotate(90)' });
         partLabels(down, 0, 0, h, [{ text: name(d).toUpperCase() }]);
@@ -1982,6 +2116,7 @@
       } else partLabels(group, x + w / 2, y + h / 2, w, [{ text: name(d).toUpperCase() }, h > 40 && { text: G.formatSize(b.w, b.h), whole: true }]);
       if (editing && !FOLDED.includes(state.view)) group.append(handleAt(x, y, 'nw'), handleAt(x + w, y, 'ne'), handleAt(x, y + h, 'sw'), handleAt(x + w, y + h, 'se'));
       layer.append(group);
+      drawMeasures(layer, frame, b, P, editing);   // on top, so the numbers always read
     });
   }
 
@@ -2440,7 +2575,7 @@
           current().images.push({ ...img, label: guessLabel(img.name) });
           (img.warnings || []).forEach(w => Toastr.warning(w, img.name));
         } else {
-          Toastr.error(file.name + ' isn’t a PSD, PNG, JPG or .opt file.');
+          Toastr.error(window.ArtworkFile.isIllustrator(file) ? 'Illustrator files go on a decoration. Drop it on the decoration’s card.' : file.name + ' isn’t a PSD, PNG, JPG or .opt file.');
         }
       } catch (err) {
         Toastr.error(err.message || String(err), file.name);
@@ -2475,8 +2610,8 @@
       if (!pages.length) { Toastr.warning('Nothing to save: ' + outputs.map(o => OUTPUT_NAMES[o].toLowerCase()).join(', ') + ' has no pages yet.'); return; }
       root.replaceChildren(...pages.map(p => p[0]));
       root.classList.add('is-preparing');
-      const imagesReady = () => Promise.all($$('img', root).map(img => img.decode().catch(() => {})));
-      await imagesReady();
+      const drawn = $$('svg image', root).map(el => Object.assign(new Image(), { src: el.getAttribute('href') }));   // artwork files in a drawing
+      await Promise.all([...$$('img', root), ...drawn].map(img => img.decode().catch(() => {})));
       pages.forEach(([page, option, type]) => {
         if (type === 'proof') fitProofImages(page, option);
         if (type === 'art') fitProductionImages(page, option);
@@ -2588,6 +2723,12 @@
     const changed = e.type === 'change';
     let structural = false;
 
+    if (el.hasAttribute('data-art-file')) {
+      if (!changed) return;
+      addArtFile(option, rowById(option.decoration, el), el.files[0]);
+      el.value = '';
+      return;
+    }
     if (el.hasAttribute('data-page-style-input')) {
       if (!changed) return;
       state.job.pageStyle = el.value;
@@ -2852,6 +2993,8 @@
         option.decoration.push(d);
         break;
       }
+      case 'use-art-size': useArt(option, rowById(option.decoration, btn)); break;
+      case 'remove-art': rowById(option.decoration, btn).art = null; break;
       case 'remove-decoration': option.decoration = option.decoration.filter(d => d.id !== btn.closest('[data-id]').dataset.id); break;
       case 'place-decoration': {
         const d = option.decoration.find(x => x.id === btn.closest('[data-id]').dataset.id);
@@ -2959,7 +3102,7 @@
     const frame = frameOf(areas, d);
     const keep = frame === over.on ? frame : cover;   // on a wrapped or Lexide panel it stays on it
     const x = between(box.x, keep.x, Math.max(keep.x, keep.x + keep.w - box.w)), y = between(box.y, keep.y, Math.max(keep.y, keep.y + keep.h - box.h));
-    Object.assign(d, { w: thousandth(box.w), h: thousandth(box.h), x: placed(x - frame.x, box.w, frame.w, reach), y: placed(y - frame.y, box.h, frame.h, reach) });
+    Object.assign(d, { w: thousandth(box.w), h: thousandth(box.h), x: placed(inFrom(frame, x, box.w), box.w, frame.w, reach), y: placed(y - frame.y, box.h, frame.h, reach) });
   }
 
   function wireDrawing() {
@@ -3013,7 +3156,7 @@
           const middle = x + box.w / 2, over = areas.find(a => middle >= a.x && middle <= a.x + a.w) || frame;
           const edge = over.key === d.side ? frameOf(areas, d) : over.on || over;
           const near = Math.abs(middle - edge.x - edge.w / 2) <= SNAP, nearY = Math.abs(y + box.h / 2 - edge.y - edge.h / 2) <= SNAP;
-          putBox(option, d, { ...box, x: near ? edge.x + (edge.w - box.w) / 2 : snapFrom(x, edge.x), y: nearY ? edge.y + (edge.h - box.h) / 2 : snapFrom(y, edge.y) }, 1e-3);
+          putBox(option, d, { ...box, x: near ? edge.x + (edge.w - box.w) / 2 : edge.edge === 'left' ? snapFrom(x, edge.x) : snapFrom(x + box.w, edge.x + edge.w) - box.w, y: nearY ? edge.y + (edge.h - box.h) / 2 : snapFrom(y, edge.y) }, 1e-3);
         }
       } };
     }
@@ -3159,10 +3302,33 @@
     const picker = $('[data-action="pick-art"]');
     picker.addEventListener('change', () => { handleFiles([...picker.files]); picker.value = ''; });
     wireFileDrop($('.mcs-preview'));
+    wireArtDrop($('[data-list="decoration"]'));
+  }
+
+  const hasFiles = e => [...e.dataTransfer.types].includes('Files');
+
+  // Files dropped on a decoration's card (cards are rebuilt, so the list listens)
+  function wireArtDrop(list) {
+    const cardAt = e => { const card = e.target.closest('[data-decor-card]'); return card && !$('.mcs-art-file', card).hidden ? card : null; };
+    const mark = card => $$('[data-decor-card]', list).forEach(c => c.classList.toggle('is-dragover', c === card));
+    list.addEventListener('dragover', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();   // a file that misses a card shouldn't open in the browser
+      const card = cardAt(e);
+      e.dataTransfer.dropEffect = card ? 'copy' : 'none';
+      mark(card);
+    });
+    list.addEventListener('dragleave', e => { if (!list.contains(e.relatedTarget)) mark(null); });
+    list.addEventListener('drop', e => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      const card = cardAt(e), option = current();
+      mark(null);
+      if (card) addArtFile(option, option.decoration.find(d => d.id === card.dataset.id), e.dataTransfer.files[0]);
+    });
   }
 
   function wireFileDrop(zone) {
-    const hasFiles = e => [...e.dataTransfer.types].includes('Files');
     zone.addEventListener('dragover', e => {
       if (!hasFiles(e)) return;
       e.preventDefault();

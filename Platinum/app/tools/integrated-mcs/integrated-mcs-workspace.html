@@ -787,6 +787,25 @@
                       <button type="button" class="icon-btn danger" title="Remove decoration" data-action="remove-decoration"><i class="fa-solid fa-xmark"></i></button>
                     </header>
                     <div class="mcs-binding-card__body form-stack">
+                      <!-- ArtworkFile: the file this decoration is made from. Its size and
+                           place come from the art on its artboard. Files can also be
+                           dropped anywhere on the card. -->
+                      <div class="mcs-art-file" data-decor-for="deboss emboss diecut laser colorprint other">
+                        <span class="mcs-art-file__thumb" data-art-thumb><img class="mcs-art-file__img" alt="" data-art-img /></span>
+                        <div class="mcs-art-file__text">
+                          <span class="type-body-sm semibold mcs-art-file__name" data-field="artFile"></span>
+                          <span class="type-body-sm mcs-muted" data-field="artNote"></span>
+                          <span class="mcs-art-file__actions">
+                            <label class="mcs-text-btn mcs-art-file__pick">
+                              <input type="file" accept=".ai,.pdf,.psd,.png" class="mcs-visually-hidden" data-art-file />
+                              <span data-field="artPick"></span>
+                            </label>
+                            <button type="button" class="mcs-text-btn" data-action="use-art-size" data-art-use></button>
+                            <button type="button" class="mcs-text-btn" data-action="remove-art" data-art-remove>Remove</button>
+                          </span>
+                        </div>
+                      </div>
+
                       <div class="form-row form-row-2 mcs-decor-place">
                         <!-- Its Artwork View: Exterior, or a label on the proof. The drawing
                              keeps track of the exact panel or spine. -->
@@ -812,7 +831,8 @@
 
                       <!-- DecorationBox: size and place on the panel, in inches. Drawing,
                            dragging or resizing its box fills these in, and typing
-                           moves the box. Blank From left / From top = centered. -->
+                           moves the box. From right (or left) is the edge
+                           away from the spine. Blank From right / From top = centered. -->
                       <div class="mcs-place-fields" data-decor-for="deboss emboss diecut laser colorprint other">
                         <div class="form-group">
                           <label class="form-label">Width</label>
@@ -823,7 +843,7 @@
                           <input class="form-input" type="number" step="0.125" min="0" data-decor-input="h" />
                         </div>
                         <div class="form-group">
-                          <label class="form-label">From left</label>
+                          <label class="form-label" data-field="sideLabel">From right</label>
                           <input class="form-input" type="number" step="0.125" placeholder="Centered" data-decor-input="x" />
                         </div>
                         <div class="form-group">
@@ -1239,69 +1259,80 @@
       <div data-hold-for="wrapped lexide" data-list="coveringRows">
         <template>
           <div class="mcs-binding-group" data-panel-index>
-            <div class="mcs-general-row">
+            <div class="mcs-panel-section__head">
               <span class="mcs-binding-row__label" data-field="label"></span>
-              <div class="combobox" data-combobox data-freeform data-source="materials" data-hold-for="wrapped">
+              <span class="type-body-sm mcs-muted" data-hold-for="lexide">Black Lexide</span>
+              <button type="button" class="icon-btn danger" title="Take it off this panel" data-action="remove-panel-hold"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="form-group" data-hold-for="wrapped">
+              <span class="form-label">Material</span>
+              <div class="combobox" data-combobox data-freeform data-source="materials">
                 <input class="form-input combobox__input" type="text" placeholder="Search materials" aria-label="Panel wrap material" data-panel-input="material" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
                 <ul class="combobox__listbox" role="listbox" hidden></ul>
               </div>
-              <span class="type-body-sm" data-hold-for="lexide">Black Lexide</span>
-              <button type="button" class="icon-btn danger" title="Take it off this panel" data-action="remove-panel-hold"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <!-- PanelSize: calculated from the board until it's typed -->
-            <div class="mcs-general-row">
-              <span class="type-body-sm">Size</span>
-              <div class="mcs-panel-size">
+            <div class="mcs-spec-fields mcs-panel-size">
+              <div class="form-group">
+                <span class="form-label">Width</span>
                 <input class="form-input" type="number" step="0.125" min="0" aria-label="Panel width" data-covering-input="w" />
-                <span aria-hidden="true">×</span>
-                <input class="form-input" type="number" step="0.125" min="0" aria-label="Panel height" data-covering-input="h" />
-                <button type="button" class="mcs-text-btn" data-action="reset-panel-size">Reset</button>
               </div>
+              <div class="form-group">
+                <span class="form-label">Height</span>
+                <input class="form-input" type="number" step="0.125" min="0" aria-label="Panel height" data-covering-input="h" />
+              </div>
+              <button type="button" class="mcs-text-btn" data-action="reset-panel-size">Reset</button>
             </div>
-            <!-- FeatureRows: name | material | remove, then its size and place on
-                 the panel. Dragging it on the drawing fills these in. -->
-            <div class="mcs-carrier-rows" data-list="features">
+            <!-- FeatureCards: one layout for every feature. Name and remove, then
+                 Material, then its size and place on the panel (three columns,
+                 always in this order). Dragging it on the drawing fills these in. -->
+            <div class="mcs-feature-cards" data-list="features">
               <template>
-                <div class="mcs-feature" data-feature-id>
-                <div class="mcs-general-row">
-                  <span class="type-body-sm" data-field="label"></span>
-                  <div class="combobox" data-combobox data-freeform data-source="loopMaterials">
-                    <input class="form-input combobox__input" type="text" placeholder="Search materials" data-feature-input="material" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
-                    <ul class="combobox__listbox" role="listbox" hidden></ul>
-                  </div>
-                  <button type="button" class="icon-btn danger" title="Remove feature" data-action="remove-feature"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="mcs-place-fields" data-shape-for="angled flat ccPocket slit loop">
-                  <div class="form-group" data-shape-for="angled flat">
-                    <label class="form-label"><span data-shape-for="angled">High side</span><span data-shape-for="flat">Height</span></label>
-                    <input class="form-input" type="number" step="0.125" min="0" data-feature-input="h" />
-                  </div>
-                  <div class="form-group" data-shape-for="angled">
-                    <label class="form-label">Low side</label>
-                    <input class="form-input" type="number" step="0.125" min="0" data-feature-input="low" />
-                  </div>
-                  <div class="form-group mcs-place-fields__wide" data-shape-for="angled loop">
-                    <span class="form-label"><span data-shape-for="angled">High side on</span><span data-shape-for="loop">Attached to</span></span>
-                    <div class="seg-toggle" role="group" aria-label="Edge">
-                      <button type="button" class="seg-toggle-btn" data-seg-feature="edge" data-value="left" aria-pressed="false">Left</button>
-                      <button type="button" class="seg-toggle-btn" data-seg-feature="edge" data-value="right" aria-pressed="false">Right</button>
+                <article class="mcs-binding-card mcs-binding-card--nested" data-feature-id>
+                  <header class="mcs-binding-card__header">
+                    <span class="type-body-sm semibold" data-field="label"></span>
+                    <button type="button" class="icon-btn danger" title="Remove feature" data-action="remove-feature"><i class="fa-solid fa-xmark"></i></button>
+                  </header>
+                  <div class="mcs-binding-card__body">
+                    <div class="form-group" data-feature-material>
+                      <span class="form-label">Material</span>
+                      <div class="combobox" data-combobox data-freeform data-source="loopMaterials">
+                        <input class="form-input combobox__input" type="text" placeholder="Search materials" data-feature-input="material" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" />
+                        <ul class="combobox__listbox" role="listbox" hidden></ul>
+                      </div>
+                    </div>
+                    <div class="mcs-spec-fields" data-shape-for="angled flat ccPocket slit loop">
+                      <div class="form-group" data-shape-for="angled flat">
+                        <label class="form-label"><span data-shape-for="angled">High side</span><span data-shape-for="flat">Height</span></label>
+                        <input class="form-input" type="number" step="0.125" min="0" data-feature-input="h" />
+                      </div>
+                      <div class="form-group" data-shape-for="angled">
+                        <label class="form-label">Low side</label>
+                        <input class="form-input" type="number" step="0.125" min="0" data-feature-input="low" />
+                      </div>
+                      <div class="form-group" data-shape-for="angled loop">
+                        <span class="form-label"><span data-shape-for="angled">High side on</span><span data-shape-for="loop">Attached to</span></span>
+                        <div class="seg-toggle" role="group" aria-label="Edge">
+                          <button type="button" class="seg-toggle-btn" data-seg-feature="edge" data-value="left" aria-pressed="false">Left</button>
+                          <button type="button" class="seg-toggle-btn" data-seg-feature="edge" data-value="right" aria-pressed="false">Right</button>
+                        </div>
+                      </div>
+                      <!-- Fixed size: only placed. Blank = centered -->
+                      <div class="form-group" data-shape-for="ccPocket slit">
+                        <label class="form-label">From right</label>
+                        <input class="form-input" type="number" step="0.125" placeholder="Centered" data-feature-input="right" />
+                      </div>
+                      <div class="form-group" data-shape-for="ccPocket slit loop">
+                        <label class="form-label">From top</label>
+                        <input class="form-input" type="number" step="0.125" placeholder="Centered" data-feature-input="top" />
+                      </div>
+                      <div class="form-group" data-shape-for="slit">
+                        <label class="form-label">Rotate (°)</label>
+                        <input class="form-input" type="number" step="15" data-feature-input="rot" />
+                      </div>
                     </div>
                   </div>
-                  <!-- Fixed size: only placed. Blank = centered -->
-                  <div class="form-group" data-shape-for="ccPocket slit">
-                    <label class="form-label">From right</label>
-                    <input class="form-input" type="number" step="0.125" placeholder="Centered" data-feature-input="right" />
-                  </div>
-                  <div class="form-group" data-shape-for="ccPocket slit loop">
-                    <label class="form-label">From top</label>
-                    <input class="form-input" type="number" step="0.125" placeholder="Centered" data-feature-input="top" />
-                  </div>
-                  <div class="form-group" data-shape-for="slit">
-                    <label class="form-label">Rotate (°)</label>
-                    <input class="form-input" type="number" step="15" data-feature-input="rot" />
-                  </div>
-                </div>
-                </div>
+                </article>
               </template>
             </div>
             <div class="mcs-add-buttons">

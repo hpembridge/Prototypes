@@ -101,7 +101,7 @@
   <!-- Workspace markup, then the scripts that need it: import/* copied from
        Bindery Proofing (material library + artwork), then this tool -->
   <script src="../../../shared/prototype/include.js"
-          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/sortable.js import/combobox.js print-images.js cover-geometry.js cover-components.js lead-time-tier.js integrated-mcs.js"></script>
+          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/artwork-file.js import/sortable.js import/combobox.js print-images.js cover-geometry.js cover-components.js lead-time-tier.js integrated-mcs.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
     Components → markup + styles (integrated-mcs.css)
@@ -121,8 +121,10 @@
         Combobox           → .combobox* + #tpl-combobox-* (import/combobox.js); every material, size and label suggestion field
           CoreMaterials, SailclothReveal → .mcs-panel-rows / .mcs-panel-row
           HoldCard         → #tpl-hold-card, .mcs-binding-card (corners, tabs, slide pocket, wrapped, Lexide: a row per panel, with its carriers or interior features)
+            FeatureCards   → [data-feature-id], .mcs-binding-card--nested: one layout for pockets, slit and pen loop (@for, fields by data-shape-for)
           BindingCard      → [data-binding-card], .mcs-binding-card, .mcs-insert-size, .mcs-range (whole-cover bindings)
           DecorationCard   → [data-decor-card]
+            ArtworkFile    → .mcs-art-file: its Illustrator or Photoshop file, which fills in the size and place
           HardwareCard     → [data-hardware-card]; HardwareSpecs → .mcs-spec-fields (@for over C.specFields())
         ComponentsPanel    → [data-mcs-tab-panel="components"], .mcs-parts (a box per feature, a .mcs-parts__row per part), then the construction notes
         LeadTimePanel      → [data-mcs-tab-panel="lead-time"]: tier and .mcs-configuration (standard or not), read-only; and TierIndicator .mcs-tier in .mcs-bar (renderTier())
@@ -153,6 +155,8 @@
       • Material library: import/sheet-data.js reads the Google Sheet (→ an API).
       • Artwork: import/*.js read PSD previews, CMYK via Little CMS, .opt files.
         Add artwork (browse) or files dropped anywhere on the preview add to the current option.
+      • Decoration artwork files: import/artwork-file.js reads the art's bounds (pdf.js for
+        Illustrator); artSpot() matches the artboard to a panel or the whole cover (→ import service).
       • Save: the stage picks the outputs; each one clones its template per option
         into .mcs-print, then window.print().
       • Embedded ([data-mcs-embedded] around the include): the job page's

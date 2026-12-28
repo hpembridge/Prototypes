@@ -298,6 +298,12 @@
     flex: none;
 }
 
+/* Hidden inputs in the long form are positioned from here. Otherwise they stretch
+   the job page's aside, and clicking one scrolls its header out of view. */
+.mcs-editor__body {
+    position: relative;
+}
+
 .mcs-editor__head .detail-edit-tabs {
     padding-top: var(--scale-300);
 }
@@ -727,16 +733,19 @@
 
 /* A wrapped or Lexide panel's width × height */
 .mcs-panel-size {
-    display: flex;
-    align-items: center;
-    gap: var(--scale-200);
+    align-items: end;
 }
 
-.mcs-panel-size .form-input {
-    width: var(--scale-1600);
+/* In line with the fields beside it */
+.mcs-panel-size .mcs-text-btn {
+    justify-self: start;
+    padding: var(--scale-200) 0;
 }
 
-.mcs-carrier-rows .mcs-general-row + .mcs-general-row,
+[data-list="coveringRows"] > .mcs-binding-group {
+    gap: var(--scale-400);
+}
+
 .mcs-panel-rows .mcs-general-row + .mcs-general-row {
     margin-top: 0;
 }
@@ -878,7 +887,7 @@
     gap: var(--scale-200);
 }
 
-.mcs-carrier-rows:not(:has(.mcs-binding-row, .mcs-general-row)) {
+.mcs-carrier-rows:not(:has(.mcs-binding-row)) {
     display: none;
 }
 
@@ -1308,6 +1317,78 @@
     margin: var(--scale-100) 0 0;
 }
 
+/* A decoration's artwork file: a drop target until there's one */
+.mcs-art-file {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    padding: var(--scale-300);
+    border: 1px dashed var(--border-default);
+    border-radius: var(--border-radius-md);
+}
+
+.mcs-art-file.has-file {
+    border-style: solid;
+    border-color: var(--border-subtle);
+}
+
+.mcs-binding-card.is-dragover .mcs-art-file {
+    border-color: var(--interactive-default);
+    background: var(--interactive-bg-subtle);
+}
+
+.mcs-art-file[hidden],
+.mcs-art-file__thumb[hidden] {
+    display: none;
+}
+
+.mcs-art-file__thumb {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    padding: var(--scale-100);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-subtle);
+}
+
+.mcs-art-file__img {
+    max-width: 100%;
+    max-height: 64px;
+}
+
+.mcs-art-file__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+}
+
+.mcs-art-file__name {
+    overflow-wrap: anywhere;
+}
+
+.mcs-art-file__name:empty {
+    display: none;
+}
+
+.mcs-art-file__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-100) var(--scale-400);
+}
+
+.mcs-art-file__pick {
+    position: relative;   /* holds the hidden file input */
+}
+
+.mcs-art-file__pick:focus-within {
+    outline: 2px solid var(--interactive-default);
+    outline-offset: 2px;
+}
+
 /* A decoration's or interior feature's size and place */
 .mcs-place-fields {
     display: grid;
@@ -1315,16 +1396,39 @@
     gap: var(--scale-300);
 }
 
-/* The high side toggle needs two columns */
-.mcs-place-fields__wide {
-    grid-column: span 2;
+/* A panel in the Wrapped or Lexide card: its name, then its fields */
+.mcs-panel-section__head {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
 }
 
-.mcs-feature {
+.mcs-panel-section__head .icon-btn {
+    margin-left: auto;
+}
+
+/* FeatureCards: a card inside the panel's card, a size smaller */
+.mcs-feature-cards {
     display: flex;
     flex-direction: column;
-    gap: var(--scale-200);
-    padding-bottom: var(--scale-200);
+    gap: var(--scale-300);
+}
+
+.mcs-feature-cards:not(:has(> .mcs-binding-card)) {
+    display: none;
+}
+
+.mcs-binding-card--nested {
+    border-color: var(--border-subtle);
+}
+
+.mcs-binding-card--nested > .mcs-binding-card__header {
+    padding: var(--scale-100) var(--scale-200) var(--scale-100) var(--scale-300);
+}
+
+.mcs-binding-card--nested > .mcs-binding-card__body {
+    gap: var(--scale-300);
+    padding: var(--scale-300);
 }
 
 /* HardwareSpecs: one field per attribute in the catalog, three across */
@@ -1682,6 +1786,11 @@
     stroke-dasharray: 5 3;
 }
 
+/* With its artwork: the art itself, in a thin outline */
+.cover-drawing__decor.has-art .cover-drawing__decor-box {
+    stroke-width: 0.75;
+}
+
 /* The slit is drawn at its SVG's scale; on screen its line isn't */
 .mcs-size-editor__drawing .cover-drawing__feature {
     vector-effect: non-scaling-stroke;
@@ -1704,6 +1813,21 @@
 .cover-drawing__label {
     fill: var(--text-primary);
     font-size: 14px;   /* drawing units, not UI type */
+}
+
+/* A decoration's distance from the top and the outer edge */
+.cover-drawing__measures {
+    pointer-events: none;
+}
+
+.cover-drawing__measures .cover-drawing__dim-text {
+    paint-order: stroke;
+    stroke: var(--bg-surface);   /* reads over lines and shapes */
+    stroke-width: 4;
+}
+
+.sheet-page .cover-drawing__measures .cover-drawing__dim-text {
+    font-size: 36px;   /* the sheet's drawing prints at about 1/5 size */
 }
 
 .cover-drawing__label--part {
