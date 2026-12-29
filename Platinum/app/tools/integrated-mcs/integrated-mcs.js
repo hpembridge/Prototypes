@@ -227,7 +227,7 @@
     options: [],
     selected: 0,
     tab: 'construction',
-    proofView: 'mechanical',   // what the Proof stage shows: 'mechanical' | 'proof'
+    proofView: 'proof',   // what the Proof stage shows: 'mechanical' | 'proof'
     view: 'interior',   // which side the drawing shows: 'interior' | 'exterior' (a single panel's front | back) | 'front' | 'back' (folded)
     openView: 'interior',   // the side to go back to from a folded view
   };
@@ -1077,7 +1077,7 @@
     };
     $$('[data-show]').forEach(el => Proto.show(el, flags[el.dataset.show]));
     setFields($('.mcs-bar'), { saveLabel: SAVE_SETS[state.job.stage].label });
-    setFields(document, { libraryStatus: /loading|live/i.test(lib.status) ? '' : lib.status, configurationReasons: reasons.join(', '), linerLabel: C.needsBoth(option) ? 'Liner' : C.linerLabel(option) });
+    setFields(document, { libraryStatus: /loading|live/i.test(lib.status) ? '' : lib.status, configurationReasons: reasons.join(', '), linerLabel: C.needsBoth(option) ? 'Liner' : C.linerLabel(option), deleteLabel: 'Delete option ' + (state.selected + 1) });
 
     renderTier(option);
     renderRail();
@@ -2198,59 +2198,55 @@
     });
   }
 
-  // Client-facing footer: one box per side, columns by kind (Bindery Proofing's output rules)
+  // Client-facing footer: one box per Artwork View, named and ordered like the
+  // labels on the proof (as on the Components tab), columns by kind
   function footerBoxes(option) {
     const geo = G.compute(option);
-    // The view only when the box doesn't already say it: "Front: Deboss with Foil (Gold)"
-    const decorText = d => {
-      const art = artworkName(option, d);
-      return (art && !/^(exterior|cover|outside|interior|inside)$/i.test(art) ? art + ': ' : '') + decorName(d);
-    };
-    const mats = materialChoices(option);
-    const boxOf = d => (mats.find(m => m.value === d.material) || { side: 'ext' }).side;
     const multi = option.panels.length > 1 || G.holdsSomething(option.panels[0].back);   // say which panel or side
+    // A decoration without a view yet goes with the cover
+    const viewOf = owner => labelName(option, owner) || labelName(option, 'cover-ext');
     const verb = holder => (/s$/i.test(holder) ? ' hold ' : ' holds ');
 
-    // The center only when it isn't the cover's own material
-    const sameAsCover = c => (c.key === 'center' || (c.key === 'liner' && c.fn === 'Center')) && option.exterior.some(m => m.name === c.value);
+    // The center or liner only when it isn't the cover's own material
+    const sameAsCover = c => ['center', 'liner'].includes(c.key) && option.exterior.some(m => m.name === c.value);
     // Same material in the same spot prints once ("Panel Wrap" on two panels)
     const printed = c => resolveMaterial(c.value).customer + (c.woodFinish ? ', ' + (lib.finishCustomer[c.woodFinish] || c.woodFinish) : '');
     // Woodshop components go by their panels: "Left & Right: CMRB Breeze". A single panel is a Board
     const isWoodshop = c => /^core:\d+$/.test(c.key);
-    const matItems = side => {
-      const all = componentsOf(option).filter(c => c.proof && c.side === side && c.value && !sameAsCover(c));
+    const matItems = view => {
+      const all = componentsOf(option).filter(c => c.proof && viewOf(c.owner) === view && c.value && !sameAsCover(c));
       const nameOf = c => (!isWoodshop(c) ? c.proofFn || c.fn : option.panels.length === 1 ? 'Board'
         : C.joinNames(all.filter(x => isWoodshop(x) && printed(x) === printed(c)).map(x => x.where)));
       return [...new Set(all.map(c => nameOf(c) + ': ' + printed(c)))].map(text => ({ text }));
     };
 
-    const inserts = heldInserts(geo).map(h => ({ text: (multi && h.panels === 1 ? h.gp.label + ': ' : '') + h.name + verb(h.name) + h.text }));
+    // Everything but materials: { owner, text }
+    const inserts = heldInserts(geo).map(h => ({ owner: 'hold:' + h.gp.hold, text: (multi && h.panels === 1 ? h.gp.label + ': ' : '') + h.name + verb(h.name) + h.text }));
     const extras = [];
     option.bindings.forEach(b => {
       const [first, ...rest] = C.partsOf(b);
       const mechanism = b.type === 'screwpost' && b.mechanism;   // the posts are part of it
       const name = (b.type === 'other' && b.description) || (mechanism && 'Screwpost mechanism') || (first && C.customerText(first, b)) || G.bindingType(b.type).label;
-      if (mechanism && C.customerText(first, b)) extras.push({ text: C.customerText(first, b) });
+      if (mechanism && C.customerText(first, b)) extras.push({ owner: 'binding:' + b.id, text: C.customerText(first, b) });
       const count = !mechanism && first && first.count && b.type !== 'other' && num(b[first.count]) > 1 ? '(' + b[first.count] + ') ' : '';
       const what = bindingProofText(b);
-      inserts.push({ text: count + name + (what ? (count ? ' hold ' : / ends$/.test(name) ? ' holds ' : verb(name)) + what : '') });
-      rest.forEach(p => { const text = C.customerText(p, b); if (text) extras.push({ text: (b[p.count] ? '(' + b[p.count] + ') ' : '') + text }); });
+      inserts.push({ owner: 'binding:' + b.id, text: count + name + (what ? (count ? ' hold ' : / ends$/.test(name) ? ' holds ' : verb(name)) + what : '') });
+      rest.forEach(p => { const text = C.customerText(p, b); if (text) extras.push({ owner: 'binding:' + b.id, text: (b[p.count] ? '(' + b[p.count] + ') ' : '') + text }); });
     });
-    option.hardware.forEach(h => C.partsOf(h).forEach(part => { const text = C.customerText(part, h); if (text) extras.push({ text: (num(h.hwCount) > 1 ? '(' + h.hwCount + ') ' : '') + text }); }));
-    geo.sides.forEach((s, i) => panelFeatures(option, i).forEach(f => extras.push({ text: f + (multi ? ' (' + s.label + ')' : '') })));
+    option.hardware.forEach(h => C.partsOf(h).forEach(part => { const text = C.customerText(part, h); if (text) extras.push({ owner: 'hw:' + h.id, text: (num(h.hwCount) > 1 ? '(' + h.hwCount + ') ' : '') + text }); }));
+    geo.sides.forEach((s, i) => panelFeatures(option, i).forEach(f => extras.push({ owner: 'hold:' + s.hold, text: f + (multi ? ' (' + s.label + ')' : '') })));
 
-    const boxes = [
-      { label: 'Exterior', sections: [
-        { title: 'Material', items: matItems('ext') },
-        { title: 'Decoration', items: option.decoration.filter(d => boxOf(d) === 'ext').map(d => ({ text: decorText(d) })) },
-      ] },
-      { label: 'Interior', sections: [
-        { title: 'Material', items: matItems('int') },
-        { title: 'Inserts', items: inserts },
-        { title: 'Decoration', items: option.decoration.filter(d => boxOf(d) === 'int').map(d => ({ text: decorText(d) })) },
-        { title: 'Other', items: extras },
-      ] },
-    ];
+    const decoration = option.decoration.map(d => ({ owner: 'decor:' + d.id, text: decorName(d) }));
+
+    const boxes = [...new Set(labelChoices(option).map(c => c.name))].map(view => {
+      const here = items => items.filter(it => viewOf(it.owner) === view);
+      return { label: view, sections: [
+        { title: 'Material', items: matItems(view) },
+        { title: 'Inserts', items: here(inserts) },
+        { title: 'Decoration', items: here(decoration) },
+        { title: 'Other', items: here(extras) },
+      ] };
+    });
     return boxes.map(b => ({ ...b, sections: b.sections.filter(s => s.items.length) })).filter(b => b.sections.length);
   }
 
@@ -2914,7 +2910,7 @@
       }
       case 'delete-option': {
         if (state.options.length === 1) { Toastr.warning('A job needs at least one option.'); return; }
-        state.options.splice(indexOf(btn), 1);
+        state.options.splice(state.selected, 1);
         state.selected = Math.min(state.selected, state.options.length - 1);
         break;
       }

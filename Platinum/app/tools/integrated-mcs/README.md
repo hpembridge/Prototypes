@@ -14,8 +14,8 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 
 **Options rail | preview | edit panel.** The output pages (proof, construction sheet, interior boards, production art) are the summary; there's no separate read-only view.
 
-- **Options rail (left):** one card per option with its panel count and how many things are left to check (hover the count to list them). Hover a card to duplicate or delete it. **Add option** adds one and selects it. The rail collapses together with the sidebar (one shared setting, saved in `localStorage` by side-nav.js): options show as numbers, with a dot when there's something to check.
-- **Preview (middle):** in the Proof stage, a toggle picks **Mechanical** (the cover drawing, edited in place, with size warnings) or **Client proof**. Adding artwork switches to Client proof. The other stages show their output pages.
+- **Options rail (left):** one card per option with its panel count and how many things are left to check (hover the count to list them). Hover a card to duplicate it (expanded rail only). **Delete option** is at the right of the preview's toolbar, for the option that's showing. **Add option** adds one and selects it. The rail collapses together with the sidebar (one shared setting, saved in `localStorage` by side-nav.js): options show as numbers, with a dot when there's something to check.
+- **Preview (middle):** in the Proof stage, a toggle picks **Client proof** (what it opens on) or **Mechanical** (the cover drawing, edited in place, with size warnings). Adding artwork switches to Client proof. Until there's artwork, the proof shows a drop prompt (`.proof-page__empty`) that never prints. The other stages show their output pages.
 - **Edit panel (right):** always open, showing the selected option. Edits apply as you type; there's no Done or Cancel. Three tabs (the job page's aside tabs): **Construction**, one long form with jump links (General · Construction · Binding · Decoration · Interior panels · Hardware), **Components**, with the construction notes under the table, and **Lead time**, the tier and configuration (read-only).
 - **Hardware:** for pieces that aren't part of a binding (magnets, snaps…). Any catalog in the inventory's Hardware library.
 - **Decorations on the drawing:** each panel has "+ Add decoration", on the interior and the exterior. It adds the card in the form and fills in the panel and the material showing there. The construction sheet's drawing names them on their panels.
@@ -23,6 +23,7 @@ Route: `tools/integrated-mcs`. Sidebar: Tools › Integrated MCS. One spec per j
 - **Top bar:** the stage and Save, over the preview and the edit panel. On narrow screens (workspace under 1100px) the options rail collapses to numbers.
 - **Copy to other options:** on each section's header when there's more than one option (`copySections()`). Pick the sections and the options. Nothing stays linked. By default each option keeps its own colors and materials, for options that only differ in color. Binding, decoration and interior panels need the same panels, so options with different ones are off unless Panels is copied too.
 - **Toggles:** one segmented toggle (`.seg-toggle`) for every short "pick one": a gray tray with the selected choice raised, from Bindery Proofing. `.seg-toggle--lg` is the stage. Panel count and eyelet count have a Custom number beside it (`.mcs-seg-custom`).
+- **Footer:** one box per Artwork View that has specs (`footerBoxes()`), with the same names and order as the labels on the proof and the Components tab. Moving a feature to another Artwork View moves it to that box. With no label for a feature, it falls back to Exterior or Interior.
 - **Page color:** cool, warm or accent, each light, medium, dark or a photo backdrop gradient. The colors live in the CSS as `[data-page-style="…"]`, shared by the swatches and the proof page. On gradients the header is white, the footer is black, and image labels switch by position (`inkByPosition()`). Mockup polish (shadow and sheen) is always on for the client proof.
 - **Save (split button):** the main action follows the stage.
 
@@ -116,7 +117,7 @@ A feature is a combination of inserts, materials and hardware, so everything it'
 | Hardware | Customer Facing Name, folded into the Inserts line: `Gold 3-ring binder holds Multiple 8 x 10` | The Components table: item, function, count |
 | Inserts | `Corners hold (6) 8.5 x 11`: matching panels count together, and so do inserts in carriers of the same size. Other carrier sizes follow: `+ (4) 5.5 x 8.5 in carriers`. Panels that differ get their own line, `Front: Corners hold (1) 8.5 x 11`. Cords, rings and screwposts hold `Multiple`; folded inserts give both sizes | Per panel, with carriers and offsets |
 | Decoration | `Deboss with Foil (Gold)`, `Color Print (White)`, `Engrave`; the view in front when the box doesn't say it, `Front: Engrave` | Type, material, view, size and place (a place prints without a size too) |
-| Interior | `Panels:` and `Corners:` always listed. The center only when it isn't the cover's own material | Every part |
+| Interior | `Panels:` and `Corners:` always listed. The center or liner only when it isn't the cover's own material | Every part |
 | Notes | Never | Yes |
 | Art scale | One shared %: the largest that fits, rounded down to 5%, never above 100% | Production art: images share a page only if they all fit at 100%. Otherwise each gets its own page, turned whichever way shows it largest, at the largest 5% step that fits (highlighted when under 100%) |
 

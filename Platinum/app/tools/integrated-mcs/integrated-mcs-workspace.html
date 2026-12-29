@@ -43,7 +43,6 @@
             </button>
             <div class="mcs-option-item__actions">
               <button type="button" class="icon-btn" title="Duplicate option" data-action="duplicate-option"><i class="fa-regular fa-copy"></i></button>
-              <button type="button" class="icon-btn danger" title="Delete option" data-action="delete-option"><i class="fa-regular fa-trash-can"></i></button>
             </div>
           </div>
         </template>
@@ -93,8 +92,8 @@
              The page settings after it are for the pages, not the mechanical. -->
         <div class="mcs-preview__tool" data-show="proofStage">
           <div class="seg-toggle" role="group" aria-label="Proof view">
-            <button type="button" class="seg-toggle-btn" data-seg-proof-view data-value="mechanical" aria-pressed="true">Mechanical</button>
-            <button type="button" class="seg-toggle-btn" data-seg-proof-view data-value="proof" aria-pressed="false">Client proof</button>
+            <button type="button" class="seg-toggle-btn" data-seg-proof-view data-value="mechanical" aria-pressed="false">Mechanical</button>
+            <button type="button" class="seg-toggle-btn" data-seg-proof-view data-value="proof" aria-pressed="true">Client proof</button>
           </div>
         </div>
         <div class="mcs-preview__tool" data-show="pages">
@@ -191,9 +190,11 @@
           </div>
         </div>
         <label class="text-link type-body-sm semibold mcs-preview__add-art">
-          <input type="file" multiple accept=".psd,.png,.jpg,.jpeg,.opt" class="mcs-visually-hidden" data-action="pick-art" />
+          <input type="file" multiple accept=".psd,.png,.jpg,.jpeg,.opt" class="mcs-visually-hidden" id="mcs-pick-art" data-action="pick-art" />
           Add artwork
         </label>
+        <!-- Deletes the option that's showing; hidden when it's the only one -->
+        <button type="button" class="btn-secondary mcs-preview__delete" data-show="hasOptions" data-action="delete-option" data-field="deleteLabel"></button>
       </div>
       <!-- ── Mechanical: the cover drawing, edited in place ── -->
       <div class="mcs-mechanical" data-mechanical data-show="mechanical">
@@ -1538,6 +1539,12 @@
           <p class="proof-image__scale" data-field="scale"></p>
         </figure>
       </template>
+      <!-- ProofEmpty: on screen only, until there's artwork. Opens the same file
+           picker as Add artwork. Dropping works anywhere on the preview. -->
+      <label class="proof-page__empty" for="mcs-pick-art">
+        <span class="proof-page__empty-title">Drop artwork here</span>
+        <span>or click to choose PSD, PNG, JPG or .opt files</span>
+      </label>
     </div>
 
     <footer class="proof-footer">

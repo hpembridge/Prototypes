@@ -265,8 +265,8 @@
     border-radius: var(--border-radius-sm);
 }
 
-.mcs-option-item:hover .mcs-option-item__actions,
-.mcs-option-item:focus-within .mcs-option-item__actions {
+/* Not on the collapsed rail: they'd cover the option */
+.mcs-workspace:not(.is-rail-collapsed) .mcs-option-item:is(:hover, :focus-within) .mcs-option-item__actions {
     display: flex;
 }
 
@@ -1619,8 +1619,12 @@
     display: none;
 }
 
-.mcs-preview__add-art {
+.mcs-preview__delete {
     margin-left: auto;
+}
+
+.mcs-preview__delete[hidden] {
+    display: none;
 }
 
 .mcs-preview__add-art:focus-within {
@@ -1967,6 +1971,38 @@
     justify-content: center;
     gap: var(--art-gap-x);
     padding: 0.2in 0.5in;
+}
+
+/* No artwork yet. The page is shown scaled down, so the type is large. */
+.proof-page__empty {
+    align-self: stretch;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8pt;
+    border: 2pt dashed color-mix(in srgb, var(--proof-ink) 35%, transparent);
+    border-radius: 10pt;
+    font-size: 22pt;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--proof-ink);
+    cursor: pointer;
+}
+
+.proof-page__empty:hover {
+    background: color-mix(in srgb, var(--proof-ink) 4%, transparent);
+}
+
+.proof-page__empty-title {
+    font-size: 30pt;
+    font-weight: var(--font-weight-bold);
+}
+
+.mcs-print .proof-page__empty,
+.proof-page__art:has(.proof-image) .proof-page__empty {
+    display: none;
 }
 
 .proof-page[data-layout="column"] .proof-page__art {
