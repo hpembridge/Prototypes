@@ -78,9 +78,12 @@ MockData.ready.then(db => {
   }
 
   function updatePrintAll() {
-    const ready = shipTos.length > 0 && shipTos.every(hasBoxes);
+    // Ship-with rows need their box values too
+    const shipWith = ShipWith.get(db, job.id);
+    const all = [...shipTos, ...(shipWith ? ShipWith.matches(db, shipTos, shipWith) : [])];
+    const ready = shipTos.length > 0 && all.every(hasBoxes);
     $('[data-print-all]').disabled = !ready;
-    $('[data-print-all]').title = ready ? '' : 'Every address needs its box values first';
+    $('[data-print-all]').title = ready ? '' : 'Every row needs its box values first';
   }
   $('[data-print-all]').addEventListener('click', () =>
     print(`Labels for ${shipTos.length} ${shipTos.length === 1 ? 'address' : 'addresses'} sent to printer`));
@@ -100,6 +103,7 @@ MockData.ready.then(db => {
     bulkBoxes: true,
     afterRender: updatePrintAll,
     eachRow(row, shipTo) {
+      blankBoxes(shipTo);
       showBoxes(row, shipTo);
       row.addEventListener('valueChange', e => {
         const field = e.target.dataset.input;

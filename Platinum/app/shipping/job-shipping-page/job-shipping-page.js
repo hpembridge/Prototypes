@@ -16,11 +16,11 @@ MockData.ready.then(db => {
     const job = db.find('jobs', row.jobId);
     const customer = db.find('customers', job.customerId);
     const addresses = db.where('job-ship-tos', 'jobId', job.id).length;
-    const shipWiths = ShipWiths.list(db, job.id);
+    const shipWith = ShipWith.get(db, job.id);
     return {
       ...job,
       addressLabel: `${addresses} ${addresses === 1 ? 'address' : 'addresses'}`,
-      shipWithLabel: shipWiths.length ? `Ships with ${shipWiths.join(', ')}` : '',
+      shipWithLabel: shipWith ? `Ships with ${shipWith}` : '',
       customerLabel: `(${customer.id}) ${customer.name}`,
     };
   }).sort((a, b) => time(a) - time(b));
