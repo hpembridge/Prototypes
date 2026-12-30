@@ -1,0 +1,64 @@
+/* ==================================================================
+   JobShippingLabelsPage — only what this page adds.
+   Header: app/job/job-management/job-general-data-management.component.css
+   Table:  app/job/job-management/shipping-distribution-management.component.css
+   ================================================================== */
+
+/* The table fills the page; the header keeps its workspace width
+   (.header-wrap, --container-workspace), like the job page */
+.shipping-labels-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-600);
+    width: 100%;
+    padding-bottom: var(--scale-600);
+}
+
+/* Back link sits level with Print All Labels */
+.shipping-labels-page .job-header-bar {
+    align-items: center;
+}
+
+.shipping-labels-page .job-header-bar .back-link {
+    align-self: center;
+    margin: 0;
+}
+
+.job-header-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* --- Box columns ------------------------------------------------ */
+.ship-table .ship-col-box {
+    width: 120px;
+    min-width: 104px;
+}
+
+/* The steppers sit level even when a message shows under one */
+.ship-table td.ship-col-box {
+    position: relative;
+}
+
+.ship-box-error {
+    position: absolute;
+    right: var(--scale-300);
+    left: var(--scale-300);
+    margin: 0;
+    line-height: var(--line-height-body-sm);
+}
+
+.ship-table .ship-col-print {
+    white-space: nowrap;
+}
+
+.ship-table td.ship-row-actions {
+    padding-left: var(--scale-300) !important;
+}
+
+/* Checkbox and action columns only as wide as they need to be (10% each on
+   the job page), which leaves room for the box columns */
+.shipping-labels-page .ship-table th.ship-col-cb,
+.shipping-labels-page .ship-table th.ship-col-actions {
+    width: var(--scale-1200);
+}

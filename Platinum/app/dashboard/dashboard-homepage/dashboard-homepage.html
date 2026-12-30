@@ -728,10 +728,10 @@
   <template id="tpl-job-card">
     <div class="job-card" draggable="true" tabindex="0" role="button" data-job-number="">
       <div class="card-body">
-        <div class="card-job"></div>
-        <div class="card-desc"></div>
         <div class="card-customer"></div>
         <div class="card-mgmt"></div>
+        <div class="card-title"><span class="card-job"></span> <span class="card-desc"></span></div>
+        <div class="card-pills"><span class="pill" data-target-date></span></div>
       </div>
       <div class="card-stripe"></div>
     </div>
@@ -940,6 +940,7 @@
   <script src="../../../shared/components/toastr/toastr.js"></script>
   <script src="../../../shared/components/entity-search/entity-search.js"></script>
   <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="../../../shared/prototype/target-date.js"></script>
   <script src="location-board-data.js"></script>
   <script src="location-board.js"></script>
   <script src="../../../shared/prototype/include.js"

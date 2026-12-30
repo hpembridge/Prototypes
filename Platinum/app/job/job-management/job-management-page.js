@@ -78,10 +78,6 @@ MockData.ready.then(db => {
   /* Job flags: a warning pill per flag that's on */
   document.querySelectorAll('[data-job-flag]').forEach(pill => Proto.show(pill, !!job[pill.dataset.jobFlag]));
 
-  /* Shipped-with label: shows when this job ships together with another job */
-  Proto.show($('[data-shipped-with]'), !!job.shippedWithJobId);
-  $('[data-shipped-with-job]').textContent = job.shippedWithJobId || '';
-
   /* ── Production tab: detail cards ── */
   const SECTIONS = [
     ['General', 'detailGeneralData', ['description']],
@@ -116,24 +112,18 @@ MockData.ready.then(db => {
 
   /* ── Shipping tab ── */
   const packagesOf = shipTo => db.where('job-ship-to-packages', 'shipToId', shipTo.id);
-  const renderShipTos = term => {
-    const t = (term || '').toLowerCase();
-    const rows = shipTos.filter(s => !t || JSON.stringify(s.address).toLowerCase().includes(t));
-    listIn($('[data-list="shipTos"]'), rows.map(s => {
-      const method = db.find('shipping-methods', s.shippingMethodId) || {};
-      return { ...s, method: method.description, carrier: (db.find('shipping-carriers', method.carrierId) || {}).label,
-        cityLine: `${s.address.city}, ${s.address.stateId} ${s.address.zipCode}` };
-    }), (row, shipTo) => {
+  ShipToTable.mount({
+    db, job, shipTos,
+    area: $('.ship-table-area'),
+    eachRow: (row, shipTo) => {
       const pkgs = packagesOf(shipTo);
       listIn(row.querySelector('[data-packages-dates]'), pkgs);
       listIn(row.querySelector('[data-packages-tracking]'), pkgs, (li, p) => {
         const status = { 1: 'delivered', 0: 'transit', '-1': 'error' }[p.statusValue];
         li.querySelector('.ship-status-dot').classList.add('ship-status-dot--' + status);
       });
-    });
-  };
-  renderShipTos();
-  $('[data-ship-search]').addEventListener('input', e => renderShipTos(e.target.value));
+    },
+  });
 
   /* ── Tabs ── */
   document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {

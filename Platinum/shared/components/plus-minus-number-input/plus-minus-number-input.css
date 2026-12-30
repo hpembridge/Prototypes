@@ -1,0 +1,82 @@
+/* ==================================================================
+   PlusMinusNumberInput — <plus-minus-number-input>
+   Copied verbatim from Platinum Core:
+     libs/shared/special-input-elements/plus-minus-number-input/
+       plus-minus-number-input.css
+   The last rule is Core's inline [style.padding], moved to a class.
+   ================================================================== */
+
+/* Moved here from a <style> block in the template */
+.this-containing-element {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    /*height: 100%;*/
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color var(--duration-fast);
+    text-align: center;
+
+    /*Customizable Stylings*/
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--fontsize-body-md);
+    font-style: normal;
+
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+.this-input-wrap {
+    display: flex;
+    flex: 1;
+    position: relative;
+}
+
+.this-input-elem {
+    max-width: none;
+    width: 100%;
+
+    border: none;
+    outline: none;
+    background: inherit;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    text-align: inherit;
+}
+
+
+.this-containing-element span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-subtle);
+    min-width: 10px;
+    width: 15%;
+    max-width: 35px;
+}
+
+
+
+.this-containing-element i {
+    font-size: 50%;
+}
+
+.this-containing-element span:hover {
+    cursor: pointer;
+    background-color: var(--bg-subtle-hover);
+}
+
+/* Same focus state as .form-input */
+.this-containing-element:focus-within {
+    border-color: var(--border-focus);
+}
+
+/* Core: [style.padding]="inputPadding" (default value) */
+.this-input-elem {
+    padding: 8px 8px 4px 8px;
+}

@@ -269,34 +269,29 @@
   padding: 12px 14px;
   min-width: 0;
 }
-.card-job {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-}
-.card-desc {
-  font-size: 13px;
-  color: var(--text-primary);
-  margin-top: 1px;
-  line-height: 1.35;
-}
+/* Same order as the job page header: customer, then job number + description */
 .card-customer {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-top: 18px;
-  line-height: 1.3;
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-secondary);
 }
 .card-mgmt {
-  font-size: 10px;
+  font-size: var(--fontsize-label);
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-tertiary);
-  margin-top: 2px;
   line-height: 1.3;
+}
+.card-title {
+  margin-top: var(--scale-100);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+.card-job {
+  margin-right: var(--scale-100);
+  font-weight: var(--font-weight-bold);
 }
 
 /* Colored stripe down the right edge — production type */
@@ -333,29 +328,14 @@
   border-color: var(--stripe-line);
 }
 
-/* ── CARD SCAN-LOCATION PILL ──
-   Shown wherever a lane holds more than one scan location: the sales board
-   (lanes are departments) and Creative's combined Working / Proof Out lanes. */
+/* ── CARD PILLS ──
+   Layout only. The pills are the design system's .pill, .pill-error and
+   .pill-warning (shared/styles/components/pills.css). */
 .card-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 10px;
-}
-.card-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 8px;
-  border-radius: var(--border-radius-full);
-  font-size: 10px;
-  font-weight: 600;
-  background: var(--bg-muted);
-  border: 1px solid var(--border-tertiary);
-  color: var(--text-secondary);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  gap: var(--scale-200);
+  margin-top: var(--scale-300);
 }
 
 /* ── SEGMENTED VIEW TOGGLE (allocation board) ── */

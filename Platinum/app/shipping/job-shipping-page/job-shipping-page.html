@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     JobShippingPage — Shipping board, the shipping team's dashboard
+     Kanban version of the list on Jack's branch (JH-Packing-Labels-Tool):
+       features/shipping/job-shipping-page
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shipping — Platinum</title>
+
+  <!-- Fonts + icons (Core: apps/platinum/src/index.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <!-- Design system (Core: libs/shared/styles) -->
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+
+  <!-- App frame components -->
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Location Board styles, reused as-is: columns + job cards -->
+  <link rel="stylesheet" href="../../dashboard/dashboard-homepage/jobs-dashboard.css" />
+  <link rel="stylesheet" href="../../dashboard/dashboard-homepage/location-board.css" />
+
+  <!-- This page -->
+  <link rel="stylesheet" href="job-shipping-page.component.css" />
+
+  <!-- Prototype only -->
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <!-- SideNav (shared/components/side-nav). -->
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav=""></div>
+      </aside>
+
+      <main class="app-content">
+
+        <div class="app-content-body">
+          <!-- ══ Shipping board ══ -->
+          <div class="shipping-board-page">
+            <div class="shipping-header">
+              <h5>Shipping</h5>
+              <span class="type-body-sm shipping-count"></span>
+            </div>
+
+            <!-- One column per shipping status -->
+            <div class="loc-board">
+              <div class="loc-column" data-status-id="1">
+                <div class="loc-column__header">
+                  <span class="loc-column__title">Shipping</span>
+                  <span class="loc-column__count"></span>
+                </div>
+                <div class="loc-column__cards">
+                  <div class="loc-column__empty" hidden>No jobs</div>
+                </div>
+              </div>
+              <div class="loc-column" data-status-id="2">
+                <div class="loc-column__header">
+                  <span class="loc-column__title">Shipping Priority</span>
+                  <span class="loc-column__count"></span>
+                </div>
+                <div class="loc-column__cards">
+                  <div class="loc-column__empty" hidden>No jobs</div>
+                </div>
+              </div>
+              <div class="loc-column" data-status-id="3">
+                <div class="loc-column__header">
+                  <span class="loc-column__title">In Progress</span>
+                  <span class="loc-column__count"></span>
+                </div>
+                <div class="loc-column__cards">
+                  <div class="loc-column__empty" hidden>No jobs</div>
+                </div>
+              </div>
+              <div class="loc-column" data-status-id="4">
+                <div class="loc-column__header">
+                  <span class="loc-column__title">Shipped</span>
+                  <span class="loc-column__count"></span>
+                </div>
+                <div class="loc-column__cards">
+                  <div class="loc-column__empty" hidden>No jobs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ══ /Shipping board ══ -->
+
+          <!-- One job card (Core: *ngFor inside each column) -->
+          <template id="shipping-card-template">
+            <div class="job-card" draggable="true" tabindex="0" role="link">
+              <div class="card-body">
+                <div class="card-customer" data-field="customerLabel"></div>
+                <div class="card-title"><span class="card-job" data-field="id"></span> <span class="card-desc" data-field="jobDescription"></span></div>
+                <div class="card-pills">
+                  <span class="pill" data-target-date></span>
+                  <span class="pill" data-field="addressLabel"></span>
+                  <span class="pill" data-field="shipWithLabel"></span>
+                </div>
+              </div>
+              <div class="card-stripe"></div>
+            </div>
+          </template>
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <!-- Prototype only: mock data + helpers, then shared component behavior -->
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="../../../shared/components/ship-to-table/ship-withs.js"></script>
+  <script src="../../../shared/prototype/target-date.js"></script>
+  <script src="../shipping-status.js"></script>
+  <script src="job-shipping-page.js"></script>
+</body>
+
+<!-- ============================================================
+     Implementation notes
+     - ShippingBoard  → .loc-board, .loc-column / location-board.css
+     - ShippingCard   → .job-card / jobs-dashboard.css
+     - Page layout    → job-shipping-page.component.css
+     Simulated in JS: loading the jobs, dragging between columns.
+     Shipping, Shipping Priority and Shipped are existing scan locations
+     (70, 96, 97). In Progress is new.
+     ============================================================ -->
+</html>

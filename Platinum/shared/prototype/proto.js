@@ -28,6 +28,8 @@
   const ROUTES = {
     'dashboard':        'app/dashboard/dashboard-homepage/dashboard-homepage.html',
     'job':              'app/job/job-management/job-management-page.html',
+    'job-shipping':     'app/shipping/job-shipping-page/job-shipping-page.html',
+    'job-shipping-labels': 'app/shipping/job-shipping-labels-page/job-shipping-labels-page.html',
     'customer':         'app/customer/customer-management/customer-management-page.html',
     'customer-jobs':    'app/customer/customer-jobs-page/customer-jobs-page.html',
     'inventory':        'app/inventory/inventory-library-page/inventory-library-page.html',

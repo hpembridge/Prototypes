@@ -36,6 +36,7 @@
     // Jobs
     'jobs', 'job-details', 'job-notes', 'job-contacts',
     'job-ship-tos', 'job-ship-to-packages', 'shipping-methods', 'shipping-carriers',
+    'shipping-statuses', 'shipping-jobs', 'shipping-accounts',
     // People
     'users', 'current-user',
     // Security

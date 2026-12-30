@@ -37,6 +37,10 @@
   <link rel="stylesheet" href="shipping-distribution-management.component.css" />
   <link rel="stylesheet" href="job-management-page.css" />
 
+  <!-- Ship-to edit / bulk edit asides -->
+  <link rel="stylesheet" href="../../../shared/components/plus-minus-number-input/plus-minus-number-input.css" />
+  <link rel="stylesheet" href="../../../shared/components/ship-to-table/ship-to-table.css" />
+
   <!-- Linked Jobs flyout: reuses the Shipment Tracker flyout's styles as-is -->
   <link rel="stylesheet" href="../../customer/customer-jobs-page/shipment-tracker.css" />
 
@@ -435,20 +439,23 @@
                 <div class="ship-table-area">
                   <div class="search-list ship-address-list">
                     <div class="search-list-header">
-                      <span class="ship-shipped-with" data-shipped-with hidden>Shipped with job #<span data-shipped-with-job></span></span>
+                      <!-- Ship-withs: shows the jobs and opens the Ship Withs aside -->
+                      <button class="pill ship-with-pill" type="button" title="Add or remove ship-withs" data-open-ship-withs>Add ship-with</button>
                       <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
-                      <button class="icon-btn" type="button" title="Add shipping address"><i class="fa-regular fa-plus"></i></button>
+                      <button class="icon-btn" type="button" title="Add shipping address" data-add-ship-to><i class="fa-regular fa-plus"></i></button>
                       <button class="icon-btn" type="button" title="Table settings"><i class="fa-regular fa-gear"></i></button>
                     </div>
                     <div class="ship-table-wrap">
                       <table class="ship-table">
                         <thead>
                           <tr>
-                            <th class="ship-col-cb"><label class="cb-cell-label"><input type="checkbox" class="row-select" /></label></th>
+                            <th class="ship-col-cb"><label class="cb-cell-label"><input type="checkbox" class="row-select" aria-label="Select all" data-check-all /></label></th>
                             <th class="ship-col-addr">Address</th>
                             <th class="ship-col-delivery">Delivery</th>
                             <th class="ship-col-notes">Notes</th>
                             <th class="ship-col-qty">Qty</th>
+                            <!-- One quantity column per ship-with job (Angular: @for) -->
+                            <template data-ship-with-column><th class="ship-col-qty" data-field="heading"></th></template>
                             <th class="ship-col-shipped-on">Shipped On</th>
                             <th class="ship-col-tracking">Tracking</th>
                             <th class="ship-col-actions"></th>
@@ -463,15 +470,21 @@
                                 <span class="ship-addr-name" data-field="address.description"></span>
                                 <span class="ship-addr-street" data-field="address.streetAddr"></span>
                                 <span class="ship-addr-street" data-field="cityLine"></span>
+                                <!-- Other jobs shipping to this address -->
+                                <div class="ship-with-tags" data-list="rowShipWiths">
+                                  <template><span class="pill pill-warning" data-field="label"></span></template>
+                                </div>
                               </td>
                               <td>
                                 <div class="ship-delivery-stack">
                                   <span class="ship-delivery-method" data-field="carrier"></span>
                                   <span class="ship-delivery-method" data-field="method"></span>
                                 </div>
+                                <span class="ship-delivery-account" data-field="account"></span>
                               </td>
                               <td data-field="additionalNotes"></td>
                               <td class="ship-col-qty" data-field="quantity"></td>
+                              <template data-ship-with-column><td class="ship-col-qty" data-field="quantity"></td></template>
                               <td class="ship-col-shipped-on">
                                 <ul class="ship-shipment-list" data-packages-dates>
                                   <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
@@ -489,8 +502,8 @@
                               </td>
                               <td class="ship-row-actions">
                                 <div class="ship-row-actions-inner">
-                                  <button class="icon-btn" type="button"><i class="fa-regular fa-pen"></i></button>
-                                  <button class="icon-btn" type="button"><i class="fa-solid fa-trash-can"></i></button>
+                                  <button class="icon-btn" type="button" title="Edit" aria-label="Edit" data-edit-ship-to><i class="fa-regular fa-pen"></i></button>
+                                  <button class="icon-btn" type="button" title="Delete" aria-label="Delete" data-delete-ship-to><i class="fa-solid fa-trash-can"></i></button>
                                 </div>
                               </td>
                             </tr>
@@ -501,10 +514,16 @@
                     <div class="ship-table-footer">
                       <div class="ship-footer-left">
                         <span class="list-footer-count"><span data-count="shipTos"></span> Addresses</span>
+                        <!-- Shows while rows are selected (Core: *ngIf="checkedShipTos.size > 0") -->
+                        <div class="ship-selection-actions" hidden>
+                          <button class="inline-icon-btn" type="button" title="Edit selected" aria-label="Edit selected" data-bulk-edit><i class="fa-regular fa-pen"></i></button>
+                          <button class="inline-icon-btn" type="button" title="Delete selected" aria-label="Delete selected" data-bulk-delete><i class="fa-regular fa-trash-can"></i></button>
+                          <button class="inline-icon-btn" type="button" title="Deselect all" aria-label="Deselect all" data-deselect-all><i class="fa-regular fa-xmark"></i></button>
+                        </div>
                       </div>
                       <div class="ship-footer-right">
                         <div class="action-container">
-                          <button title="Export Address List" class="export btn-ghost" type="button"><i class="fa-solid fa-arrow-down-from-bracket"></i></button>
+                          <button title="Export Address List" class="export btn-ghost" type="button" data-export><i class="fa-solid fa-arrow-down-from-bracket"></i></button>
                         </div>
                       </div>
                     </div>
@@ -516,6 +535,9 @@
 
           </div>
           <!-- ══ /JobManagementPage ══ -->
+
+          <!-- ShipToAsides: edit, bulk edit, delete (shared/components/ship-to-table) -->
+          <div data-include="../../../shared/components/ship-to-table/ship-to-asides.html"></div>
 
           <!-- ══ Asides (Core: <aside-flyout> in job-general-data-management) ══ -->
 
@@ -1150,6 +1172,9 @@
   <script src="../../../shared/components/entity-search/entity-search.js"></script>
   <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
   <script src="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.js"></script>
+  <script src="../../../shared/components/plus-minus-number-input/plus-minus-number-input.js"></script>
+  <script src="../../../shared/components/ship-to-table/ship-withs.js"></script>
+  <script src="../../../shared/components/ship-to-table/ship-to-table.js"></script>
   <script src="job-management-page.js"></script>
   <script src="linked-jobs.js"></script>
   <!-- include.js pulls in the Duplicate Job flyout and the Construction aside's
@@ -1171,13 +1196,16 @@
     job-ship-tos), switches tabs, opens asides.
     Job flag pills (.job-flags) show for forDistro / commercialInvoice
     (Angular: @if per flag). commercialInvoice is an assumed field name.
-    Shipped-with label (.ship-shipped-with) shows when the job has a
-    shippedWithJobId (Angular: @if job.shippedWithJobId).
+    Ship-withs (.ship-with-pill, address pills, Ship Withs
+    aside) → shared/components/ship-to-table/ship-withs.js.
     Edit detail → #modal-editDetail: Core's Edit Job Detail aside with
     its General / Paper / Print Finishing / Bindery Finishing tabs
     (Interior Boards left out). Add-on fields show via data-reveal /
     data-addon (Core: *ngIf). Lamination, UV and clip dropdowns are
     empty: Core fills them from server lookups.
+    Shipping tab add, edit, delete, bulk edit, bulk delete and export →
+    shared/components/ship-to-table (shared with the shipping labels
+    page). Table settings and CSV upload are not built.
     Note Edit / + → the notes aside's edit mode (Core: editingJobNote).
     Delete and the remaining Add buttons are inert.
     Customer link above the job title → .job-header-heading /
