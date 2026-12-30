@@ -50,6 +50,7 @@ window.LocationBoardData = {
         jobType: db.find('job-types', j.jobTypeId).description,
         prodType: db.find('production-types', j.productionTypeId).description,
         locationId: j.scanLocationId,
+        targetDate: j.targetDate,
       };
     });
 

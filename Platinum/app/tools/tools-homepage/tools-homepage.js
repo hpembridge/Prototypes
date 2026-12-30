@@ -9,7 +9,9 @@ const TOOL_GROUPS = [
   { header: 'Job Management', links: [
     { label: 'Job Shipping/Distribution' }, { label: 'Scan History' }, { label: 'Detail History' },
     { label: 'Time Tracker' }, { label: 'Interior Boards' }, { label: 'Linked Jobs' } ] },
-  { header: 'Shipping', links: [ { label: 'TV Report' } ] },
+  { header: 'Shipping', links: [
+    { label: 'Shipping', route: 'job-shipping' },   // NEW
+    { label: 'TV Report' } ] },
   { header: 'Customer Management', links: [
     { label: 'Manage Customer Addresses' }, { label: 'Automated Billing Statements' } ] },
   { header: 'Production', links: [

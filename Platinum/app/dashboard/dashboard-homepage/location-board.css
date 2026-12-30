@@ -585,12 +585,12 @@ body {
 .loc-column__count {
   flex-shrink: 0;
   padding: 1px var(--scale-300);
-  border: 1px solid var(--border-tertiary);
+  border: 1px solid var(--border-default);
   border-radius: var(--border-radius-full);
   background: var(--bg-surface);
-  font-size: var(--fontsize-label);
+  font-size: var(--fontsize-body-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--text-tertiary);
+  color: var(--text-primary);
 }
 .loc-column__lock {
   flex-shrink: 0;

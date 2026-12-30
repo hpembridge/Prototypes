@@ -1,0 +1,203 @@
+<!-- ============================================================
+     ShipToAsides — edit, bulk edit and delete for a ship-to table.
+     Pull into a page with data-include. Behavior: ship-to-table.js
+     Angular source: Platinum Core
+       shipping-distribution-management.component.html (asides)
+       edit-job-ship-to.component.html (<edit-job-ship-to>)
+     ============================================================ -->
+
+<!-- ══ EditShipToAside ══ -->
+<div class="aside-overlay" id="modal-editShipTo" onclick="handleOverlayClick(event, 'editShipTo')">
+  <div class="aside-panel">
+    <div class="aside-header">
+      <div class="aside-header-content"><span class="modal-title" data-edit-title>Edit Shipping Address</span></div>
+      <button type="button" class="aside-close" onclick="closeModal('editShipTo')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="aside-body">
+      <div class="form-stack">
+        <div class="form-group">
+          <label class="form-label" for="st-customer">Customer</label>
+          <select class="form-select" id="st-customer"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-address">Address Description</label>
+          <select class="form-select" id="st-address"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-quantity">Quantity</label>
+          <!-- Core: <plus-minus-number-input> -->
+          <div class="plus-minus-number-input">
+            <div class="this-containing-element">
+              <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+              <div class="this-input-wrap"><input class="this-input-elem" id="st-quantity" inputmode="numeric" /></div>
+              <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-notes">Additional notes</label>
+          <input class="form-input" id="st-notes" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-carrier">Carrier</label>
+          <select class="form-select" id="st-carrier"></select>
+        </div>
+        <!-- UPS and FedEx only (Core: *ngIf="editingShipToCarrierId === 1 || editingShipToCarrierId === 2") -->
+        <div class="form-row form-row-2" data-account-row="st">
+          <div class="form-group">
+            <label class="form-label" for="st-account">Shipping Account</label>
+            <select class="form-select" id="st-account"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="st-method">Shipping Method</label>
+            <select class="form-select" id="st-method"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="st-attention">Attention</label>
+          <input class="form-input" id="st-attention" type="text" />
+        </div>
+      </div>
+    </div>
+    <div class="aside-footer">
+      <button class="btn-secondary" type="button" onclick="closeModal('editShipTo')">Cancel</button>
+      <div class="ship-to-submit">
+        <span class="pill pill-warning" data-edit-error hidden></span>
+        <button class="btn-primary" type="button" data-edit-submit>SUBMIT</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ══ /EditShipToAside ══ -->
+
+<!-- ══ BulkEditShipTosAside ══ -->
+<div class="aside-overlay" id="modal-bulkEditShipTos" onclick="handleOverlayClick(event, 'bulkEditShipTos')">
+  <div class="aside-panel">
+    <div class="aside-header">
+      <div class="aside-header-content"><span class="modal-title">Edit Shipping Addresses</span></div>
+      <button type="button" class="aside-close" onclick="closeModal('bulkEditShipTos')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="aside-body">
+      <div class="form-stack">
+        <p class="form-help">Fields left blank keep each address's current value.</p>
+        <div class="form-group">
+          <label class="form-label" for="sb-quantity">Quantity</label>
+          <div class="plus-minus-number-input">
+            <div class="this-containing-element">
+              <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+              <div class="this-input-wrap"><input class="this-input-elem" id="sb-quantity" inputmode="numeric" data-allow-blank /></div>
+              <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+            </div>
+          </div>
+        </div>
+        <!-- Shipping labels page only (new; not in Core) -->
+        <div class="form-row form-row-2" data-bulk-boxes hidden>
+          <div class="form-group">
+            <label class="form-label" for="sb-boxes">Box Count</label>
+            <div class="plus-minus-number-input">
+              <div class="this-containing-element">
+                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                <div class="this-input-wrap"><input class="this-input-elem" id="sb-boxes" inputmode="numeric" data-allow-blank /></div>
+                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sb-per-box">Count Per Box</label>
+            <div class="plus-minus-number-input">
+              <div class="this-containing-element">
+                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                <div class="this-input-wrap"><input class="this-input-elem" id="sb-per-box" inputmode="numeric" data-allow-blank /></div>
+                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sb-carrier">Carrier</label>
+          <select class="form-select" id="sb-carrier"></select>
+        </div>
+        <div class="form-row form-row-2" data-account-row="sb" hidden>
+          <div class="form-group">
+            <label class="form-label" for="sb-account">Shipping Account</label>
+            <select class="form-select" id="sb-account"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sb-method">Shipping Method</label>
+            <select class="form-select" id="sb-method"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sb-attention">Attention</label>
+          <input class="form-input" id="sb-attention" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sb-notes">Additional notes</label>
+          <input class="form-input" id="sb-notes" type="text" />
+        </div>
+      </div>
+    </div>
+    <div class="aside-footer">
+      <button class="btn-secondary" type="button" onclick="closeModal('bulkEditShipTos')">Cancel</button>
+      <button class="btn-primary" type="button" data-bulk-submit>SUBMIT</button>
+    </div>
+  </div>
+</div>
+<!-- ══ /BulkEditShipTosAside ══ -->
+
+<!-- ══ DeleteShipTosModal (Core: <confirmation-modal-btn-icon>) ══ -->
+<div class="modal-overlay" id="modal-deleteShipTos" onclick="handleOverlayClick(event, 'deleteShipTos')">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <span class="modal-title" data-delete-title></span>
+      <button class="icon-btn" type="button" aria-label="Close" onclick="closeModal('deleteShipTos')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body"><p class="modal-message" data-delete-message></p></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" onclick="closeModal('deleteShipTos')">Cancel</button>
+      <button type="button" class="btn-primary btn-danger" data-delete-submit>Delete</button>
+    </div>
+  </div>
+</div>
+<!-- ══ /DeleteShipTosModal ══ -->
+
+<!-- ══ ShipWithsAside (new; Core's old labels tool adds these from its header) ══ -->
+<div class="aside-overlay" id="modal-shipWiths" onclick="handleOverlayClick(event, 'shipWiths')">
+  <div class="aside-panel">
+    <div class="aside-header">
+      <div class="aside-header-content"><span class="modal-title">Ship Withs</span></div>
+      <button type="button" class="aside-close" onclick="closeModal('shipWiths')" aria-label="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="aside-body">
+      <div class="form-stack">
+        <div class="form-group">
+          <label class="form-label" for="sw-job">Job Number</label>
+          <div class="ship-with-entry">
+            <input class="form-input" id="sw-job" type="text" inputmode="numeric" autocomplete="off" />
+            <button class="btn-secondary" type="button" data-add-ship-with>Add</button>
+          </div>
+          <p class="form-error" data-ship-with-error hidden></p>
+          <p class="form-help">Items going to the same address ship together.</p>
+        </div>
+        <div class="ship-with-list" data-list="shipWithDraft">
+          <!-- One row per ship-with job (Angular: @for) -->
+          <template>
+            <div class="ship-with-row">
+              <div>
+                <div class="aside-item-name"><a class="text-link" data-ship-with-job data-field="id"></a> <span data-field="name"></span></div>
+                <div class="ship-with-match" data-field="matchLabel"></div>
+              </div>
+              <button class="icon-btn" type="button" title="Remove" aria-label="Remove" data-remove-ship-with><i class="fa-regular fa-xmark"></i></button>
+            </div>
+          </template>
+          <p class="ship-with-match" data-ship-withs-empty hidden>No ship-withs yet.</p>
+        </div>
+      </div>
+    </div>
+    <div class="aside-footer">
+      <button class="btn-secondary" type="button" onclick="closeModal('shipWiths')">Cancel</button>
+      <button class="btn-primary" type="button" data-save-ship-withs>SUBMIT</button>
+    </div>
+  </div>
+</div>
+<!-- ══ /ShipWithsAside ══ -->

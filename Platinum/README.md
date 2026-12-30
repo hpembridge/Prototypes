@@ -23,6 +23,8 @@ shared/
     entity-search/        global search
     toastr/               toasts
     modal-shell/          centered modal + side flyout
+    ship-to-table/        ship-to edit, bulk edit and delete (job page + labels page)
+    plus-minus-number-input/
   prototype/              PROTOTYPE ONLY — never copied to Core
     data/*.csv            one shared set of mock data
     mock-data.js          loads the CSVs
@@ -35,6 +37,8 @@ app/                      mirrors apps/platinum/src/app/features
   job/create-new-job/               create / duplicate job flyout (new)
   customer/customer-management/     Core customer page
   customer/create-new-customer/     create customer flyout (new)
+  shipping/job-shipping-page/       Shipping board (new; replaces the list on Jack's branch)
+  shipping/job-shipping-labels-page/ packing labels page (redesign of Jack's branch)
   inventory/                        Core library + catalog pages
   tools/tools-homepage/             Core tools page
   tools/bindery-calculator/         new

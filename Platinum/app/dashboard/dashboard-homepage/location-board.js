@@ -296,7 +296,9 @@ LocationBoardData.ready.then(function () {
     card.querySelector('.card-desc').textContent = job.description;
     card.querySelector('.card-customer').textContent = `(${job.customerNumber}) ${job.customer}`;
     card.querySelector('.card-mgmt').textContent = job.mgmtGroup;
-    card.setAttribute('aria-label', `Job ${job.number}, ${job.description}`);
+    const target = card.querySelector('[data-target-date]');
+    TargetDate.show(target, job.targetDate, locationById[job.locationId].name === 'Shipped');
+    card.setAttribute('aria-label', `Job ${job.number}, ${job.description}, ${target.textContent}`);
 
     return card;
   }
