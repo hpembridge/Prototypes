@@ -439,8 +439,11 @@
                 <div class="ship-table-area">
                   <div class="search-list ship-address-list">
                     <div class="search-list-header">
-                      <!-- Ship-withs: shows the jobs and opens the Ship Withs aside -->
-                      <button class="pill ship-with-pill" type="button" title="Add or remove ship-withs" data-open-ship-withs>Add ship-with</button>
+                      <!-- Ship-with: one job number (Core: job.shipWithJob) -->
+                      <div class="ship-with-field">
+                        <label class="form-label" for="ship-with-job">Ships with</label>
+                        <input class="form-input" id="ship-with-job" type="text" inputmode="numeric" placeholder="Job number" autocomplete="off" data-ship-with-input />
+                      </div>
                       <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
                       <button class="icon-btn" type="button" title="Add shipping address" data-add-ship-to><i class="fa-regular fa-plus"></i></button>
                       <button class="icon-btn" type="button" title="Table settings"><i class="fa-regular fa-gear"></i></button>
@@ -454,8 +457,6 @@
                             <th class="ship-col-delivery">Delivery</th>
                             <th class="ship-col-notes">Notes</th>
                             <th class="ship-col-qty">Qty</th>
-                            <!-- One quantity column per ship-with job (Angular: @for) -->
-                            <template data-ship-with-column><th class="ship-col-qty" data-field="heading"></th></template>
                             <th class="ship-col-shipped-on">Shipped On</th>
                             <th class="ship-col-tracking">Tracking</th>
                             <th class="ship-col-actions"></th>
@@ -470,10 +471,6 @@
                                 <span class="ship-addr-name" data-field="address.description"></span>
                                 <span class="ship-addr-street" data-field="address.streetAddr"></span>
                                 <span class="ship-addr-street" data-field="cityLine"></span>
-                                <!-- Other jobs shipping to this address -->
-                                <div class="ship-with-tags" data-list="rowShipWiths">
-                                  <template><span class="pill pill-warning" data-field="label"></span></template>
-                                </div>
                               </td>
                               <td>
                                 <div class="ship-delivery-stack">
@@ -484,7 +481,6 @@
                               </td>
                               <td data-field="additionalNotes"></td>
                               <td class="ship-col-qty" data-field="quantity"></td>
-                              <template data-ship-with-column><td class="ship-col-qty" data-field="quantity"></td></template>
                               <td class="ship-col-shipped-on">
                                 <ul class="ship-shipment-list" data-packages-dates>
                                   <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
@@ -506,6 +502,35 @@
                                   <button class="icon-btn" type="button" title="Delete" aria-label="Delete" data-delete-ship-to><i class="fa-solid fa-trash-can"></i></button>
                                 </div>
                               </td>
+                            </tr>
+                          </template>
+                          <!-- Second row under an address the ship-with job is also going to -->
+                          <template data-ship-with-row>
+                            <tr class="ship-address-row ship-with-row">
+                              <td></td>
+                              <td>
+                                <span class="ship-addr-attn">Ships with</span>
+                                <span class="ship-addr-name"><a class="text-link" data-ship-with-job data-field="jobId"></a> <span data-field="jobDescription"></span></span>
+                              </td>
+                              <td></td>
+                              <td data-field="additionalNotes"></td>
+                              <td class="ship-col-qty" data-field="quantity"></td>
+                              <td class="ship-col-shipped-on">
+                                <ul class="ship-shipment-list" data-packages-dates>
+                                  <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
+                                </ul>
+                              </td>
+                              <td class="ship-col-tracking">
+                                <ul class="ship-shipment-list" data-packages-tracking>
+                                  <template>
+                                    <li class="ship-shipment-item">
+                                      <span class="ship-status-dot" role="img"></span>
+                                      <span class="ship-tracking-link" data-field="trackingNumber"></span>
+                                    </li>
+                                  </template>
+                                </ul>
+                              </td>
+                              <td></td>
                             </tr>
                           </template>
                         </tbody>
@@ -1196,8 +1221,8 @@
     job-ship-tos), switches tabs, opens asides.
     Job flag pills (.job-flags) show for forDistro / commercialInvoice
     (Angular: @if per flag). commercialInvoice is an assumed field name.
-    Ship-withs (.ship-with-pill, address pills, Ship Withs
-    aside) → shared/components/ship-to-table/ship-withs.js.
+    Ship-withs (the Ships with field and the second row under
+    a shared address) → shared/components/ship-to-table/ship-withs.js.
     Edit detail → #modal-editDetail: Core's Edit Job Detail aside with
     its General / Paper / Print Finishing / Bindery Finishing tabs
     (Interior Boards left out). Add-on fields show via data-reveal /

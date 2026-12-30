@@ -119,8 +119,11 @@
             <div class="ship-table-area">
               <div class="search-list ship-address-list">
                 <div class="search-list-header">
-                  <!-- Ship-withs: shows the jobs and opens the Ship Withs aside -->
-                  <button class="pill ship-with-pill" type="button" title="Add or remove ship-withs" data-open-ship-withs>Add ship-with</button>
+                  <!-- Ship-with: one job number (Core: job.shipWithJob) -->
+                  <div class="ship-with-field">
+                    <label class="form-label" for="ship-with-job">Ships with</label>
+                    <input class="form-input" id="ship-with-job" type="text" inputmode="numeric" placeholder="Job number" autocomplete="off" data-ship-with-input />
+                  </div>
                   <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
                   <button class="icon-btn" type="button" title="Add shipping address" data-add-ship-to><i class="fa-regular fa-plus"></i></button>
                 </div>
@@ -133,8 +136,6 @@
                         <th class="ship-col-delivery">Delivery</th>
                         <th class="ship-col-notes">Notes</th>
                         <th class="ship-col-qty">Qty</th>
-                        <!-- One quantity column per ship-with job (Angular: @for) -->
-                        <template data-ship-with-column><th class="ship-col-qty" data-field="heading"></th></template>
                         <th class="ship-col-box">Box Count</th>
                         <th class="ship-col-box">Count Per Box</th>
                         <th class="ship-col-box">Final Box Count</th>
@@ -151,10 +152,6 @@
                             <span class="ship-addr-name" data-field="address.description"></span>
                             <span class="ship-addr-street" data-field="address.streetAddr"></span>
                             <span class="ship-addr-street" data-field="cityLine"></span>
-                            <!-- Other jobs shipping to this address -->
-                            <div class="ship-with-tags" data-list="rowShipWiths">
-                              <template><span class="pill pill-warning" data-field="label"></span></template>
-                            </div>
                           </td>
                           <td>
                             <div class="ship-delivery-stack">
@@ -165,7 +162,6 @@
                           </td>
                           <td data-field="additionalNotes"></td>
                           <td class="ship-col-qty" data-field="quantity"></td>
-                          <template data-ship-with-column><td class="ship-col-qty" data-field="quantity"></td></template>
                           <td class="ship-col-box">
                             <!-- Core: <plus-minus-number-input> -->
                             <div class="plus-minus-number-input">
@@ -206,6 +202,54 @@
                               <button class="icon-btn" type="button" title="Delete" aria-label="Delete" data-delete-ship-to><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                           </td>
+                        </tr>
+                      </template>
+                      <!-- Second row under an address the ship-with job is also going to -->
+                      <template data-ship-with-row>
+                        <tr class="ship-address-row ship-with-row">
+                          <td></td>
+                          <td>
+                            <span class="ship-addr-attn">Ships with</span>
+                            <span class="ship-addr-name"><a class="text-link" data-ship-with-job data-field="jobId"></a> <span data-field="jobDescription"></span></span>
+                          </td>
+                          <td></td>
+                          <td data-field="additionalNotes"></td>
+                          <td class="ship-col-qty" data-field="quantity"></td>
+                          <td class="ship-col-box">
+                            <!-- Core: <plus-minus-number-input> -->
+                            <div class="plus-minus-number-input">
+                              <div class="this-containing-element">
+                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Box Count" data-input="totalNumBoxes" /></div>
+                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="ship-col-box">
+                            <!-- Core: <plus-minus-number-input> -->
+                            <div class="plus-minus-number-input">
+                              <div class="this-containing-element">
+                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Count Per Box" data-input="totalShipQuantity" /></div>
+                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="ship-col-box">
+                            <!-- Core: <plus-minus-number-input> -->
+                            <div class="plus-minus-number-input">
+                              <div class="this-containing-element">
+                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Final Box Count" data-input="finalBoxQuantity" /></div>
+                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                              </div>
+                            </div>
+                            <p class="form-error ship-box-error" data-box-error hidden></p>
+                          </td>
+                          <td class="ship-col-print">
+                            <button class="btn-primary" type="button" data-print-label>Print Label</button>
+                          </td>
+                          <td></td>
                         </tr>
                       </template>
                     </tbody>

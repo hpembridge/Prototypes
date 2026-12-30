@@ -1,7 +1,6 @@
 /* ==================================================================
    TargetDate — PROTOTYPE ONLY. The color and wording of a target date
-   pill, shared by the dashboard and shipping boards. Angular: a pipe or
-   small component used by both cards.
+   pill on the shipping pages. Angular: a pipe or small component.
 
    Best-guess rules, in business days (change them here):
      past the date          → .pill-error     "Overdue 10/26/2026"

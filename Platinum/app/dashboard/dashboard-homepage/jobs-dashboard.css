@@ -7,8 +7,8 @@
  *   sales board       → the department each job is sitting in
  *
  * Card treatment follows Healey's wireframe: job number, description,
- * customer name, management group, and a colored stripe down the right
- * edge keyed to production type.
+ * customer name, and a colored stripe down the right edge keyed to
+ * production type.
  *
  * Chrome (topbar, breadcrumb, search input, buttons) is inherited from
  * customer-management.css + design-tokens.css so this matches the rest
@@ -274,14 +274,6 @@
   font-size: var(--fontsize-body-sm);
   line-height: var(--line-height-body-sm);
   color: var(--text-secondary);
-}
-.card-mgmt {
-  font-size: var(--fontsize-label);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  line-height: 1.3;
 }
 .card-title {
   margin-top: var(--scale-100);
