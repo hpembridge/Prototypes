@@ -61,3 +61,53 @@
     gap: var(--scale-100);
     min-width: 0;
 }
+
+/* ==================================================================
+   NEW (not in Core): full page aside, for the Integrated MCS
+   (app/tools/integrated-mcs). A variation of <aside-flyout>: slides up
+   from the bottom and covers the page, not the sidebar. Local to this
+   page until handoff; see app/tools/integrated-mcs/HANDOFF-DECISIONS.md.
+   ================================================================== */
+
+/* What the aside covers: everything right of the sidebar */
+.app-content:has(> .aside-overlay--full) {
+    position: relative;
+}
+
+.aside-overlay.aside-overlay--full {
+    position: absolute;
+    overflow: hidden;
+    background: none;
+    opacity: 1;   /* slides in solid instead of fading */
+    transition: visibility 0.25s;
+}
+
+.aside-overlay--full > .aside-panel {
+    width: 100%;
+    height: 100%;
+    transform: translateY(100%);
+}
+
+.aside-overlay--full.open > .aside-panel {
+    transform: translateY(0);
+}
+
+/* An aside inside this one keeps its own closed position */
+.aside-overlay--full.open .aside-overlay:not(.open) .aside-panel {
+    transform: translateX(100%);
+}
+
+.aside-header-customer {
+    margin: 0;
+    line-height: var(--line-height-body-sm);
+    color: var(--text-secondary);
+}
+
+.aside-overlay--full .aside-title {
+    margin: 0;
+    line-height: var(--line-height-body-md);
+}
+
+.job-construction {
+    height: 100%;
+}

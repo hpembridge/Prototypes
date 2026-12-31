@@ -45,6 +45,6 @@ Open pages through Live Server: `fetch()` doesn't work on `file://`.
 - Items are `<a href>` links; Core uses `(click)` on `<div>`s.
 - Activity item is new.
 - `.sb-hr--nav` replaces Core's inline `style="margin:6px 4px"` (no token for those values).
-- Collapse button toggles `.collapsed`; Core's `toggleSidebar()` is currently a no-op.
+- Collapse button toggles `.collapsed`; Core's `toggleSidebar()` is currently a no-op. The state is saved in `localStorage` (`platinum.sideNav.collapsed`) and shared by every page. `window.SideNav` and the `sidenav:collapsed` event let a page follow it (the Integrated MCS options rail does).
 - Icons are 16px in a 20px box (Core: 12px in 16px).
 - Sidebar hides when printing.

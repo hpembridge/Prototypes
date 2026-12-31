@@ -14,3 +14,16 @@ id,libraryId,name,barcodeAffix,singleUnitsFlag,numItems
 13,5,Dummies,DUM,false,88
 14,6,Hot Foil,HOT,false,143
 15,6,Lamination,LAM,false,67
+16,7,Bands,BND,false,15
+17,7,Clips,CLP,false,4
+18,7,Coils,COI,false,2
+19,7,Rivets,RIV,false,1
+20,7,Plastic Sleeves,SLV,false,3
+21,7,Snaps,SNP,false,13
+22,7,Magnets,MAG,false,2
+23,7,Elastic Cords,CRD,false,23
+24,7,Eyelets,EYE,false,6
+25,7,O-Rings,ORG,false,1
+26,7,Ring Binders,RNG,false,21
+27,7,Screw Posts,SCR,false,15
+28,7,Custom Hardware,CUS,false,1

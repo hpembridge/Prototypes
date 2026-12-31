@@ -3,13 +3,14 @@
    Angular: ShippingDistributionManagement + EditJobShipToComponent.
 
    Search, row selection, add, edit, delete, bulk edit, bulk delete and
-   CSV export for a .ship-table, plus showing ship-withs (ship-withs.js). The row markup is the page's own
+   CSV export for a .ship-table, plus the ship-with field (ship-withs.js). The row markup is the page's own
    <template>; the asides are ship-to-asides.html. Saves are in memory.
 
    ShipToTable.mount({
      db, job, shipTos,        shipTos is edited in place
      area,                    the .ship-table-area element
-     eachRow(row, shipTo),    anything the page adds to a row
+     eachRow(row, shipTo),    anything the page adds to a row. Also runs for
+                              ship-with rows, with the other job's ship-to
      bulkBoxes,               true shows Box Count / Count Per Box in bulk edit
      afterSave(shipTo, changes),  changes: { quantity, boxes, perBox }
      afterRender()            after any change to the rows
@@ -62,43 +63,46 @@
       return { ...s, source: s, method: m.description, carrier: carrier.label, account: account.description,
         cityLine: `${s.address.city}, ${s.address.stateId} ${s.address.zipCode}` };
     });
+    const rendered = [];
     Proto.list(list, list.querySelector(':scope > template'), rows, (row, view) => {
       row.dataset.shipToId = view.id;
-      renderRowShipWiths(row, view.source);
       table.eachRow?.(row, view.source);
+      rendered.push([row, view.source]);
     });
-    renderShipWiths();
+    rendered.forEach(([row, shipTo]) => renderShipWithRows(row, shipTo));
     renderSelection();
     table.afterRender?.();
   }
 
-  // The pill above the table: every job this one ships with. Click opens the aside.
-  function renderShipWiths() {
-    const pill = table.area.querySelector('[data-open-ship-withs]');
-    const ids = ShipWiths.list(table.db, table.job.id);
-    pill.textContent = ids.length ? `Ships with ${ids.join(', ')}` : 'Add ship-with';
-    pill.classList.toggle('pill-warning', ids.length > 0);
-    renderShipWithColumns(table.area.querySelector('.ship-table thead tr'), id => ({ heading: `${id} Qty` }));
-  }
-
-  // Each ship-with job's own quantity for this address, or — when that job isn't
-  // going there. Runs before anything else fills the row: Proto.list clears clones.
-  function renderShipWithColumns(tr, toCell) {
-    Proto.list(tr, tr.querySelector(':scope > [data-ship-with-column]'),
-      ShipWiths.list(table.db, table.job.id).map(toCell));
-  }
-
-  function renderRowShipWiths(row, shipTo) {
-    const going = ShipWiths.list(table.db, table.job.id)
-      .map(id => ({ id, shipTos: ShipWiths.matches(table.db, [shipTo], id) }));
-    renderShipWithColumns(row, id => {
-      const matched = going.find(g => g.id === id).shipTos;
-      return { quantity: matched.length ? matched.reduce((sum, s) => sum + s.quantity, 0) : '—' };
+  /* ── Ship-with: one job number, and its own row under each shared address ── */
+  function renderShipWithRows(row, shipTo) {
+    const id = ShipWith.get(table.db, table.job.id);
+    if (!id) return;
+    const template = table.area.querySelector('[data-ship-with-row]');
+    ShipWith.matches(table.db, [shipTo], id).forEach(other => {
+      const extra = template.content.firstElementChild.cloneNode(true);
+      extra.dataset.protoClone = '';   // cleared with the other rows on the next render
+      Proto.fill(extra, { ...other, jobDescription: table.db.find('jobs', id).jobDescription });
+      extra.querySelector('[data-ship-with-job]').href = Proto.url('job', { jobId: id });
+      row.after(extra);
+      table.eachRow?.(extra, other);
     });
-    // A pill under each address another job is also going to
-    const tags = row.querySelector('[data-list="rowShipWiths"]');
-    Proto.list(tags, tags.querySelector('template'),
-      going.filter(g => g.shipTos.length).map(g => ({ label: `Ships with ${g.id}` })));
+  }
+
+  function saveShipWith(input) {
+    const current = ShipWith.get(table.db, table.job.id);
+    const text = input.value.trim();
+    if (text === String(current ?? '')) { input.classList.remove('is-invalid'); return; }
+    const other = text ? table.db.find('jobs', text) : null;
+    const error = text && !other ? 'Not a valid job number'
+      : other?.id === table.job.id ? 'A job can’t ship with itself' : '';
+    input.classList.toggle('is-invalid', !!error);
+    if (error) { Toastr.error(error); return; }
+    ShipWith.set(table.job.id, other ? other.id : null);
+    render();
+    if (!other) Toastr.success('Ship-with removed');
+    else if (ShipWith.matches(table.db, table.shipTos, other.id).length) Toastr.success(`Ships with ${other.id}`);
+    else Toastr.warning(`Saved, but job ${other.id} has no addresses in common with this job`);
   }
 
   function renderSelection() {
@@ -314,7 +318,9 @@
       else if (e.target.closest('[data-deselect-all]')) clearSelection();
       else if (e.target.closest('[data-export]')) exportCsv();
     });
-    ShipWiths.mount({ db, job: table.job, shipTos, onSave: render });
+    const shipWithInput = area.querySelector('[data-ship-with-input]');
+    shipWithInput.value = ShipWith.get(db, table.job.id) ?? '';
+    shipWithInput.addEventListener('change', () => saveShipWith(shipWithInput));
     render();
     return { render };
   }

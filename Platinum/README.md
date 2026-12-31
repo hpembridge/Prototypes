@@ -43,6 +43,7 @@ app/                      mirrors apps/platinum/src/app/features
   tools/tools-homepage/             Core tools page
   tools/bindery-calculator/         new
   tools/rollout-manager/            new
+  tools/integrated-mcs/             new (MCS + Cover Visualizer + Bindery Proofing + hardware)
   activity/activity-page/           Activity inbox (new)
 prototypes/               older prototypes not yet folded in
 experiments/

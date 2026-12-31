@@ -134,6 +134,19 @@ MockData.ready.then(db => {
     document.querySelectorAll('[data-tab-panel]').forEach(p => Proto.show(p, p.dataset.tabPanel === btn.dataset.tab));
   }));
 
+  /* ── Construction (NEW): the Integrated MCS in a full page aside ──
+     The workspace markup is included (include.js) and runs its own script
+     (window.IntegratedMcs), with its own Save. The button is a
+     [data-open-aside], so opening it is wired with the other asides below.
+     Angular: the IntegratedMcs component inside the aside. */
+  document.querySelector('[data-open-aside="construction"]').addEventListener('click', () => {
+    if (window.IntegratedMcs) window.IntegratedMcs.open(job.id);
+  });
+  document.querySelector('[data-close-construction]').addEventListener('click', () => {
+    if (window.IntegratedMcs) window.IntegratedMcs.close();
+    closeModal('construction');
+  });
+
   /* ── Widgets collapse ── */
   document.querySelectorAll('[data-widget-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const collapsed = btn.closest('.widget').classList.toggle('widget--collapsed');

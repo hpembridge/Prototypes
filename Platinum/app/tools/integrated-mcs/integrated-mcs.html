@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     IntegratedMcs (route: tools/integrated-mcs) — NEW
+     One spec per job for cover construction. Folds in:
+       • Menu Construction Sheet (Bridge Tools/menu-construction-sheet):
+         job info, stage, ext/int materials + functions, binding cards,
+         decoration, notes, printed construction sheet
+       • Cover Visualizer (tools/bindery-calculator): panels, core
+         materials + sailcloth reveal (per panel), smart
+         interior board / Lexide / wrapped panel, CAD drawing
+       • Bindery Proofing (Bridge Tools/bindery-proofing): options as
+         pages, material library (Google Sheet), artwork import, proof
+         scaling, the non-dimming edit drawer, the Save split button
+       • Platinum interior boards: per-panel inserts, carriers and offsets,
+         and the interior board sheet (Core PDFRenderer layout)
+       • Hardware (spec + color), picked inside each binding card (new)
+     All outputs render from the same option spec. No material figuring:
+     that stays with the Bindery Calculator.
+
+     The job page's Construction aside includes the same workspace markup
+     (integrated-mcs-workspace.html).
+
+     Files:
+       integrated-mcs.html   the Tools page: app shell + include
+       integrated-mcs-workspace.html  the tool's markup (also used by the job page)
+       integrated-mcs.css    page styles (tokens; local until handoff)
+       integrated-mcs.js     prototype behavior: state, rendering, print
+       cover-geometry.js     size rules (pure functions → a service)
+       lead-time-tier.js     complexity tier rules (pure functions → a service)
+       import/               copied verbatim from Bindery Proofing
+       vendor/, data/        ag-psd, lcms-wasm; sheet snapshots + hardware.csv
+       HANDOFF-DECISIONS.md  what to decide before handoff
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrated MCS — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <!-- Design system (Core: libs/shared/styles) -->
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+
+  <!-- App frame components -->
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Page -->
+  <link rel="stylesheet" href="integrated-mcs.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body data-theme="titanium">
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="integrated-mcs"></div>
+      </aside>
+
+      <main class="app-content">
+        <div class="app-content-body app-content-body--chromeless">
+
+<!-- IntegratedMcs: markup in integrated-mcs-workspace.html (shared with the
+     job page's Construction aside) -->
+<h1 class="mcs-visually-hidden">Integrated MCS</h1>
+<div data-include="integrated-mcs-workspace.html"></div>
+
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <!-- Prototype only: mock data + helpers, then shared component behavior -->
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+
+  <!-- Workspace markup, then the scripts that need it: import/* copied from
+       Bindery Proofing (material library + artwork), then this tool -->
+  <script src="../../../shared/prototype/include.js"
+          data-then="import/sheet-config.js import/sheet-data.js vendor/ag-psd-31.0.3.js import/cmyk-convert.js import/psd-import.js import/opt-import.js import/artwork-file.js import/sortable.js import/combobox.js print-images.js cover-geometry.js cover-components.js lead-time-tier.js integrated-mcs.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Components → markup + styles (integrated-mcs.css)
+      IntegratedMcs        → .mcs-page, .mcs-workspace (rail | preview | edit panel)
+      SaveSplitButton      → .mcs-split, in .mcs-bar with the stage, over the preview and edit panel
+      OptionsRail          → .mcs-rail, .mcs-option-item          (@for over options; .mcs-option-item__checks = open warnings)
+      OutputPreview        → .mcs-preview: the stage's output pages; these are the summary view (no separate read-only view)
+      EditPanel            → .mcs-editor: always open, right of the preview
+        PanelTabs          → .detail-edit-tabs / .detail-edit-tab (local copy of the job page's)
+          JumpLinks        → .mcs-jump-links / .mcs-jump-link (Construction only; markSection() highlights the section in view)
+        SegToggle          → .seg-toggle / .seg-toggle-btn (new look for Core's), .seg-toggle--lg (stage), .mcs-seg-custom (with a Custom number)
+        ConstructionPanel  → [data-mcs-tab-panel="construction"]: one long form, a [data-jump-target] per section
+          General          → Job fields
+          JobDetail        → [data-job-detail]: picks the job detail and its quantity
+          PanelCount       → .seg-toggle with .seg-toggle__custom
+          CoverSize        → .mcs-sized, .mcs-insert-size, .mcs-fold-select ([data-cover-input]; renderCoverSize())
+          Materials        → .mcs-material-row: core per panel (with Diecut), then the exterior and its center or liner
+            LinkButton     → .mcs-icon-toggle--link: one row sets several places (toggleLink(), followLinks() → a computed signal)
+        Combobox           → .combobox* + #tpl-combobox-* (import/combobox.js); every material, size and label suggestion field
+          SailclothReveal  → .mcs-panel-rows / .mcs-material-row, with its own LinkButton
+          HoldCard         → #tpl-hold-card, .mcs-binding-card (corners, tabs, slide pocket, wrapped, Lexide)
+            LinkGroup      → .mcs-link-group, .mcs-link-row: inserts, carriers, corners or tabs, boards (renderLinkGroups())
+            FeatureCards   → [data-feature-id], .mcs-binding-card--nested: one layout for pockets, slit and pen loop (@for, fields by data-shape-for)
+          BindingCard      → [data-binding-card], .mcs-binding-card, .mcs-insert-size (whole-cover bindings)
+          CardActions      → #tpl-card-actions, .mcs-card-actions, .mcs-icon-toggle, .mcs-note-menu: every card's note, Artwork View and remove buttons
+          CardExtras       → #tpl-card-extras, .mcs-card-extras: the notes and Artwork View fields, once added (renderCardExtras())
+          DecorationCard   → [data-decor-card]
+            ArtworkPlacement → .mcs-artwork-placement: file, size and place; behind a button in the Proof stage (showsPlacement())
+            ArtworkFile    → .mcs-art-file: its Illustrator or Photoshop file, which fills in the size and place
+          HardwareCard     → [data-hardware-card]; HardwareSpecs → .mcs-spec-fields (@for over C.specFields())
+        ComponentsPanel    → [data-mcs-tab-panel="components"], .mcs-parts (a box per feature, a .mcs-parts__row per part), then the construction notes
+        LeadTimePanel      → [data-mcs-tab-panel="lead-time"]: tier and .mcs-configuration (standard or not), read-only; and TierIndicator .mcs-tier in .mcs-bar (renderTier())
+      OutputPreview
+        Mechanical         → .mcs-mechanical: the cover drawing, edited in place; shows in the Proof stage
+          SizeEditor       → .mcs-size-editor, .mcs-size-field: CoverDrawing with a field per panel width + one for height
+            PanelEditors   → .mcs-panel-editors, .mcs-panel-editor: what's on each panel and + Add, over the drawing
+            DrawingParts   → [data-jump-to]: click a part to go to its field (partField(), .is-found)
+            DecorationBox  → .cover-drawing__decor: draw, drag, resize (wireDrawing())
+            FeatureShapes  → .cover-drawing__feature-group: pockets, CC slit, CC pocket, pen loop (drawFeatures(), CoverGeometry.featureBox())
+        ProofSettings      → [data-proof-settings], .mcs-preview__tools, .mcs-preview__tool, .mcs-preview__add-art
+        PageStylePicker    → .mcs-page-style*; the 12 colors are [data-page-style="…"] in the CSS, shared by the swatches and the proof page
+        PreviewDropHint    → .mcs-preview__drop-hint (shown by .mcs-preview.is-dragover)
+      Outputs
+        CoverDrawing       → #tpl-drawing, .cover-drawing*
+        ProofPage          → #tpl-proof-page, .proof-page* (also the production art page, .proof-page--production)
+          ProofEmpty       → .proof-page__empty: the drop prompt, on screen only until there's artwork
+        ConstructionSheet  → #tpl-sheet-page, .sheet-page*
+        InteriorBoardSheet → #tpl-board-sheet, .board-sheet*  (layout of Core's BinderyInteriorBoardDocument)
+
+    Simulated in integrated-mcs.js (→ Angular state, services, event handlers):
+      • State: job + options[]; every input writes back to it.
+      • EditPanel: edits apply live to state; there's no Done or Cancel.
+      • Sizes: cover-geometry.js (→ CoverGeometryService). Center gap is fixed at ¾".
+        A typed panel width or height replaces the calculated one; insert + offsets then only validate it.
+      • One value, several fields: fieldRef() maps every field to the value it edits (→ [(ngModel)] on one model).
+      • Hardware: cover-components.js reads the Hardware library from the shared inventory data (→ inventory API); part numbers are never shown (creative view).
+      • Components: CoverComponents.list() (→ a computed signal).
+      • Material library: import/sheet-data.js reads the Google Sheet (→ an API).
+      • Artwork: import/*.js read PSD previews, CMYK via Little CMS, .opt files.
+        Add artwork (browse) or files dropped anywhere on the preview add to the current option.
+      • Decoration artwork files: import/artwork-file.js reads the art's bounds (pdf.js for
+        Illustrator); artSpot() matches the artboard to a panel or the whole cover (→ import service).
+      • Save: the stage picks the outputs; each one clones its template per option
+        into .mcs-print, then window.print().
+      • Embedded ([data-mcs-embedded] around the include): the job page's
+        Construction aside. It calls window.IntegratedMcs.open() and .close().
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

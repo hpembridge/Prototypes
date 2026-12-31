@@ -11,55 +11,27 @@
     gap: var(--scale-300);
 }
 
-/* --- Ship-withs (new; not in Core) ------------------------------- */
+/* --- Ship-with (new; not in Core) -------------------------------- */
 
-/* The design system .pill on a <button>. Behavior only, no new look:
-   click cursor, underline on hover, stays on one line. */
-.ship-with-pill {
+/* Job number field, left of the search */
+.ship-with-field {
+    display: flex;
     flex-shrink: 0;
-    font-family: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-    .ship-with-pill:hover {
-        text-decoration: underline;
-    }
-
-/* Pills under an address that ships with another job */
-.ship-with-tags {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--scale-100);
-}
-
-.ship-with-tags .pill {
-    white-space: nowrap;
-}
-
-/* Aside: job number field + Add, then the list */
-.ship-with-entry {
-    display: flex;
-    gap: var(--scale-200);
-}
-
-.ship-with-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--scale-200);
-}
-
-.ship-with-row {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--scale-300) var(--scale-400);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--border-radius-md);
+    gap: var(--scale-200);
 }
 
-.ship-with-match {
-    font-size: var(--fontsize-body-sm);
-    color: var(--text-tertiary);
+.ship-with-field .form-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.ship-with-field .form-input {
+    flex: none;
+    width: 112px;
+}
+
+/* The ship-with job's row, indented under the address it shares */
+.ship-table .ship-with-row td:nth-child(2) {
+    padding-left: var(--scale-800);
 }

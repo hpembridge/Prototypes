@@ -18,7 +18,8 @@ const TOOL_GROUPS = [
     { label: 'Bindery Scheduler Request' },
     { label: 'Proof Desk', route: 'proof-desk', favorite: true },
     { label: 'Bindery Calculator', route: 'bindery-calculator', favorite: true },   // NEW
-    { label: 'Rollout Manager', route: 'rollout-manager', favorite: true } ] },     // NEW
+    { label: 'Rollout Manager', route: 'rollout-manager', favorite: true },          // NEW
+    { label: 'Integrated MCS', route: 'integrated-mcs', favorite: true } ] },        // NEW
   { header: 'TV Reports', links: [ { label: 'TV (Print)' }, { label: 'TV (Bindery)' } ] },
   { header: 'Development', links: [ { label: 'Get Encrypted Values' }, { label: 'Update Log Editor' } ] },
   { header: 'Security', links: [ { label: 'Manage Roles and Permissions' }, { label: 'Manage User Access' } ] },

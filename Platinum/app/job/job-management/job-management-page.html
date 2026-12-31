@@ -44,6 +44,9 @@
   <!-- Linked Jobs flyout: reuses the Shipment Tracker flyout's styles as-is -->
   <link rel="stylesheet" href="../../customer/customer-jobs-page/shipment-tracker.css" />
 
+  <!-- Construction aside: the Integrated MCS's styles (app/tools/integrated-mcs) -->
+  <link rel="stylesheet" href="../../tools/integrated-mcs/integrated-mcs.css" />
+
   <!-- Duplicate Job flyout (app/job/create-new-job) -->
   <link rel="stylesheet" href="../create-new-job/detail-edit-modal.css" />
   <link rel="stylesheet" href="../create-new-job/proof-contacts-modal.css" />
@@ -231,6 +234,8 @@
                     <button class="btn-secondary" type="button" data-open-aside="activityLog">Activity Log</button>
                     <button class="btn-secondary" type="button" data-open-aside="billingInfo">Billing Details</button>
                     <button class="btn-secondary" type="button" data-open-linked-jobs>Linked Jobs</button>
+                    <!-- NEW: opens the Integrated MCS as a full page aside -->
+                    <button class="btn-secondary" type="button" data-open-aside="construction">Construction</button>
                   </div>
                   <p class="job-header-modified type-body-sm">Last modified by <span data-field="job.lastModifiedBy"></span> on <span data-field="job.lastModifiedOn"></span></p>
                 </div>
@@ -434,8 +439,11 @@
                 <div class="ship-table-area">
                   <div class="search-list ship-address-list">
                     <div class="search-list-header">
-                      <!-- Ship-withs: shows the jobs and opens the Ship Withs aside -->
-                      <button class="pill ship-with-pill" type="button" title="Add or remove ship-withs" data-open-ship-withs>Add ship-with</button>
+                      <!-- Ship-with: one job number (Core: job.shipWithJob) -->
+                      <div class="ship-with-field">
+                        <label class="form-label" for="ship-with-job">Ships with</label>
+                        <input class="form-input" id="ship-with-job" type="text" inputmode="numeric" placeholder="Job number" autocomplete="off" data-ship-with-input />
+                      </div>
                       <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
                       <button class="icon-btn" type="button" title="Add shipping address" data-add-ship-to><i class="fa-regular fa-plus"></i></button>
                       <button class="icon-btn" type="button" title="Table settings"><i class="fa-regular fa-gear"></i></button>
@@ -449,8 +457,6 @@
                             <th class="ship-col-delivery">Delivery</th>
                             <th class="ship-col-notes">Notes</th>
                             <th class="ship-col-qty">Qty</th>
-                            <!-- One quantity column per ship-with job (Angular: @for) -->
-                            <template data-ship-with-column><th class="ship-col-qty" data-field="heading"></th></template>
                             <th class="ship-col-shipped-on">Shipped On</th>
                             <th class="ship-col-tracking">Tracking</th>
                             <th class="ship-col-actions"></th>
@@ -465,10 +471,6 @@
                                 <span class="ship-addr-name" data-field="address.description"></span>
                                 <span class="ship-addr-street" data-field="address.streetAddr"></span>
                                 <span class="ship-addr-street" data-field="cityLine"></span>
-                                <!-- Other jobs shipping to this address -->
-                                <div class="ship-with-tags" data-list="rowShipWiths">
-                                  <template><span class="pill pill-warning" data-field="label"></span></template>
-                                </div>
                               </td>
                               <td>
                                 <div class="ship-delivery-stack">
@@ -479,7 +481,6 @@
                               </td>
                               <td data-field="additionalNotes"></td>
                               <td class="ship-col-qty" data-field="quantity"></td>
-                              <template data-ship-with-column><td class="ship-col-qty" data-field="quantity"></td></template>
                               <td class="ship-col-shipped-on">
                                 <ul class="ship-shipment-list" data-packages-dates>
                                   <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
@@ -501,6 +502,35 @@
                                   <button class="icon-btn" type="button" title="Delete" aria-label="Delete" data-delete-ship-to><i class="fa-solid fa-trash-can"></i></button>
                                 </div>
                               </td>
+                            </tr>
+                          </template>
+                          <!-- Second row under an address the ship-with job is also going to -->
+                          <template data-ship-with-row>
+                            <tr class="ship-address-row ship-with-row">
+                              <td></td>
+                              <td>
+                                <span class="ship-addr-attn">Ships with</span>
+                                <span class="ship-addr-name"><a class="text-link" data-ship-with-job data-field="jobId"></a> <span data-field="jobDescription"></span></span>
+                              </td>
+                              <td></td>
+                              <td data-field="additionalNotes"></td>
+                              <td class="ship-col-qty" data-field="quantity"></td>
+                              <td class="ship-col-shipped-on">
+                                <ul class="ship-shipment-list" data-packages-dates>
+                                  <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
+                                </ul>
+                              </td>
+                              <td class="ship-col-tracking">
+                                <ul class="ship-shipment-list" data-packages-tracking>
+                                  <template>
+                                    <li class="ship-shipment-item">
+                                      <span class="ship-status-dot" role="img"></span>
+                                      <span class="ship-tracking-link" data-field="trackingNumber"></span>
+                                    </li>
+                                  </template>
+                                </ul>
+                              </td>
+                              <td></td>
                             </tr>
                           </template>
                         </tbody>
@@ -1121,6 +1151,30 @@
           <!-- Duplicate Job flyout (app/job/create-new-job), pulled in by include.js -->
           <div data-include="../create-new-job/duplicate-job-modal.html"></div>
         </div>
+
+        <!-- ══ Construction (NEW): the Integrated MCS for this job, in a full page
+             aside. A variation of <aside-flyout>: slides up from the bottom and
+             covers everything but the sidebar. The workspace is the Tools page's
+             markup (integrated-mcs-workspace.html), pulled in by include.js;
+             [data-mcs-embedded] hides the job fields Platinum owns.
+             Angular: <aside-flyout variant="full"> with the IntegratedMcs component. ══ -->
+        <div class="aside-overlay aside-overlay--full" id="modal-construction">
+          <div class="aside-panel" role="dialog" aria-modal="true" aria-labelledby="construction-title">
+            <div class="aside-header">
+              <div class="aside-header-content">
+                <p class="aside-header-customer type-body-sm" data-field="customer.name"></p>
+                <h2 class="aside-title" id="construction-title"><span data-field="job.id"></span> <span data-field="job.jobDescription"></span></h2>
+              </div>
+              <button type="button" class="aside-close" data-close-construction aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="aside-body aside-body--flush" data-mcs-embedded>
+              <div class="job-construction">
+                <div data-include="../../tools/integrated-mcs/integrated-mcs-workspace.html"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ══ /Construction ══ -->
       </main>
     </div>
 
@@ -1148,13 +1202,18 @@
   <script src="../../../shared/components/ship-to-table/ship-to-table.js"></script>
   <script src="job-management-page.js"></script>
   <script src="linked-jobs.js"></script>
-  <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js"></script>
+  <!-- include.js pulls in the Duplicate Job flyout and the Construction aside's
+       MCS workspace, then loads the scripts that need them -->
+  <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js ../../tools/integrated-mcs/import/sheet-config.js ../../tools/integrated-mcs/import/sheet-data.js ../../tools/integrated-mcs/vendor/ag-psd-31.0.3.js ../../tools/integrated-mcs/import/cmyk-convert.js ../../tools/integrated-mcs/import/psd-import.js ../../tools/integrated-mcs/import/opt-import.js ../../tools/integrated-mcs/import/artwork-file.js ../../tools/integrated-mcs/import/sortable.js ../../tools/integrated-mcs/import/combobox.js ../../tools/integrated-mcs/print-images.js ../../tools/integrated-mcs/cover-geometry.js ../../tools/integrated-mcs/cover-components.js ../../tools/integrated-mcs/lead-time-tier.js ../../tools/integrated-mcs/integrated-mcs.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
     Page is Core's job page, translated to static HTML. Component map:
       JobManagementPage             → .page-content, tabs        / job-management-page.component.css
       JobGeneralDataManagement      → .header-wrap + the asides  / job-general-data-management.component.css
       JobDetailManagement           → [data-tab-panel=production] / job-detail-management.component.css
+      Construction (NEW)            → #modal-construction, .aside-overlay--full (job-management-page.css);
+                                      the Integrated MCS workspace (app/tools/integrated-mcs), included.
+                                      Opened by the Construction button beside Activity Log.
       ShippingDistributionManagement→ .ship-table-area           / shipping-distribution-management.component.css
       Widgets, spec tiles, forms    → global Core classes (shared/styles/components)
     Prototype only (job-management-page.js): fills the page from
@@ -1162,8 +1221,8 @@
     job-ship-tos), switches tabs, opens asides.
     Job flag pills (.job-flags) show for forDistro / commercialInvoice
     (Angular: @if per flag). commercialInvoice is an assumed field name.
-    Ship-withs (.ship-with-pill, address pills, Ship Withs
-    aside) → shared/components/ship-to-table/ship-withs.js.
+    Ship-withs (the Ships with field and the second row under
+    a shared address) → shared/components/ship-to-table/ship-withs.js.
     Edit detail → #modal-editDetail: Core's Edit Job Detail aside with
     its General / Paper / Print Finishing / Bindery Finishing tabs
     (Interior Boards left out). Add-on fields show via data-reveal /

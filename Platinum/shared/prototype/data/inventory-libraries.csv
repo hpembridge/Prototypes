@@ -5,3 +5,4 @@ id,name,barcodeAffix,isActive
 4,Shipping & Packaging,SHI,true
 5,Sample Room,SAM,true
 6,Foils & Films,FOI,true
+7,Hardware,HDW,true
