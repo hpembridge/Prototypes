@@ -10,8 +10,9 @@
      • Panels with no insert of their own take the size of the cover's
        binding (menu cord, ring binder, screwposts…), which has one
        insert size for the whole cover. Folded inserts use the folded size.
-     • Board = insert + 2 × offsets (H left/right, V top/bottom). Offsets
-       start at the type's standard ones (the Bindery Calculator's).
+     • Board = insert + 2 × offsets (H left/right, V top/bottom). Offsets are
+       the least room a type needs around its insert (the Bindery Calculator's
+       standard ones). They're never edited: a bigger panel is always fine.
      • A panel with neither matches the widest board.
      • Every panel has two sides: the interior (a single panel's front) and
        the exterior (a single panel's back, panel.back). Either can hold an
@@ -22,6 +23,7 @@
      • A panel width (panel.width) or the height (option.height) can be
        typed instead. The typed size wins; the insert + offsets then only
        check it: a size under what they call for is a warning, never a block.
+       The folded cover size (foldedSize) is the same widths and height.
      • Gatefold (3 panels): the two flaps add up to the center's width.
        Flaps hold half-size inserts, so the center needs twice the flaps'
        H offset (GATEFOLD_WEIGHT), set when gatefold is switched on.
@@ -135,8 +137,10 @@
 
   // Only menu cord always folds; screwposts, bands and other can
   const isFolded = b => b.type === 'cord' || (!!b.folded && ['screwpost', 'bands', 'other'].includes(b.type));
-  // Horizontal opens sideways (twice as wide), vertical opens up (twice as tall)
-  const flatSize = b => (b.fold === 'Vertical' ? { w: num(b.w), h: 2 * num(b.h) } : { w: 2 * num(b.w), h: num(b.h) });
+  // Horizontal opens sideways (twice as wide), vertical opens up (twice as tall).
+  // A custom flat size wins, for inserts that don't fold in half
+  const flatSize = b => (b.customFlat && num(b.flatW) && num(b.flatH) ? { w: num(b.flatW), h: num(b.flatH) }
+    : b.fold === 'Vertical' ? { w: num(b.w), h: 2 * num(b.h) } : { w: 2 * num(b.w), h: num(b.h) });
 
   // Gatefold widths [left, center, right]: left + right = center. Typed
   // widths win; the rest follow them, or their own insert + offsets.
@@ -254,7 +258,7 @@
       if (!p.tooNarrow) return;
       warnings.push(under(p.boardW, p.fitsW.size)
         ? p.label + ': ' + formatInches(p.boardW) + ' is too narrow for the ' + formatInches(p.fitsW.size) + ' ' + p.fitsW.name + '.'
-        : p.label + ': ' + formatInches(p.boardW) + ' is narrower than the ' + formatInches(p.needW) + ' its ' + p.fitsW.name + ' and offsets call for.');
+        : p.label + ': ' + formatInches(p.boardW) + ' is under the ' + formatInches(p.needW) + ' minimum for its ' + p.fitsW.name + '.');
     });
     panels.forEach((p, i) => { p.tooNarrow = p.tooNarrow || sides[n + i].tooNarrow; });
     const tooShort = !!typedH && under(boardH, calcH);
@@ -262,7 +266,7 @@
       const tallest = sides.map(p => p.fitsH).reduce((a, b) => (b.size > a.size ? b : a));
       warnings.push(under(boardH, tallest.size)
         ? 'Height: ' + formatInches(boardH) + ' is too short for the ' + formatInches(tallest.size) + ' ' + tallest.name + '.'
-        : 'Height: ' + formatInches(boardH) + ' is shorter than the ' + formatInches(calcH) + ' the ' + (tallest.name === 'insert' ? 'inserts' : tallest.name) + ' and offsets call for.');
+        : 'Height: ' + formatInches(boardH) + ' is under the ' + formatInches(calcH) + ' minimum for the ' + (tallest.name === 'insert' ? 'inserts' : tallest.name) + '.');
     }
 
     // Outputs print the offset the board actually leaves
@@ -296,11 +300,14 @@
     return { labels: panelLabels(n, gatefold), panels, sides, gap, gatefold, boardH, calcH, typedH: !!typedH, tooShort, flatW: panels.some(p => p.boardW) ? x : 0, flatH: boardH, warnings };
   }
 
-  // Whether a panel's insert sits at anything but the type's standard offsets
-  function offsetIsOff(gp) {
-    const differs = (a, b) => Math.abs(a - b) > 1e-6;
-    return !!gp.standard && (differs(gp.offsets.h, gp.standard.h) || differs(gp.offsets.v, gp.standard.v));
+  // Whether a side has less room around its insert than the type needs
+  function offsetIsShort(gp) {
+    const under = (a, b) => a < b - 1e-6;
+    return gp.hasInsert && !!gp.standard && (under(gp.offsets.h, gp.standard.h) || under(gp.offsets.v, gp.standard.v));
   }
+
+  // The cover's footprint when it's folded: its widest panel (a gatefold's center) and its height
+  const foldedSize = geo => ({ w: geo.gatefold ? geo.panels[1].boardW : Math.max(0, ...geo.panels.map(p => p.boardW)), h: geo.boardH });
 
   // Inches as decimals: 19.5"
   function formatInches(n) {
@@ -376,6 +383,6 @@
   window.CoverGeometry = {
     CENTER_GAP, GATEFOLD_WEIGHT, HOLDS, BOARD_TYPES, BINDINGS, CORES,
     holdType, bindingType, panelLabels, sideLabels, sidesOf, holdsSomething, linerPieces, CENTER_LAP, PLAIN_OFFSET, SLIT, FEATURE_OFFSET, slitSize, featureBox, featureFits, outerEdge, panelsWith, holdsInsert, sized, isFolded, flatSize,
-    compute, offsetIsOff, formatInches, formatOffset, formatSize, num,
+    compute, offsetIsShort, foldedSize, formatInches, formatOffset, formatSize, num,
   };
 })();

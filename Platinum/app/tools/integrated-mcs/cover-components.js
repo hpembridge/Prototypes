@@ -37,8 +37,6 @@
       db.where('inventory-items', 'catalogId', c.id).map(i => ({ id: i.id, catalog: c.name, attrs: values.get(i.id) || {} })));
   }
 
-  const lower = s => (s || '').toLowerCase();
-
   // '8 1/2"' → 8.5
   function inches(text) {
     if (!text) return null;
@@ -56,39 +54,33 @@
      applies   whether the binding uses this part (default: always)
      fits      whether an item suits the insert (default: always)
      count     the binding field with how many go on one cover
-     specs     the picks are kept in b.specs, not on b itself
-     customer  what the client proof calls it */
+     specs     the picks are kept in b.specs, not on b itself */
   const PARTS = {
     cord: [
       { key: 'cord', fn: 'Cord', catalog: 'Elastic Cords',
-        fields: [['cordColor', a => a['Cord Color']], ['closureType', a => a['End Style']], ['closureColor', a => a['End Color']], ['cordLength', a => a.Length]],
-        customer: a => a['Cord Color'] + ' cord with ' + lower(a['End Color'] + ' ' + a['End Style']) + ' ends' },
+        fields: [['cordColor', a => a['Cord Color']], ['closureType', a => a['End Style']], ['closureColor', a => a['End Color']], ['cordLength', a => a.Length]] },
       { key: 'eyelets', fn: 'Eyelets', catalog: 'Eyelets', count: 'eyeletCount',
         applies: b => b.closureType === 'Barb',
         // 3/16" is the standard hole; only the other size is spelled out
-        fields: [['eyeletColor', a => a.Finish + (a['Hole Size'] === '3/16"' ? '' : ', ' + a['Hole Size'])]],
-        customer: a => a.Finish + ' eyelets' },
+        fields: [['eyeletColor', a => a.Finish + (a['Hole Size'] === '3/16"' ? '' : ', ' + a['Hole Size'])]] },
     ],
     screwpost: [
       { key: 'posts', fn: 'Screwposts', catalog: 'Screw Posts', count: 'postCount',
-        fields: [['postColor', a => a.Color], ['postSize', a => a.Size]],
-        customer: a => a.Color + ' screwposts' },
+        fields: [['postColor', a => a.Color], ['postSize', a => a.Size]] },
     ],
     rings: [
       { key: 'ring', fn: 'Ring Binder', catalog: 'Ring Binders', count: 'binderCount',
-        fields: [['ringSize', a => a['Ring Type'] + ', ' + a['Ring Size']], ['ringColor', a => a.Finish]],
+        fields: [['ringType', a => a['Ring Type']], ['ringSize', a => a['Ring Size']], ['ringColor', a => a.Finish]],
         // Most rings come in a short and a long version; the insert height picks it
-        fits: (a, h) => (!a['Max Insert Size'] || h <= inches(a['Max Insert Size'])) && (!a['Min Insert Size'] || h > inches(a['Min Insert Size'])),
-        customer: a => a.Finish + ' ' + lower(a['Ring Type']).replace(' ', '-') + ' binder' },
+        fits: (a, h) => (!a['Max Insert Size'] || h <= inches(a['Max Insert Size'])) && (!a['Min Insert Size'] || h > inches(a['Min Insert Size'])) },
     ],
     clips: [
-      { key: 'clip', fn: 'Clips', catalog: 'Clips', count: 'clipCount', fields: [['clipColor', a => a.Color]], customer: a => a.Color + ' clips' },
+      { key: 'clip', fn: 'Clips', catalog: 'Clips', count: 'clipCount', fields: [['clipColor', a => a.Color]] },
     ],
     bands: [
       { key: 'band', fn: 'Bands', catalog: 'Bands', count: 'bandCount',
         fields: [['bandWidth', a => a['Band Width']], ['bandColor', a => a.Color]],
-        fits: (a, h) => (!a['Max Insert Size'] || h <= inches(a['Max Insert Size'])) && (!a['Min Insert Size'] || h >= inches(a['Min Insert Size'])),
-        customer: a => (a['Band Width'] === 'Thin' ? 'Thin ' + lower(a.Color) : a.Color) + ' bands' },
+        fits: (a, h) => (!a['Max Insert Size'] || h <= inches(a['Max Insert Size'])) && (!a['Min Insert Size'] || h >= inches(a['Min Insert Size'])) },
     ],
     other: [catalogPart],
   };
@@ -116,14 +108,13 @@
     return {
       key: 'item', fn: b.hwCatalog, catalog: b.hwCatalog, count: 'hwCount', specs: true,
       fields: names.map(n => [n, n === INSERT_SPEC ? insertRange : a => a[n] || NOT_LISTED]),
-      customer: () => b.hwCatalog,
     };
   }
 
   // The specs to show for it, each with the values left: [{ name, options }]
   function specFields(b) {
     const part = catalogPart(b);
-    if (!part) return [];
+    if (!part || b.hwCatalog === CUSTOM_CATALOG) return [];   // nothing to pick: it's described instead
     return part.fields.map(([name], i) => {
       const options = pickOptions(part, b, name);
       // "Not listed" is only a choice once everything before it is picked
@@ -136,8 +127,14 @@
   const OTHER_CATALOGS = ['Coils', 'Plastic Sleeves', 'Snaps', 'Magnets', 'Rivets', 'O-Rings', 'Custom Hardware'];
 
   const CUSTOM_CATALOG = 'Custom Hardware';
-  // Every catalog, A to Z, the catch-all last
-  const hardwareCatalogs = () => Object.keys(specNames).sort((a, b) => (a === CUSTOM_CATALOG) - (b === CUSTOM_CATALOG) || a.localeCompare(b));
+  // Loose hardware: every catalog that isn't already a binding, in this order. A new
+  // catalog in inventory goes after these; the catch-all is last
+  const LOOSE_ORDER = ['Plastic Sleeves', 'Coils', 'Rivets', 'Eyelets', 'Magnets', 'Snaps', 'O-Rings'];
+  const BINDING_CATALOGS = ['Elastic Cords', 'Screw Posts', 'Ring Binders', 'Clips', 'Bands'];
+  const hardwareCatalogs = () => {
+    const names = Object.keys(specNames).filter(n => n !== CUSTOM_CATALOG && !BINDING_CATALOGS.includes(n));
+    return [...LOOSE_ORDER.filter(n => names.includes(n)), ...names.filter(n => !LOOSE_ORDER.includes(n)), ...(CUSTOM_CATALOG in specNames ? [CUSTOM_CATALOG] : [])];
+  };
 
   const partsOf = b => (PARTS[b.type] || []).map(p => (typeof p === 'function' ? p(b) : p)).filter(p => p && (!p.applies || p.applies(b)));
   const itemsOf = part => inventory.filter(i => i.catalog === part.catalog);
@@ -183,15 +180,13 @@
     settlePicks(b);
   }
 
+  // A Custom Hardware card: its own name, and ordering info in customNote
+  const isCustomCard = b => b.hwCatalog === CUSTOM_CATALOG && 'name' in b;
   const isCustom = b => partsOf(b).some(p => /custom/i.test(pickText(p, b)));
 
-  // Client proof wording, or '' when nothing is picked
-  function customerText(part, b) {
-    if (!isPicked(part, b)) return '';
-    const item = matches(part, b)[0];
-    if (!item) return '';
-    return /custom/i.test(pickText(part, b)) ? (b.customNote || 'Custom ' + part.fn.toLowerCase().replace('custom ', '')) : part.customer(item.attrs, b);
-  }
+  // What the client proof calls a piece of hardware: just what it is. Its specs
+  // are for the construction sheet
+  const proofName = h => (isCustomCard(h) ? h.name || 'Custom hardware' : h.hwCatalog);
 
   function hardwareWarnings(b) {
     const out = [];
@@ -201,11 +196,18 @@
       const item = pickedItem(part, b);
       if (!item) { out.push(pickText(part, b) + ' doesn’t come in a version for ' + G.formatInches(h) + ' inserts.'); return; }
       if (/not stocked/i.test(item.attrs.Note || '')) out.push(pickText(part, b) + ' isn’t stocked in-house.');
-      const max = Number(item.attrs['Max Inserts']);
-      if (max && b.estCount > max) out.push(pickText(part, b) + ' holds about ' + max + ' inserts.');
     });
     return out;
   }
+
+  // How screwposts go on. A mechanism or bracket is made from a material and
+  // holds the posts. label: what the outputs call it
+  const POST_STYLES = {
+    floating: { label: 'Floating screwposts' },
+    mechanism: { label: 'Screwpost mechanism', fn: 'Mechanism Material' },
+    bracket: { label: 'Screwpost bracket', fn: 'Bracket Material' },
+  };
+  const madeOfMaterial = b => b.type === 'screwpost' && !!(POST_STYLES[b.postStyle] || {}).fn;
 
   /* --- Components ----------------------------------------------------
      { key, owner, feature, fn, side, kind, value, set, options, count,
@@ -260,6 +262,17 @@
     return joinNames(['Sailcloth', ...labels.filter((l, i) => !wood[i])]);
   }
 
+  /* Corners and tabs: size and wrap (group 'hold'), and board type and wrap
+     (group 'board'). Linked, the card has one set for every panel (option.holds).
+     Unlinked, each panel has its own (side.spec), and so does each carrier's
+     corners (carrier.spec). → [{ spec, i, carrier }], i being the side */
+  function holdSpecs(option, key, group) {
+    const h = option.holds[key], on = G.panelsWith(option, key), sides = G.sidesOf(option);
+    if (h.links[group]) return [{ spec: h, i: on[0], linked: true }];
+    return on.flatMap(i => [{ spec: sides[i].spec, i }, ...(group === 'hold' ? sides[i].carriers.map(carrier => ({ spec: carrier.spec, i, carrier })) : [])]);
+  }
+  const holdSpec = (option, i, group) => { const s = G.sidesOf(option)[i], h = option.holds[s.hold]; return h.links[group] ? h : s.spec; };
+
   const isLitho = name => /^4c litho$/i.test(String(name || '').trim());
 
   // isWood: whether a material name is a wood (only wood gets a finish)
@@ -294,9 +307,15 @@
       const base = { owner: 'hold:' + t.key, feature: t.label, side: boxOf(on) };
       const key = k => 'hold:' + t.key + ':' + k;
       if (t.board) {
-        add({ ...base, key: key('holdWrap'), fn: t.one + ' Wrap', source: 'holdWraps', stock: /^regular black$/i.test(h.holdWrap.trim()), proof: true, proofFn: t.label, ...field(h, 'holdWrap') });
-        add({ ...base, key: key('boardType'), fn: 'Board Type', kind: 'select', stock: true, options: G.BOARD_TYPES.map(v => ({ name: v, value: v })), proof: h.boardType !== 'Wrapped Board', proofFn: 'Panels', ...field(h, 'boardType') });
-        if (h.boardType === 'Wrapped Board') add({ ...base, key: key('boardWrap'), fn: 'Board Wrap', proof: true, proofFn: 'Panels', ...field(h, 'boardWrap') });
+        // Unlinked, one row per panel (and carrier), keyed by it
+        const at = r => (r.linked ? {} : { side: boxOf([r.i]), where: labels[r.i] + (r.carrier ? ' carrier' : '') });
+        const keyOf = (k, r) => key(k) + (r.linked ? '' : ':' + (r.carrier ? r.carrier.id : r.i));
+        holdSpecs(option, t.key, 'hold').forEach(r => add({ ...base, ...at(r), key: keyOf('holdWrap', r), fn: t.one + ' Wrap', source: 'holdWraps', stock: /^regular black$/i.test(r.spec.holdWrap.trim()), proof: true, proofFn: t.label, ...field(r.spec, 'holdWrap') }));
+        holdSpecs(option, t.key, 'board').forEach(r => {
+          const wrapped = r.spec.boardType === 'Wrapped Board';
+          add({ ...base, ...at(r), key: keyOf('boardType', r), fn: 'Board Type', kind: 'select', stock: true, options: G.BOARD_TYPES.map(v => ({ name: v, value: v })), proof: !wrapped, proofFn: 'Panels', ...field(r.spec, 'boardType') });
+          if (wrapped) add({ ...base, ...at(r), key: keyOf('boardWrap', r), fn: 'Board Wrap', proof: true, proofFn: 'Panels', ...field(r.spec, 'boardWrap') });
+        });
       } else if (t.key === 'slidePocket') {
         add({ ...base, key: key('material'), fn: 'Pocket Material', source: 'holdWraps', proof: true, proofFn: 'Pockets', ...field(h, 'material') });
       } else if (t.key === 'wrapped') {
@@ -319,13 +338,14 @@
         value: pickText(part, b), set: v => pickByText(part, b, v), options: allPicks(part).map(v => ({ name: v, value: v })),
         count: part.count ? b[part.count] : 1, note: isCustom(b) ? b.customNote : '',
       }));
-      if (b.type === 'screwpost' && b.mechanism) add({ key: 'binding:' + b.id + ':mechanism', owner: 'binding:' + b.id, feature: t.label, fn: 'Mechanism Material', proof: true, ...field(b, 'mechanismMaterial') });
+      if (madeOfMaterial(b)) add({ key: 'binding:' + b.id + ':mechanism', owner: 'binding:' + b.id, feature: t.label, fn: POST_STYLES[b.postStyle].fn, proof: true, ...field(b, 'mechanismMaterial') });
     });
 
     // Decoration: only what it adds; the material it goes on is listed above
     option.decoration.forEach(d => {
       const base = { owner: 'decor:' + d.id, feature: decorTitle(option, d), side: 'ext' };
       if (d.type === 'deboss' && d.finish === 'Foil') add({ ...base, key: base.owner + ':foilColor', fn: 'Foil Color', stock: true, ...field(d, 'foilColor') });
+      if (d.type === 'sewing') add({ ...base, key: base.owner + ':threadColor', fn: 'Thread Color', stock: true, surface: false, ...field(d, 'threadColor') });
       if (d.type === 'diecut' && d.backing) add({ ...base, key: base.owner + ':backingMaterial', fn: d.backing, ...field(d, 'backingMaterial') });
       if (d.type === 'laser' && d.process === 'Laser-Cut') add({ ...base, key: base.owner + ':underlay', fn: 'Underlay', ...field(d, 'underlay') });
     });
@@ -333,7 +353,7 @@
     option.hardware.forEach(h => partsOf(h).forEach(part => add({
       key: 'hw:' + h.id + ':item', owner: 'hw:' + h.id, feature: 'Hardware', fn: part.fn, kind: 'hardware', stock: true,
       value: pickText(part, h), set: v => pickByText(part, h, v), options: allPicks(part).map(v => ({ name: v, value: v })),
-      count: h.hwCount, note: isCustom(h) ? h.customNote : '',
+      count: h.hwCount, note: isCustom(h) ? [h.name, h.customNote].filter(Boolean).join(', ') : '',
     })));
     // 4C Litho is a print, so it needs the material it's printed on (one per cover)
     if (out.some(c => isLitho(c.value))) add({ key: 'lithoOn', owner: 'cover-ext', feature: 'General Materials', fn: '4C Litho Printed On', side: 'ext', stock: true, surface: false, ...field(option, 'lithoOn') });
@@ -344,14 +364,10 @@
   // PROPOSED conditions, still to be settled (HANDOFF-DECISIONS.md).
   // crossesSpine: whether a decoration does (the drawing knows where each one is)
   function nonStandard(option, geo, crossesSpine) {
-    const differs = (a, b) => Math.abs(a - b) > 1e-6;
-    const offsets = geo.sides.some((s, i) => s.hasInsert && s.standard && (
-      differs(s.setOffsets.h, s.standard.h) || differs(s.setOffsets.v, s.standard.v)
-      || ((s.typedW || geo.typedH) && G.offsetIsOff(s))))
-      || differs(G.num(option.panelOffH), G.PLAIN_OFFSET) || differs(G.num(option.panelOffV), G.PLAIN_OFFSET);
     const custom = b => isCustom(b) || b.hwCatalog === CUSTOM_CATALOG;
     return [
-      offsets && 'Offsets changed',
+      option.panels.some(p => p.core === 'davey' && p.diecut) && 'Diecut panel',
+      geo.sides.some(G.offsetIsShort) && 'Under the minimum space',
       option.bindings.some(b => b.type === 'other') && 'Custom binding',
       [...option.bindings, ...option.hardware].some(custom) && 'Custom hardware',
       crossesSpine && 'Decoration crosses the spine',
@@ -360,6 +376,7 @@
 
   window.CoverComponents = {
     setInventory, OTHER_CATALOGS, CUSTOM_CATALOG, hardwareCatalogs, specFields, isPicked, nonStandard, FEATURES, featureShape, featureHasMaterial, featureLabel, featureSource, partsOf, pickOptions, settlePicks, pickText, isCustom,
-    customerText, hardwareWarnings, linerLabel, needsBoth, exteriorCover, joinNames, list,
+    POST_STYLES, madeOfMaterial, holdSpecs, holdSpec,
+    proofName, hardwareWarnings, linerLabel, needsBoth, exteriorCover, joinNames, list,
   };
 })();

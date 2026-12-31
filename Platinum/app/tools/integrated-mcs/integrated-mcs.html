@@ -116,14 +116,20 @@
         ConstructionPanel  → [data-mcs-tab-panel="construction"]: one long form, a [data-jump-target] per section
           General          → Job fields
           JobDetail        → [data-job-detail]: picks the job detail and its quantity
-          PanelCount       → .mcs-seg-custom
-          GeneralMaterials → .mcs-general-row
+          PanelCount       → .seg-toggle with .seg-toggle__custom
+          CoverSize        → .mcs-sized, .mcs-insert-size, .mcs-fold-select ([data-cover-input]; renderCoverSize())
+          Materials        → .mcs-material-row: core per panel (with Diecut), then the exterior and its center or liner
+            LinkButton     → .mcs-icon-toggle--link: one row sets several places (toggleLink(), followLinks() → a computed signal)
         Combobox           → .combobox* + #tpl-combobox-* (import/combobox.js); every material, size and label suggestion field
-          CoreMaterials, SailclothReveal → .mcs-panel-rows / .mcs-panel-row
-          HoldCard         → #tpl-hold-card, .mcs-binding-card (corners, tabs, slide pocket, wrapped, Lexide: a row per panel, with its carriers or interior features)
+          SailclothReveal  → .mcs-panel-rows / .mcs-material-row, with its own LinkButton
+          HoldCard         → #tpl-hold-card, .mcs-binding-card (corners, tabs, slide pocket, wrapped, Lexide)
+            LinkGroup      → .mcs-link-group, .mcs-link-row: inserts, carriers, corners or tabs, boards (renderLinkGroups())
             FeatureCards   → [data-feature-id], .mcs-binding-card--nested: one layout for pockets, slit and pen loop (@for, fields by data-shape-for)
-          BindingCard      → [data-binding-card], .mcs-binding-card, .mcs-insert-size, .mcs-range (whole-cover bindings)
+          BindingCard      → [data-binding-card], .mcs-binding-card, .mcs-insert-size (whole-cover bindings)
+          CardActions      → #tpl-card-actions, .mcs-card-actions, .mcs-icon-toggle, .mcs-note-menu: every card's note, Artwork View and remove buttons
+          CardExtras       → #tpl-card-extras, .mcs-card-extras: the notes and Artwork View fields, once added (renderCardExtras())
           DecorationCard   → [data-decor-card]
+            ArtworkPlacement → .mcs-artwork-placement: file, size and place; behind a button in the Proof stage (showsPlacement())
             ArtworkFile    → .mcs-art-file: its Illustrator or Photoshop file, which fills in the size and place
           HardwareCard     → [data-hardware-card]; HardwareSpecs → .mcs-spec-fields (@for over C.specFields())
         ComponentsPanel    → [data-mcs-tab-panel="components"], .mcs-parts (a box per feature, a .mcs-parts__row per part), then the construction notes

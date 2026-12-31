@@ -407,8 +407,27 @@
     font-weight: var(--font-weight-semibold);
 }
 
+/* A Custom number inside the tray, after its choices (panel count) */
+.seg-toggle .seg-toggle__custom.form-input {
+    align-self: center;
+    width: 96px;
+    padding: var(--scale-100) var(--scale-300);
+    opacity: 0.5;
+    -moz-appearance: textfield;
+}
+
+.seg-toggle .seg-toggle__custom.form-input:is(.active, :focus, :hover) {
+    opacity: 1;
+}
+
+.seg-toggle__custom::-webkit-outer-spin-button,
+.seg-toggle__custom::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 /* Segmented toggle with a field beside it for any other number
-   (panel count, eyelet count) */
+   (eyelet count) */
 .mcs-seg-custom {
     display: flex;
     align-items: center;
@@ -646,7 +665,7 @@
     margin: 0;
 }
 
-/* Small text-only button: Reset to…, Show offsets */
+/* Small text-only button: Reset to…, Copy to other options */
 .mcs-text-btn,
 .mcs-size-field__reset {
     padding: 0;
@@ -693,15 +712,8 @@
     gap: var(--scale-200);
 }
 
-.mcs-panel-rows:not(:has(.mcs-panel-row, .mcs-general-row)) {
+.mcs-panel-rows:not(:has(.mcs-material-row)) {
     display: none;
-}
-
-.mcs-panel-row {
-    display: grid;
-    grid-template-columns: var(--scale-1600) 1fr;
-    align-items: center;
-    gap: var(--scale-300);
 }
 
 .mcs-panel-row__label {
@@ -714,21 +726,32 @@
 }
 
 .mcs-unit-input {
+    flex: 1;
     display: flex;
     align-items: center;
     gap: var(--scale-200);
 }
 
-/* General materials: where | material | remove */
-.mcs-general-row {
-    display: grid;
-    grid-template-columns: 9rem 1fr var(--scale-800);
+/* Materials: what it's for | its fields | link button */
+.mcs-material-row {
+    display: flex;
     align-items: center;
-    gap: var(--scale-300);
+    gap: var(--scale-200);
 }
 
-.mcs-general-row + .mcs-general-row {
-    margin-top: var(--scale-200);
+.mcs-material-row[hidden] {
+    display: none;
+}
+
+/* No button on this row: lines up with the ones that have it */
+.mcs-material-row:not(:has(> .mcs-icon-toggle:not([hidden]))) {
+    padding-right: calc(30px + var(--scale-200));
+}
+
+.mcs-material-row > .mcs-panel-row__label,
+.mcs-material-row > .form-select {
+    flex: none;
+    width: 150px;
 }
 
 /* A wrapped or Lexide panel's width × height */
@@ -746,15 +769,14 @@
     gap: var(--scale-400);
 }
 
-.mcs-panel-rows .mcs-general-row + .mcs-general-row {
-    margin-top: 0;
-}
-
 /* Core material, plus the component's material on woodshop panels */
 .mcs-core-fields {
+    flex: 1;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--scale-200);
+    min-width: 0;
 }
 
 .mcs-core-fields > * {
@@ -822,81 +844,280 @@
     padding: var(--scale-400);
 }
 
-/* Grid: label | width × height | count | (offsets) | remove */
-.mcs-binding-grid__head,
-.mcs-binding-row {
+/* CardActions: the buttons at the right of a card's header */
+.mcs-card-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    margin-left: auto;
+}
+
+/* Square icon button. Pressed or active, each kind has its own color.
+   No radius token for 6px. */
+.mcs-icon-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background: var(--bg-muted);
+    font-size: var(--fontsize-body-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.mcs-icon-toggle[hidden] {
+    display: none;
+}
+
+.mcs-icon-toggle:hover {
+    border-color: var(--border-default);
+    color: var(--text-primary);
+}
+
+.mcs-icon-toggle:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 1px;
+}
+
+.mcs-icon-toggle--note.active,
+.mcs-icon-toggle--note[aria-expanded="true"] {
+    border-color: var(--datacolor-lemon-01);
+    background: var(--datacolor-lemon-00);
+}
+
+.mcs-icon-toggle--view[aria-pressed="true"] {
+    border-color: var(--datacolor-grape-01);
+    background: var(--datacolor-grape-00);
+    color: var(--datacolor-grape-04);
+}
+
+.mcs-icon-toggle--placement[aria-pressed="true"] {
+    border-color: var(--datacolor-blueberry-01);
+    background: var(--datacolor-blueberry-00);
+    color: var(--datacolor-blueberry-04);
+}
+
+.mcs-icon-toggle--link[aria-pressed="true"] {
+    border-color: var(--interactive-hover);
+    background: var(--interactive-bg-subtle);
+    color: var(--interactive-default);
+}
+
+/* Holds its space in a LinkGroup's header while the row below has the button */
+.mcs-icon-toggle.is-off {
+    visibility: hidden;
+}
+
+/* The note button's menu */
+.mcs-note-menu {
+    position: relative;
+}
+
+.mcs-note-menu__panel {
+    position: absolute;
+    top: calc(100% + var(--scale-100));
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+    width: 178px;
+    padding: var(--scale-200);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-menu);
+}
+
+.mcs-note-menu__panel[hidden] {
+    display: none;
+}
+
+.mcs-note-menu__heading,
+.mcs-note-menu__item {
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.mcs-note-menu__heading {
+    color: var(--text-tertiary);
+}
+
+.mcs-note-menu__item {
+    padding: 0;
+    border: none;
+    background: none;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.mcs-note-menu__item:is(:hover, :focus-visible) {
+    color: var(--interactive-default);
+}
+
+/* CardExtras: each section has a rule above it, the first one too */
+.mcs-card-extras {
+    display: contents;
+}
+
+.mcs-card-extras > .form-section[hidden] {
+    display: none;
+}
+
+.mcs-card-extras > .form-section > .form-section-header {
+    padding-top: var(--scale-400);
+    border-top: 1px solid var(--border-subtle);
+}
+
+.mcs-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.mcs-note__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: var(--scale-200);
+}
+
+.mcs-note__head .form-label {
+    margin-bottom: 0;
+}
+
+.mcs-note__text.form-input {
+    height: 70px;
+}
+
+.mcs-card-view {
+    column-gap: var(--scale-600);
+}
+
+/* LinkGroup: a small table with one row while it's linked, or one per panel */
+.mcs-link-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.mcs-link-group[hidden] {
+    display: none;
+}
+
+.mcs-link-row {
     display: grid;
-    grid-template-columns: var(--scale-1600) 1fr auto 1fr 5.5rem auto;
     align-items: center;
     gap: var(--scale-200);
 }
 
-.has-offsets .mcs-binding-grid__head,
-.has-offsets .mcs-binding-row {
-    grid-template-columns: var(--scale-1600) 1fr auto 1fr var(--scale-1200) 1fr 1fr auto;
+/* names | width × height | inserts | link or remove */
+.mcs-link-row--size {
+    grid-template-columns: 150px minmax(0, 1fr) 1ch minmax(0, 1fr) minmax(0, 1fr) 30px;
 }
 
-/* Narrow edit panel: tighter rows, so the sizes fit */
-@container mcs-editor (width < 600px) {
-    .has-offsets .mcs-binding-grid__head,
-    .has-offsets .mcs-binding-row {
-        grid-template-columns: var(--scale-1200) 1fr auto 1fr var(--scale-1000) 1fr 1fr auto;
-        gap: var(--scale-100);
-    }
-
-    .has-offsets .mcs-binding-row .form-input {
-        padding-left: var(--scale-100);
-        padding-right: var(--scale-100);
-    }
-
-    .has-offsets .mcs-binding-row .form-input {
-        -moz-appearance: textfield;
-    }
-
-    .has-offsets .mcs-binding-row .form-input::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-
-    .has-offsets .mcs-binding-grid__head > :last-child,
-    .has-offsets .mcs-binding-row .icon-btn {
-        width: var(--scale-600);
-    }
-
-    .has-offsets .mcs-binding-group__add {
-        margin-left: calc(var(--scale-1200) + var(--scale-100));
-    }
+/* names | size or type | wrap | link */
+.mcs-link-row--spec {
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) 30px;
 }
 
-/* The header has no × or remove button: hold their space */
-.mcs-binding-grid__head > :nth-child(3) {
-    width: 1ch;
+.mcs-link-row--head {
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-tertiary);
 }
 
-.mcs-binding-grid__head > :last-child {
-    width: var(--scale-800);
+.mcs-link-row__title {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-secondary);
 }
 
-.mcs-binding-row .icon-btn {
-    width: var(--scale-800);
+.mcs-link-row__by {
+    text-align: center;
 }
 
-.mcs-carrier-rows {
+.mcs-link-group__rows {
     display: flex;
     flex-direction: column;
     gap: var(--scale-200);
+    padding-top: var(--scale-300);
+    border-top: 1px solid var(--border-tertiary);
 }
 
-.mcs-carrier-rows:not(:has(.mcs-binding-row)) {
-    display: none;
+.mcs-link-group > .mcs-link-btn,
+.mcs-link-group > .mcs-add-buttons {
+    margin-top: var(--scale-200);
 }
 
-.mcs-binding-grid__head {
-    margin-bottom: var(--scale-100);
-    font-size: var(--fontsize-body-sm);
-    line-height: var(--line-height-body-sm);
-    font-weight: var(--font-weight-semibold);
+/* The last column: only one of its buttons shows */
+.mcs-link-row > .mcs-icon-toggle {
+    grid-column: -2;
+}
+
+/* Every panel a linked row sets */
+.mcs-link-row__names {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+}
+
+.mcs-link-row__names .mcs-panel-row__label {
+    color: var(--text-tertiary);
+}
+
+.mcs-link-row__names.is-list .mcs-panel-row__label {
+    display: flex;
+    gap: var(--scale-100);
+}
+
+.mcs-link-row__names.is-list .mcs-panel-row__label::before {
+    content: "•";
     color: var(--text-secondary);
+}
+
+/* Narrow edit panel: less room for the names */
+@container mcs-editor (width < 520px) {
+    .mcs-link-row--size {
+        grid-template-columns: 96px minmax(0, 1fr) 1ch minmax(0, 1fr) minmax(0, 1fr) 30px;
+    }
+
+    .mcs-link-row--spec {
+        grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 30px;
+    }
+
+    .mcs-material-row > .mcs-panel-row__label,
+    .mcs-material-row > .form-select {
+        width: 96px;
+    }
+
+    /* Tighter fields, so their values aren't cut off */
+    .mcs-page .mcs-link-row :is(.form-select, .combobox__input),
+    .mcs-page .mcs-fold-select > .form-select {
+        padding-left: var(--scale-200);
+        padding-right: var(--scale-500);
+        background-position: right var(--scale-100) center;
+    }
+
+    .mcs-page .mcs-fold-select > .form-select {
+        padding-left: var(--scale-700);
+        padding-right: var(--scale-400);
+        background-position: right 2px center;
+    }
+
+    .mcs-page .mcs-fold-select > i {
+        left: var(--scale-100);
+    }
 }
 
 .mcs-binding-group {
@@ -921,30 +1142,66 @@
     text-transform: uppercase;
 }
 
-.mcs-binding-row--carrier .mcs-binding-row__label {
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-secondary);
-}
-
-.mcs-binding-group__add {
-    margin-left: calc(var(--scale-1600) + var(--scale-200));
-}
-
-.mcs-binding-row .form-input {
-    min-width: 0;
-    width: 100%;
-}
-
 /* Cards with nothing in them take no space */
 .mcs-binding-cards:not(:has(> .mcs-binding-card)) {
     display: none;
 }
 
-.mcs-binding-card__switch {
+.mcs-binding-card__switch.form-select {
     width: auto;
+    min-width: 100px;
+    padding-top: 7px;
+    padding-bottom: 7px;
 }
 
-/* --- Whole-cover bindings: insert size, fold, insert count --- */
+/* A custom card's name, in place of its title */
+.mcs-binding-card__name.form-input {
+    width: 242px;
+}
+
+/* --- Sizes: width × height, with a fold and a custom flat size ------
+   Shared by the folded cover (Construction) and the binding cards */
+
+.mcs-sized {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--scale-100);
+}
+
+.mcs-sized > .mcs-insert-size {
+    align-self: stretch;
+}
+
+/* The custom flat size, under the folded one */
+.mcs-insert-size + .mcs-insert-size {
+    margin-top: var(--scale-200);
+}
+
+.mcs-insert-size[hidden] {
+    display: none;
+}
+
+/* Underlined text button: + Add Custom Flat Size, + Add Carrier */
+.mcs-link-btn {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    font-weight: var(--font-weight-light);
+    color: var(--text-interactive);
+    text-align: left;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mcs-link-btn[hidden] {
+    display: none;
+}
 
 .mcs-insert-size {
     display: flex;
@@ -961,24 +1218,30 @@
     padding-bottom: var(--scale-200);
 }
 
-.mcs-fold {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex: none;
-    white-space: nowrap;
+/* Fold orientation: a book in the select, turned for a vertical fold */
+.mcs-fold-select {
+    position: relative;
 }
 
-.mcs-fold__icon {
-    width: var(--scale-800);
-    fill: none;
-    stroke: var(--text-secondary);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
+.mcs-fold-select > i {
+    position: absolute;
+    top: 50%;
+    left: var(--scale-300);
+    width: var(--scale-500);
+    margin-top: -0.5em;
+    font-size: var(--fontsize-body-md);
+    line-height: 1;
+    text-align: center;
+    color: var(--text-secondary);
+    pointer-events: none;
 }
 
-.mcs-fold[data-fold="Vertical"] .mcs-fold__icon {
+.mcs-fold-select[data-fold-select="Vertical"] > i {
     transform: rotate(90deg);
+}
+
+.mcs-fold-select > .form-select {
+    padding-left: calc(var(--scale-800) + var(--scale-100));
 }
 
 .mcs-check {
@@ -990,19 +1253,19 @@
     color: var(--text-primary);
 }
 
-.mcs-range {
-    display: flex;
-    align-items: center;
-    gap: var(--scale-300);
+.mcs-check[hidden] {
+    display: none;
 }
 
-.mcs-range input {
-    flex: 1;
-    accent-color: var(--interactive-default);
+/* Custom hardware: a short count, then the ordering info */
+.mcs-custom-hardware {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--scale-500);
 }
 
-.mcs-range output {
-    min-width: 3ch;
+.mcs-custom-hardware[hidden] {
+    display: none;
 }
 
 /* --- Combobox (suggestions). From Bindery Proofing's .combobox, on
@@ -1102,25 +1365,6 @@
     text-align: left;
     text-transform: none;
     font-weight: var(--font-weight-book);
-}
-
-/* --- Offsets: hidden while standard --- */
-
-.mcs-offsets {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--scale-100);
-}
-
-.mcs-offsets:not(:has(button:not([hidden]), li)) {
-    display: none;
-}
-
-.mcs-offsets__notes {
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
 /* ==================================================================
@@ -1308,13 +1552,18 @@
     display: none;
 }
 
-/* Placed on takes the whole row while Applies to is hidden */
-.mcs-decor-place:has(> .form-group[hidden]) {
-    grid-template-columns: minmax(0, 1fr);
+.mcs-artwork-placement[hidden] {
+    display: none;
 }
 
-.mcs-decor-place__on {
-    margin: var(--scale-100) 0 0;
+/* Nothing to fill in yet: the card is just its header */
+.mcs-binding-card__body[hidden] {
+    display: none;
+}
+
+.mcs-binding-card__header:has(+ .mcs-binding-card__body[hidden]) {
+    border-bottom: none;
+    border-radius: var(--border-radius-md);
 }
 
 /* A decoration's artwork file: a drop target until there's one */
@@ -1403,7 +1652,7 @@
     gap: var(--scale-300);
 }
 
-.mcs-panel-section__head .icon-btn {
+.mcs-panel-section__head .mcs-icon-toggle {
     margin-left: auto;
 }
 
@@ -1435,7 +1684,7 @@
 .mcs-spec-fields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--scale-300);
+    gap: var(--scale-400) var(--scale-300);
 }
 
 .mcs-spec-fields__list {
