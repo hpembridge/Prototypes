@@ -44,7 +44,7 @@
 
       <!-- SideNav (shared/components/side-nav). -->
       <aside class="app-sidenav">
-        <div class="side-nav-slot" data-side-nav=""></div>
+        <div class="side-nav-slot" data-side-nav="job-shipping"></div>
       </aside>
 
       <main class="app-content">
@@ -71,15 +71,6 @@
               <div class="loc-column" data-status-id="2">
                 <div class="loc-column__header">
                   <span class="loc-column__title">Shipping Priority</span>
-                  <span class="loc-column__count"></span>
-                </div>
-                <div class="loc-column__cards">
-                  <div class="loc-column__empty" hidden>No jobs</div>
-                </div>
-              </div>
-              <div class="loc-column" data-status-id="3">
-                <div class="loc-column__header">
-                  <span class="loc-column__title">In Progress</span>
                   <span class="loc-column__count"></span>
                 </div>
                 <div class="loc-column__cards">
@@ -150,6 +141,6 @@
      - Page layout    → job-shipping-page.component.css
      Simulated in JS: loading the jobs, dragging between columns.
      Shipping, Shipping Priority and Shipped are existing scan locations
-     (70, 96, 97). In Progress is new.
+     (70, 96, 97). A job's status is the name of the column it is in.
      ============================================================ -->
 </html>

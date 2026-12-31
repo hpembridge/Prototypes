@@ -1,7 +1,7 @@
 /* ==================================================================
    JobShippingPage (Shipping board) — prototype behavior. PROTOTYPE ONLY.
    shipping-jobs.csv picks the jobs. Drag a card to change its status;
-   printing a first label on the labels page moves it to In Progress.
+   Mark as Shipped on the labels page moves it to Shipped.
    Angular: *ngFor per column + an API call that saves the status.
    ================================================================== */
 MockData.ready.then(db => {
@@ -12,8 +12,8 @@ MockData.ready.then(db => {
   const STRIPES = { 1: 'prod-printing', 2: 'prod-bindery', 3: 'prod-paper', 4: 'prod-pdf', 5: 'prod-wood', 6: 'prod-hardware', 7: 'prod-pressproof' };
   const time = job => (job.targetDate ? new Date(job.targetDate).getTime() : Infinity);
 
-  const jobs = db.all('shipping-jobs').map(row => {
-    const job = db.find('jobs', row.jobId);
+  const jobs = ShippingStatus.jobIds(db).map(jobId => {
+    const job = db.find('jobs', jobId);
     const customer = db.find('customers', job.customerId);
     const addresses = db.where('job-ship-tos', 'jobId', job.id).length;
     const shipWith = ShipWith.get(db, job.id);

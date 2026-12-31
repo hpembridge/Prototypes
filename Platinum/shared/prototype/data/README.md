@@ -17,13 +17,13 @@ A column named `a.b` becomes a nested object (`detailPaper.size` →
 | customer-contact-methods.csv | CustomerContact_ContactMethod | `EM` email, `WK` work, `MO` mobile |
 | addresses.csv | Address | |
 | customer-shipping-accounts.csv | CustomerShippingAccount | |
-| jobs.csv | Job | `scanLocationId`, `designerUserId`, `shippedWithJobId`, `commercialInvoice`, `targetDate` are prototype-only; target dates are made up |
+| jobs.csv | Job | `scanLocationId`, `designerUserId`, `shippedWithJobId`, `commercialInvoice`, `targetDate` are prototype-only; target dates are made up. 118315 + 118326 are the ship-with example: different customers, 5 and 3 addresses, 2 shared |
 | job-details.csv | JobDetail | General / Paper / Print Finishing / Bindery Finishing columns |
 | job-notes.csv | JobNote | |
 | job-contacts.csv | JobContact | |
 | job-ship-tos.csv, job-ship-to-packages.csv | JobShipTo, JobShipToPackage | |
 | job-types, production-types, job-note-types, job-contact-types, customer-types, shipping-* | lookups | |
-| shipping-jobs.csv, shipping-statuses.csv | ShippingJob, ShippingStatus | which jobs show on the Shipping board; the picks are made up. Shipping, Shipping Priority and Shipped match scan locations 70, 96 and 97; In Progress is new |
+| shipping-jobs.csv, shipping-statuses.csv | ShippingJob, ShippingStatus | which jobs show on the Shipping board; the picks are made up. Shipping, Shipping Priority and Shipped match scan locations 70, 96 and 97. A job on the board shows its lane as its job status instead of `jobs.statusDescription` |
 | shipping-accounts.csv | ShippingAccount | company (CMP) accounts; made up |
 | inventory-*.csv | InventoryLibrary, InventoryCatalog, InventoryStockType, InventoryItem | quantities are `onOrder / inHouse / allocated` per stock type |
 | inventory-catalog-attributes.csv, inventory-item-attributes.csv | — | prototype-only. Which attributes a catalog has (Ring Size, End Style…) and each item's values. Hardware differs too much by catalog for product line / family / color |

@@ -3,42 +3,56 @@
    Angular: ShippingDistributionManagement + EditJobShipToComponent.
 
    Search, row selection, add, edit, delete, bulk edit, bulk delete and
-   CSV export for a .ship-table, plus the ship-with field (ship-withs.js). The row markup is the page's own
+   CSV export for a .ship-table. The row markup is the page's own
    <template>; the asides are ship-to-asides.html. Saves are in memory.
+   A page can mount several tables; a save re-renders all of them.
 
    ShipToTable.mount({
-     db, job, shipTos,        shipTos is edited in place
+     db, shipTos,             shipTos is edited in place
      area,                    the .ship-table-area element
+     job,                     the job new addresses are added to. Leave out
+                              for a table that mixes jobs (no add button)
+     rows(shipTos),           which ship-tos this table shows, in order
+                              (default: all)
+     searchText(shipTo),      text the search looks in (default: address)
      eachRow(row, shipTo),    anything the page adds to a row. Also runs for
                               ship-with rows, with the other job's ship-to
-     bulkBoxes,               true shows Box Count / Count Per Box in bulk edit
+     deliveryOnly,            true: the asides leave out customer and address,
+                              and add Box Count / Count Per Box
      afterSave(shipTo, changes),  changes: { quantity, boxes, perBox }
-     afterRender()            after any change to the rows
+     afterRender(shown)       after any change to the rows; shown = ship-tos
+                              on screen
    })
+   ShipToTable.search(text)   searches every table on the page
    ================================================================== */
 (function () {
   const $ = id => document.getElementById(id);
   const UPS = 1, FEDEX = 2;
-  let table = null;      // one table per page
+  let db = null;
+  let tables = [];
+  let table = null;      // the table the open aside belongs to
+  let customerIds = [];  // customers the open aside is editing for
   let draft = null;      // ship-to being edited (a copy)
   let deleting = [];
 
   /* ── Lookups ── */
-  const method = id => table.db.find('shipping-methods', id);
-  const methodsOf = carrierId => table.db.where('shipping-methods', 'carrierId', carrierId);
-  const accountsOf = carrierId => [
-    ...table.db.where('shipping-accounts', 'carrierId', carrierId),
-    ...table.db.where('customer-shipping-accounts', 'customerId', table.job.customerId)
+  const jobOf = shipTo => db.find('jobs', shipTo.jobId);
+  const method = id => db.find('shipping-methods', id);
+  const methodsOf = carrierId => db.where('shipping-methods', 'carrierId', carrierId);
+  // Company accounts, plus the customer's own when only one customer is involved
+  const accountsOf = (carrierId, custIds = customerIds) => [
+    ...db.where('shipping-accounts', 'carrierId', carrierId),
+    ...(custIds.length === 1 ? db.where('customer-shipping-accounts', 'customerId', custIds[0]) : [])
       .filter(a => a.shippingProviderCd === { [UPS]: 'US', [FEDEX]: 'FE' }[carrierId])
       .map(a => ({ accountNumber: a.accountNumber, description: a.accountName })),
   ];
-  const addressesOf = custId => table.db.where('addresses', 'custId', custId)
+  const addressesOf = custId => db.where('addresses', 'custId', custId)
     .sort((a, b) => a.description.localeCompare(b.description));
   const mainAddress = custId => addressesOf(custId).find(a => a.mainAddressFlg) || addressesOf(custId)[0];
 
-  function associatedCustomers() {
-    const customer = table.db.find('customers', table.job.customerId);
-    return table.db.all('customers')
+  function associatedCustomers(custId) {
+    const customer = db.find('customers', custId);
+    return db.all('customers')
       .filter(c => c.id === customer.id || (customer.managementGroupId && c.managementGroupId === customer.managementGroupId))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -50,64 +64,56 @@
   }
 
   /* ── Table ── */
-  function visible() {
-    return table.shipTos.filter(s => JSON.stringify(s.address).toLowerCase().includes(table.term));
-  }
+  const rowsOf = t => (t.rows ? t.rows(t.shipTos) : t.shipTos);
+  const visible = t => rowsOf(t).filter(s => t.searchText(s).toLowerCase().includes(t.term));
 
-  function render() {
-    const list = table.area.querySelector('[data-list="shipTos"]');
-    const rows = visible().map(s => {
+  function render(t) {
+    const list = t.area.querySelector('[data-list="shipTos"]');
+    const ids = new Set(rowsOf(t).map(s => s.id));
+    t.checked.forEach(id => { if (!ids.has(id)) t.checked.delete(id); });
+    const shown = visible(t);
+    const views = shown.map(s => {
+      const job = jobOf(s);
       const m = method(s.shippingMethodId) || {};
-      const carrier = table.db.find('shipping-carriers', m.carrierId) || {};
-      const account = accountsOf(m.carrierId).find(a => a.accountNumber === s.shippingAccountNum) || {};
-      return { ...s, source: s, method: m.description, carrier: carrier.label, account: account.description,
+      const carrier = db.find('shipping-carriers', m.carrierId) || {};
+      const account = accountsOf(m.carrierId, [job.customerId]).find(a => a.accountNumber === s.shippingAccountNum) || {};
+      return { ...s, source: s, job, method: m.description, carrier: carrier.label, account: account.description,
         cityLine: `${s.address.city}, ${s.address.stateId} ${s.address.zipCode}` };
     });
     const rendered = [];
-    Proto.list(list, list.querySelector(':scope > template'), rows, (row, view) => {
+    Proto.list(list, list.querySelector(':scope > template'), views, (row, view) => {
       row.dataset.shipToId = view.id;
-      table.eachRow?.(row, view.source);
+      t.eachRow?.(row, view.source);
       rendered.push([row, view.source]);
     });
-    rendered.forEach(([row, shipTo]) => renderShipWithRows(row, shipTo));
-    renderSelection();
-    table.afterRender?.();
+    rendered.forEach(([row, shipTo]) => renderShipWithRows(t, row, shipTo));
+    renderSelection(t);
+    t.afterRender?.(shown);
   }
 
-  /* ── Ship-with: one job number, and its own row under each shared address ── */
-  function renderShipWithRows(row, shipTo) {
-    const id = ShipWith.get(table.db, table.job.id);
+  function renderAll() {
+    tables = tables.filter(t => t.area.isConnected);
+    tables.forEach(render);
+  }
+
+  /* ── Ship-with row under each shared address (job page only) ── */
+  function renderShipWithRows(t, row, shipTo) {
+    const template = t.area.querySelector('[data-ship-with-row]');
+    const id = template && ShipWith.get(db, shipTo.jobId);
     if (!id) return;
-    const template = table.area.querySelector('[data-ship-with-row]');
-    ShipWith.matches(table.db, [shipTo], id).forEach(other => {
+    ShipWith.matches(db, [shipTo], id).forEach(other => {
       const extra = template.content.firstElementChild.cloneNode(true);
       extra.dataset.protoClone = '';   // cleared with the other rows on the next render
-      Proto.fill(extra, { ...other, jobDescription: table.db.find('jobs', id).jobDescription });
+      Proto.fill(extra, { ...other, jobDescription: jobOf(other).jobDescription });
       extra.querySelector('[data-ship-with-job]').href = Proto.url('job', { jobId: id });
       row.after(extra);
-      table.eachRow?.(extra, other);
+      t.eachRow?.(extra, other);
     });
   }
 
-  function saveShipWith(input) {
-    const current = ShipWith.get(table.db, table.job.id);
-    const text = input.value.trim();
-    if (text === String(current ?? '')) { input.classList.remove('is-invalid'); return; }
-    const other = text ? table.db.find('jobs', text) : null;
-    const error = text && !other ? 'Not a valid job number'
-      : other?.id === table.job.id ? 'A job can’t ship with itself' : '';
-    input.classList.toggle('is-invalid', !!error);
-    if (error) { Toastr.error(error); return; }
-    ShipWith.set(table.job.id, other ? other.id : null);
-    render();
-    if (!other) Toastr.success('Ship-with removed');
-    else if (ShipWith.matches(table.db, table.shipTos, other.id).length) Toastr.success(`Ships with ${other.id}`);
-    else Toastr.warning(`Saved, but job ${other.id} has no addresses in common with this job`);
-  }
-
-  function renderSelection() {
-    const { area, checked } = table;
-    const shown = visible();
+  function renderSelection(t) {
+    const { area, checked } = t;
+    const shown = visible(t);
     const shownChecked = shown.filter(s => checked.has(s.id)).length;
     area.querySelectorAll('[data-ship-to-id]').forEach(row => {
       row.querySelector('.ship-row-check').checked = checked.has(Number(row.dataset.shipToId));
@@ -115,14 +121,14 @@
     const all = area.querySelector('[data-check-all]');
     all.checked = shown.length > 0 && shownChecked === shown.length;
     all.indeterminate = shownChecked > 0 && !all.checked;
-    area.querySelector('[data-count="shipTos"]').textContent = checked.size || table.shipTos.length;
+    area.querySelector('[data-count="shipTos"]').textContent = checked.size || rowsOf(t).length;
     area.querySelector('.ship-footer-left').classList.toggle('multi-select', checked.size > 0);
     Proto.show(area.querySelector('.ship-selection-actions'), checked.size > 0);
   }
 
-  function clearSelection() {
-    table.checked.clear();
-    renderSelection();
+  function clearSelection(t) {
+    t.checked.clear();
+    renderSelection(t);
   }
 
   /* ── Carrier → account + method (both asides; prefix is st or sb) ── */
@@ -148,17 +154,46 @@
     setCarrier(prefix, carrierId, accountNum, methodId);
   }
 
+  // Which fields both asides show (Angular: @if on the deliveryOnly input)
+  function showFields() {
+    document.querySelectorAll('[data-address-field]').forEach(el => Proto.show(el, !table.deliveryOnly));
+    document.querySelectorAll('[data-box-fields]').forEach(el => Proto.show(el, !!table.deliveryOnly));
+  }
+
   /* ── Edit / add one ship-to ── */
+  function showDraftBoxes() {
+    $('st-boxes').value = draft.totalNumBoxes ?? 0;
+    $('st-per-box').value = draft.totalShipQuantity ?? 0;
+  }
+
+  // Quantity, Box Count and Count Per Box update each other, like in the table
+  function readDraftBoxes() {
+    const quantity = Number($('st-quantity').value);
+    const boxes = Number($('st-boxes').value);
+    const perBox = Number($('st-per-box').value);
+    const perBoxChanged = perBox !== draft.totalShipQuantity;
+    if (quantity === draft.quantity && boxes === draft.totalNumBoxes && !perBoxChanged) return;
+    draft.quantity = quantity;
+    draft.totalNumBoxes = perBoxChanged && !perBox ? 0 : boxes;
+    table.afterSave(draft, perBoxChanged && perBox ? { perBox } : { quantity: true });
+    if (perBoxChanged) $('st-boxes').value = draft.totalNumBoxes;
+    else $('st-per-box').value = draft.totalShipQuantity;
+  }
+
   function openEdit(shipTo) {
     draft = { ...shipTo };
-    const custId = shipTo.address?.custId ?? table.job.customerId;
+    customerIds = [jobOf(shipTo).customerId];
+    const custId = shipTo.address?.custId ?? customerIds[0];
     const carrierId = method(shipTo.shippingMethodId)?.carrierId;
-    document.querySelector('[data-edit-title]').textContent = shipTo.id ? 'Edit Shipping Address' : 'Add Shipping Address';
-    setOptions($('st-customer'), associatedCustomers(), 'id', 'name', custId);
+    document.querySelector('[data-edit-title]').textContent =
+      table.deliveryOnly ? 'Edit Delivery Details' : shipTo.id ? 'Edit Shipping Address' : 'Add Shipping Address';
+    showFields();
+    setOptions($('st-customer'), associatedCustomers(customerIds[0]), 'id', 'name', custId);
     setOptions($('st-address'), addressesOf(custId), 'id', 'description', shipTo.address?.id);
-    setOptions($('st-carrier'), table.db.all('shipping-carriers'), 'id', 'label', carrierId);
+    setOptions($('st-carrier'), db.all('shipping-carriers'), 'id', 'label', carrierId);
     setCarrier('st', carrierId, shipTo.shippingAccountNum, shipTo.shippingMethodId);
     $('st-quantity').value = shipTo.quantity;
+    showDraftBoxes();
     $('st-notes').value = shipTo.additionalNotes || '';
     $('st-attention').value = shipTo.attention || '';
     readEditForm();
@@ -166,6 +201,7 @@
   }
 
   function openAdd() {
+    customerIds = [table.job.customerId];
     const { accountNum, methodId } = defaultsFor(UPS);
     openEdit({ id: 0, jobId: table.job.id, quantity: 0, shippingMethodId: methodId, shippingAccountNum: accountNum,
       attention: '', additionalNotes: '', address: mainAddress(table.job.customerId) });
@@ -181,8 +217,9 @@
   }
 
   function readEditForm() {
+    if (table.deliveryOnly) readDraftBoxes();
+    else draft.address = db.find('addresses', $('st-address').value);
     Object.assign(draft, {
-      address: table.db.find('addresses', $('st-address').value),
       quantity: Number($('st-quantity').value),
       additionalNotes: $('st-notes').value,
       attention: $('st-attention').value,
@@ -201,20 +238,23 @@
     const quantity = !existing || existing.quantity !== draft.quantity;
     if (existing) Object.assign(existing, draft);
     else {
-      draft.id = Math.max(...table.db.all('job-ship-tos').map(s => s.id), ...table.shipTos.map(s => s.id)) + 1;
+      draft.id = Math.max(...db.all('job-ship-tos').map(s => s.id), ...table.shipTos.map(s => s.id)) + 1;
       table.shipTos.push(draft);
     }
-    table.afterSave?.(existing || draft, { quantity });
+    if (!table.deliveryOnly) table.afterSave?.(existing || draft, { quantity });
     closeModal('editShipTo');
-    render();
-    Toastr.success(existing ? 'Shipping Address Updated' : 'Shipping Address Created');
+    renderAll();
+    Toastr.success(table.deliveryOnly ? 'Delivery Details Updated' : existing ? 'Shipping Address Updated' : 'Shipping Address Created');
   }
 
   /* ── Bulk edit: only filled-in fields are applied ── */
   function openBulkEdit() {
+    const selected = table.shipTos.filter(s => table.checked.has(s.id));
+    customerIds = [...new Set(selected.map(s => jobOf(s).customerId))];
     ['sb-quantity', 'sb-boxes', 'sb-per-box', 'sb-attention', 'sb-notes'].forEach(id => { $(id).value = ''; });
-    Proto.show(document.querySelector('[data-bulk-boxes]'), !!table.bulkBoxes);
-    setOptions($('sb-carrier'), table.db.all('shipping-carriers'), 'id', 'label');
+    document.querySelector('[data-bulk-title]').textContent = table.deliveryOnly ? 'Edit Delivery Details' : 'Edit Shipping Addresses';
+    showFields();
+    setOptions($('sb-carrier'), db.all('shipping-carriers'), 'id', 'label');
     setCarrier('sb');
     openModal('bulkEditShipTos');
   }
@@ -235,7 +275,7 @@
     });
     closeModal('bulkEditShipTos');
     table.checked.clear();
-    render();
+    renderAll();
     Toastr.success(`${selected.length} Shipping Addresses Updated`);
   }
 
@@ -255,19 +295,20 @@
       table.checked.delete(id);
     });
     closeModal('deleteShipTos');
-    render();
+    renderAll();
     Toastr.success(deleting.length > 1 ? `${deleting.length} Shipping Addresses Deleted` : 'Shipping Address Deleted');
   }
 
   /* ── Export: the selected rows, or all of them ── */
-  function exportCsv() {
-    const rows = table.checked.size ? table.shipTos.filter(s => table.checked.has(s.id)) : table.shipTos;
+  function exportCsv(t) {
+    const all = rowsOf(t);
+    const rows = t.checked.size ? all.filter(s => t.checked.has(s.id)) : all;
     const lines = [['Attention', 'Description', 'Address', 'City', 'State', 'Zip', 'Quantity', 'Notes'],
       ...rows.map(s => [s.attention, s.address.description, s.address.streetAddr, s.address.city, s.address.stateId, s.address.zipCode, s.quantity, s.additionalNotes])];
     const csv = lines.map(l => l.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    link.download = `${table.job.id}_ShippingDistributionList.csv`;
+    link.download = `${t.job.id}_ShippingDistributionList.csv`;
     link.click();
     URL.revokeObjectURL(link.href);
   }
@@ -291,39 +332,48 @@
   }));
 
   function mount(options) {
-    table = { ...options, checked: new Set(), term: '' };
-    const { area, shipTos, db, checked } = table;
+    db = options.db;
+    const t = { searchText: s => JSON.stringify(s.address), ...options, checked: new Set(), term: '' };
+    const { area, shipTos, checked } = t;
+    tables.push(t);
     shipTos.forEach(s => { s.address = db.find('addresses', s.address.id) || s.address; });
 
-    area.querySelector('[data-ship-search]').addEventListener('input', e => { table.term = e.target.value.toLowerCase(); render(); });
+    // Both are missing on a page that has one search and one ship-with for all its tables
+    area.querySelector('[data-ship-search]')?.addEventListener('input', e => { t.term = e.target.value.toLowerCase(); render(t); });
+    const shipWithInput = area.querySelector('[data-ship-with-input]');
+    if (shipWithInput) ShipWith.mountField({ db, job: t.job, input: shipWithInput, onSave: renderAll });
+
     area.addEventListener('change', e => {
       if (e.target.matches('[data-check-all]')) {
         // Only the rows the search is showing, so bulk actions never hit hidden rows
         checked.clear();
-        if (e.target.checked) visible().forEach(s => checked.add(s.id));
-        renderSelection();
+        if (e.target.checked) visible(t).forEach(s => checked.add(s.id));
+        renderSelection(t);
       } else if (e.target.matches('.ship-row-check')) {
         const id = Number(e.target.closest('[data-ship-to-id]').dataset.shipToId);
         if (e.target.checked) checked.add(id); else checked.delete(id);
-        renderSelection();
+        renderSelection(t);
       }
     });
     area.addEventListener('click', e => {
+      table = t;
       const id = Number(e.target.closest('[data-ship-to-id]')?.dataset.shipToId);
       if (e.target.closest('[data-add-ship-to]')) openAdd();
       else if (e.target.closest('[data-edit-ship-to]')) openEdit(shipTos.find(s => s.id === id));
       else if (e.target.closest('[data-delete-ship-to]')) confirmDelete([id], false);
       else if (e.target.closest('[data-bulk-edit]')) openBulkEdit();
       else if (e.target.closest('[data-bulk-delete]')) confirmDelete([...checked], true);
-      else if (e.target.closest('[data-deselect-all]')) clearSelection();
-      else if (e.target.closest('[data-export]')) exportCsv();
+      else if (e.target.closest('[data-deselect-all]')) clearSelection(t);
+      else if (e.target.closest('[data-export]')) exportCsv(t);
     });
-    const shipWithInput = area.querySelector('[data-ship-with-input]');
-    shipWithInput.value = ShipWith.get(db, table.job.id) ?? '';
-    shipWithInput.addEventListener('change', () => saveShipWith(shipWithInput));
-    render();
-    return { render };
+    render(t);
+    return { render: () => render(t) };
   }
 
-  window.ShipToTable = { mount };
+  function search(text) {
+    tables.forEach(t => { t.term = text.toLowerCase(); });
+    renderAll();
+  }
+
+  window.ShipToTable = { mount, search, renderAll };
 })();

@@ -24,7 +24,7 @@ id,jobId,quantity,shippingMethodId,shippingAccountNum,attention,address.id,addre
 60023,118333,108,1,CMP-UPS-01,Receiving,7011,Main,19 Fox Run Rd,Cleveland,OH,44115,Call ahead
 60024,118329,121,2,CMP-UPS-01,Receiving,7011,Main,19 Fox Run Rd,Cleveland,OH,44115,
 60025,118326,134,3,CMP-FDX-01,Receiving,7007,Main,310 Prospect Ave,Cleveland,OH,44113,
-60026,118326,25,4,,F&B Office,7008,Receiving Dock,314 Prospect Ave,Cleveland,OH,44113,
+60026,118326,60,1,CMP-UPS-01,Events Office,7020,Lakefront Convention Center,500 Erieside Ave,Cleveland,OH,44114,Use dock 3
 60027,118322,147,4,,Receiving,7015,Main,2 Sandpiper Ln,Cleveland,OH,44117,
 60028,118319,160,1,CMP-UPS-01,Receiving,7005,Main,880 Shoreline Dr,Cleveland,OH,44112,Call ahead
 60029,118315,173,2,CMP-UPS-01,Receiving,7003,Main,45 Harbor Way,Cleveland,OH,44111,
@@ -42,3 +42,7 @@ id,jobId,quantity,shippingMethodId,shippingAccountNum,attention,address.id,addre
 60041,118284,290,3,CMP-FDX-01,Receiving,7013,Main,500 Summit Blvd,Cleveland,OH,44116,
 60042,118284,25,4,,F&B Office,7014,Receiving Dock,504 Summit Blvd,Cleveland,OH,44116,
 60043,118280,103,4,,Receiving,7015,Main,2 Sandpiper Ln,Cleveland,OH,44117,
+60044,118315,40,1,CMP-UPS-01,Patio Manager,7017,Rocky River Patio,19020 Old River Rd,Cleveland,OH,44116,
+60045,118315,80,1,CMP-UPS-01,Events Office,7018,Lakefront Convention Center,500 Erieside Ave,Cleveland,OH,44114,Use dock 3
+60046,118315,150,1,CMP-UPS-01,Receiving,7019,Midtown Storage Warehouse,2200 E 55th St,Cleveland,OH,44103,
+60047,118326,96,3,CMP-FDX-01,Receiving,7021,Midtown Storage Warehouse,2200 E 55th St,Cleveland,OH,44103,Hold for pickup

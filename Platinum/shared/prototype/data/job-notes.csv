@@ -28,3 +28,6 @@ id,jobId,detailId,noteTypeId,noteText,noteName,lastModifiedOn,privateFlag,printO
 40027,118392,,1,Use the 2025 logo lockup — new one isn’t approved yet.,Colin D,10/23/26,false,false
 40028,118392,,3,Deliver to the receiving dock before 10am.,Peyton,10/24/26,false,true
 40029,118392,,4,"Bill to the hotel, not the management group.",Colin D,10/22/26,false,false
+40030,118315,,3,Wrap covers individually. Leather scuffs easily.,Peyton,10/26/26,false,true
+40031,118315,,3,Midtown Storage Warehouse closes at 3pm on Fridays.,Peyton,10/27/26,false,true
+40032,118326,,3,Mark the outside of each box FRAGILE.,Peyton,10/26/26,false,true

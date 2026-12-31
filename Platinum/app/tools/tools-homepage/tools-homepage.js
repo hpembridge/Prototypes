@@ -10,7 +10,7 @@ const TOOL_GROUPS = [
     { label: 'Job Shipping/Distribution' }, { label: 'Scan History' }, { label: 'Detail History' },
     { label: 'Time Tracker' }, { label: 'Interior Boards' }, { label: 'Linked Jobs' } ] },
   { header: 'Shipping', links: [
-    { label: 'Shipping', route: 'job-shipping' },   // NEW
+    { label: 'Shipping Labels', route: 'job-shipping', favorite: true },   // NEW
     { label: 'TV Report' } ] },
   { header: 'Customer Management', links: [
     { label: 'Manage Customer Addresses' }, { label: 'Automated Billing Statements' } ] },

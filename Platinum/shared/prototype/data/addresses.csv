@@ -15,3 +15,8 @@ id,custId,description,streetAddr,aptSuiteUnit,city,zipCode,stateId,countryId,con
 7014,12044,Receiving Dock,504 Summit Blvd,Dock B,Cleveland,44116,OH,US,,Copper Kettle Diner,,false,false,,true,false,true
 7015,12210,Main,2 Sandpiper Ln,,Cleveland,44117,OH,US,,Summit Coffee Co.,,true,true,,false,true,true
 7016,12210,Receiving Dock,6 Sandpiper Ln,Dock B,Cleveland,44117,OH,US,,Summit Coffee Co.,,false,false,,true,false,true
+7017,10871,Rocky River Patio,19020 Old River Rd,,Cleveland,44116,OH,US,,Harbor & Vine,,false,false,,true,false,true
+7018,10871,Lakefront Convention Center,500 Erieside Ave,Dock 3,Cleveland,44114,OH,US,,Harbor & Vine,,false,false,,true,false,true
+7020,11320,Lakefront Convention Center,500 Erieside Ave,Dock 3,Cleveland,44114,OH,US,,The Gilded Fox,,false,false,,true,false,true
+7019,10871,Midtown Storage Warehouse,2200 E 55th St,,Cleveland,44103,OH,US,,Harbor & Vine,,false,false,,true,false,true
+7021,11320,Midtown Storage Warehouse,2200 E 55th St,,Cleveland,44103,OH,US,,The Gilded Fox,,false,false,,true,false,true

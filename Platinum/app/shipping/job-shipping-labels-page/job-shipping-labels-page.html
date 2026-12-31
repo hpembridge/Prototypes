@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     JobShippingLabelsPage — print packing labels for a job
+     JobShippingLabelsPage — print packing labels for a job, or for two
+     jobs that ship together (both job numbers open this same page)
      Redesign of the page on Jack's branch (JH-Packing-Labels-Tool):
        features/shipping/job-shipping-labels-page
-     Header and table mirror the job page. Open with ?jobId=118294.
+     Header and table mirror the job page. Ship-with example: ?jobId=118315 or 118326.
+     One job: ?jobId=118294.
      ============================================================ -->
 <html lang="en">
 <head>
@@ -32,6 +34,7 @@
   <link rel="stylesheet" href="../../job/job-management/shipping-distribution-management.component.css" />
   <link rel="stylesheet" href="../../job/job-management/job-management-page.css" />
   <link rel="stylesheet" href="../../../shared/components/plus-minus-number-input/plus-minus-number-input.css" />
+  <link rel="stylesheet" href="../../../shared/components/multi-option-button/multi-option-button.css" />
   <link rel="stylesheet" href="../../../shared/components/ship-to-table/ship-to-table.css" />
 
   <!-- This page -->
@@ -48,7 +51,7 @@
 
       <!-- SideNav (shared/components/side-nav). -->
       <aside class="app-sidenav">
-        <div class="side-nav-slot" data-side-nav=""></div>
+        <div class="side-nav-slot" data-side-nav="job-shipping"></div>
       </aside>
 
       <main class="app-content">
@@ -61,79 +64,236 @@
             <div class="header-wrap">
               <div class="job-header-bar">
                 <a class="back-link" data-route="job-shipping"><i class="fa-regular fa-arrow-left"></i> Back to Shipping</a>
-                <!-- Enabled once every address has its box values -->
-                <button class="btn-primary" type="button" data-print-all disabled>Print All Labels</button>
-              </div>
-
-              <section class="job-header-card" aria-labelledby="job-title">
-                <div class="job-header-top">
-                  <div class="job-header-heading">
-                    <a class="job-header-customer type-body-sm text-link" data-customer-link>(<span data-field="customer.id"></span>) <span data-field="customer.name"></span></a>
-                    <h5 class="job-title-row" id="job-title">
-                      <span class="job-title-row__number" data-field="job.id"></span>
-                      <span class="job-title-row__name" data-field="job.jobDescription"></span>
-                    </h5>
-                    <div class="job-flags">
-                      <span class="pill pill-warning" data-job-flag="forDistro" hidden>For Distribution</span>
-                      <span class="pill pill-warning" data-job-flag="commercialInvoice" hidden>Commercial Invoice</span>
-                    </div>
+                <!-- ShipWith (Core: job.shipWithJob): the field to add one, then a read-only chip -->
+                <div>
+                  <!-- No ship-with yet. Saves on the check or Enter, not while typing -->
+                  <div class="ship-with-field" data-add-ship-with>
+                    <label class="form-label" for="ship-with-job">Ships With</label>
+                    <input class="form-input" id="ship-with-job" type="text" inputmode="numeric" placeholder="Job Number" autocomplete="off" />
+                    <button class="icon-btn" type="button" title="Save ship with" aria-label="Save ship with" data-save-ship-with><i class="fa-regular fa-check"></i></button>
                   </div>
-                  <a class="job-header-link type-body-sm text-link" data-job-link>Go to job <i class="fa-regular fa-arrow-right" aria-hidden="true"></i></a>
+                  <div class="ship-with type-body-sm" data-ship-with hidden>
+                    <span><span data-field="a"></span> ships with <span data-field="b"></span></span>
+                    <button class="chip-x" type="button" title="Remove ship with" aria-label="Remove ship with" data-remove-ship-with><i class="fa-regular fa-xmark"></i></button>
+                  </div>
                 </div>
 
-                <div class="meta-row">
-                  <dl class="meta-list">
-                    <div class="meta-item">
-                      <dt class="meta-item__label">Target Date</dt>
-                      <dd class="meta-item__value" data-field="job.targetDate"></dd>
-                    </div>
-                    <div class="meta-item">
-                      <dt class="meta-item__label">Job type</dt>
-                      <dd class="meta-item__value" data-field="jobType.description"></dd>
-                    </div>
-                    <div class="meta-item">
-                      <dt class="meta-item__label">Job Status</dt>
-                      <dd class="meta-item__value" data-field="job.statusDescription"></dd>
-                    </div>
-                    <div class="meta-item">
-                      <dt class="meta-item__label">Shipping Status</dt>
-                      <dd class="meta-item__value" data-shipping-status></dd>
-                    </div>
-                  </dl>
-                  <div class="acct-team push-right">
-                    <div class="avatar-group" data-avatar="sales">
-                      <div class="avatar avatar--sales" title="Sales rep" data-field="customer.salesPerson"></div>
-                      <div class="avatar-label type-body-sm">Sales</div>
-                    </div>
-                    <div class="avatar-group" data-avatar="billing">
-                      <div class="avatar avatar--billing" title="Billing contact" data-field="customer.billingAssociation"></div>
-                      <div class="avatar-label type-body-sm">Billing</div>
+                <div class="job-header-bar__actions">
+                  <!-- Mark as shipped. One job left to ship: the button. Two: the split button.
+                       None: neither (Angular: @if) -->
+                  <button class="btn-primary" type="button" data-mark-one hidden></button>
+                  <!-- MultiOptionButton (Core: <multi-option-button>) -->
+                  <div class="btn-split" data-mark-both hidden>
+                    <button class="btn-split-main" type="button" data-mark-all>Mark Both as Shipped</button>
+                    <button class="btn-split-caret" type="button" aria-label="Mark one job as shipped" aria-haspopup="true" aria-expanded="false" data-mark-caret><i class="fa-solid fa-chevron-down"></i></button>
+                    <div class="btn-split-menu" data-mark-menu>
+                      <template><button type="button" data-field="label"></button></template>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <section class="job-header-card" aria-label="Job details">
+                <!-- One column per job: the job, then the job it ships with -->
+                <div class="ship-job-list" data-list="jobs">
+                  <template>
+                    <article class="ship-job">
+                      <div class="job-header-top">
+                        <div class="job-header-heading">
+                          <a class="job-header-customer type-body-sm text-link" data-customer-link>(<span data-field="customer.id"></span>) <span data-field="customer.name"></span></a>
+                          <h5 class="ship-job-title">
+                            <span class="job-title-row__number" data-field="job.id"></span>
+                            <span class="job-title-row__name" data-field="job.jobDescription"></span>
+                          </h5>
+                          <div class="job-flags">
+                            <span class="pill pill-warning" data-job-flag="forDistro" hidden>For Distribution</span>
+                            <span class="pill pill-warning" data-job-flag="commercialInvoice" hidden>Commercial Invoice</span>
+                          </div>
+                        </div>
+                        <a class="job-header-link type-body-sm text-link" data-job-link>Go to job <i class="fa-regular fa-arrow-right" aria-hidden="true"></i></a>
+                      </div>
+
+                      <div class="meta-row">
+                        <dl class="meta-list">
+                          <div class="meta-item">
+                            <dt class="meta-item__label">Target Date</dt>
+                            <dd class="meta-item__value" data-field="job.targetDate"></dd>
+                          </div>
+                          <div class="meta-item">
+                            <dt class="meta-item__label">Job Status</dt>
+                            <dd class="meta-item__value" data-field="jobStatus"></dd>
+                          </div>
+                        </dl>
+                        <div class="acct-team push-right">
+                          <div class="avatar-group" data-avatar="sales">
+                            <div class="avatar avatar--sales" title="Sales rep" data-field="customer.salesPerson"></div>
+                            <div class="avatar-label type-body-sm">Sales</div>
+                          </div>
+                          <div class="avatar-group" data-avatar="billing">
+                            <div class="avatar avatar--billing" title="Billing contact" data-field="customer.billingAssociation"></div>
+                            <div class="avatar-label type-body-sm">Billing</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Shipping notes, read-only (same markup as the job page's Shipping widget) -->
+                      <div class="ship-job-notes">
+                        <div class="widget-section-header"><span class="widget-section-label">Shipping Notes</span></div>
+                        <div class="widget-notes" data-list="shippingNotes">
+                          <template>
+                            <div class="widget-note-item">
+                              <span class="widget-note-num" data-field="num"></span>
+                              <p class="widget-note-text" data-field="noteText"></p>
+                            </div>
+                          </template>
+                          <p class="widget-note-text" data-empty>No shipping notes yet</p>
+                        </div>
+                      </div>
+                    </article>
+                  </template>
                 </div>
               </section>
             </div>
             <!-- ══ /Job header ══ -->
 
-            <!-- ══ Ship-to table (same table as the job page's Shipping tab) ══ -->
-            <div class="ship-table-area">
+            <!-- ══ Toolbar: applies to every table below ══ -->
+            <div class="ship-labels-toolbar">
+              <input class="form-input" type="text" placeholder="Search Addresses…" aria-label="Search addresses" data-search-all />
+              <!-- Enabled once every address has its box values -->
+              <button class="btn-secondary" type="button" data-print-all disabled>Print All Labels</button>
+            </div>
+            <!-- ══ /Toolbar ══ -->
+
+            <!-- ══ Job address tables: one per job, addresses only that job ships to ══ -->
+            <div class="ship-job-tables" data-list="jobTables">
+              <template>
+                <section class="ship-table-area" data-job-table>
+                  <div class="search-list ship-address-list">
+                    <div class="search-list-header">
+                      <h6 class="ship-job-title">
+                        <span class="job-title-row__number" data-field="id"></span>
+                        <span class="job-title-row__name" data-field="jobDescription"></span>
+                      </h6>
+                    </div>
+                    <div class="ship-table-wrap">
+                      <table class="ship-table">
+                        <thead>
+                          <tr>
+                            <th class="ship-col-cb"><label class="cb-cell-label"><input type="checkbox" class="row-select" aria-label="Select all" data-check-all /></label></th>
+                            <th class="ship-col-addr">Address</th>
+                            <th class="ship-col-attn">Attn</th>
+                            <th class="ship-col-carrier">Carrier</th>
+                            <th class="ship-col-method">Method</th>
+                            <th class="ship-col-account">Account</th>
+                            <th class="ship-col-notes">Notes</th>
+                            <th class="ship-col-qty">Qty</th>
+                            <th class="ship-col-box">Box Count</th>
+                            <th class="ship-col-box">Count Per Box</th>
+                            <th class="ship-col-box">Final Box Count</th>
+                            <th class="ship-col-print"></th>
+                            <th class="ship-col-actions"></th>
+                          </tr>
+                        </thead>
+                        <tbody data-list="shipTos">
+                          <template>
+                            <tr class="ship-address-row">
+                              <td><label class="cb-cell-label"><input type="checkbox" class="row-select ship-row-check" /></label></td>
+                              <td>
+                                <span class="ship-addr-name" data-field="address.description"></span>
+                                <span class="ship-addr-street" data-field="address.streetAddr"></span>
+                                <span class="ship-addr-street" data-field="cityLine"></span>
+                              </td>
+                              <td class="ship-col-attn" data-field="attention"></td>
+                              <td class="ship-col-carrier" data-field="carrier"></td>
+                              <td class="ship-col-method" data-field="method"></td>
+                              <td class="ship-col-account" data-field="account"></td>
+                              <td class="ship-col-notes" data-field="additionalNotes"></td>
+                              <td class="ship-col-qty" data-field="quantity"></td>
+                              <td class="ship-col-box">
+                                <!-- Core: <plus-minus-number-input> -->
+                                <div class="plus-minus-number-input">
+                                  <div class="this-containing-element">
+                                    <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                    <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Box Count" data-input="totalNumBoxes" /></div>
+                                    <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="ship-col-box">
+                                <!-- Core: <plus-minus-number-input> -->
+                                <div class="plus-minus-number-input">
+                                  <div class="this-containing-element">
+                                    <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                    <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Count Per Box" data-input="totalShipQuantity" /></div>
+                                    <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="ship-col-box">
+                                <!-- Core: <plus-minus-number-input> -->
+                                <div class="plus-minus-number-input">
+                                  <div class="this-containing-element">
+                                    <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                                    <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Final Box Count" data-input="finalBoxQuantity" /></div>
+                                    <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+                                  </div>
+                                </div>
+                                <p class="form-error ship-box-error" data-box-error hidden></p>
+                              </td>
+                              <td class="ship-col-print">
+                                <!-- .is-printed: Printed, Reprint? on hover. .is-updated: changed since it was printed
+                                 (Angular: [class.is-printed], [class.is-updated], @if) -->
+                            <button class="btn-primary print-label-btn" type="button" data-print-label>
+                              <span class="print-label-btn__print">Print Label</span>
+                              <span class="print-label-btn__printed">Printed</span>
+                              <span class="print-label-btn__reprint">Reprint?</span>
+                              <span class="print-label-btn__updated">Print Updated</span>
+                            </button>
+                              </td>
+                              <td class="ship-row-actions">
+                                <div class="ship-row-actions-inner">
+                                  <button class="icon-btn" type="button" title="Edit" aria-label="Edit" data-edit-ship-to><i class="fa-regular fa-pen"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                      <p class="ship-table-empty type-body-sm" data-table-empty hidden></p>
+                    </div>
+                    <div class="ship-table-footer">
+                      <div class="ship-footer-left">
+                        <span class="list-footer-count"><span data-count="shipTos"></span> Addresses</span>
+                        <!-- Shows while rows are selected (Core: *ngIf="checkedShipTos.size > 0") -->
+                        <div class="ship-selection-actions" hidden>
+                          <button class="inline-icon-btn" type="button" title="Edit selected" aria-label="Edit selected" data-bulk-edit><i class="fa-regular fa-pen"></i></button>
+                          <button class="inline-icon-btn" type="button" title="Deselect all" aria-label="Deselect all" data-deselect-all><i class="fa-regular fa-xmark"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </template>
+            </div>
+            <!-- ══ /Job address tables ══ -->
+
+            <!-- ══ Shared addresses table: one row per job at each address ══ -->
+            <section class="ship-table-area" data-shared-table hidden>
               <div class="search-list ship-address-list">
                 <div class="search-list-header">
-                  <!-- Ship-with: one job number (Core: job.shipWithJob) -->
-                  <div class="ship-with-field">
-                    <label class="form-label" for="ship-with-job">Ships with</label>
-                    <input class="form-input" id="ship-with-job" type="text" inputmode="numeric" placeholder="Job number" autocomplete="off" data-ship-with-input />
-                  </div>
-                  <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
-                  <button class="icon-btn" type="button" title="Add shipping address" data-add-ship-to><i class="fa-regular fa-plus"></i></button>
+                  <h6>Shared Addresses</h6>
                 </div>
                 <div class="ship-table-wrap">
                   <table class="ship-table">
                     <thead>
                       <tr>
                         <th class="ship-col-cb"><label class="cb-cell-label"><input type="checkbox" class="row-select" aria-label="Select all" data-check-all /></label></th>
+                        <th class="ship-col-job">Job</th>
                         <th class="ship-col-addr">Address</th>
-                        <th class="ship-col-delivery">Delivery</th>
+                        <th class="ship-col-attn">Attn</th>
+                        <th class="ship-col-carrier">Carrier</th>
+                        <th class="ship-col-method">Method</th>
+                        <th class="ship-col-account">Account</th>
                         <th class="ship-col-notes">Notes</th>
                         <th class="ship-col-qty">Qty</th>
                         <th class="ship-col-box">Box Count</th>
@@ -147,20 +307,18 @@
                       <template>
                         <tr class="ship-address-row">
                           <td><label class="cb-cell-label"><input type="checkbox" class="row-select ship-row-check" /></label></td>
-                          <td>
-                            <span class="ship-addr-attn">ATTN: <span data-field="attention"></span></span>
+                          <td class="ship-col-job"><a class="text-link" data-row-job-link data-field="job.id"></a></td>
+                          <!-- Spans the rows of every job going here (Angular: [attr.rowspan], first row only) -->
+                          <td data-address-cell>
                             <span class="ship-addr-name" data-field="address.description"></span>
                             <span class="ship-addr-street" data-field="address.streetAddr"></span>
                             <span class="ship-addr-street" data-field="cityLine"></span>
                           </td>
-                          <td>
-                            <div class="ship-delivery-stack">
-                              <span class="ship-delivery-method" data-field="carrier"></span>
-                              <span class="ship-delivery-method" data-field="method"></span>
-                            </div>
-                            <span class="ship-delivery-account" data-field="account"></span>
-                          </td>
-                          <td data-field="additionalNotes"></td>
+                          <td class="ship-col-attn" data-field="attention"></td>
+                          <td class="ship-col-carrier" data-field="carrier"></td>
+                          <td class="ship-col-method" data-field="method"></td>
+                          <td class="ship-col-account" data-field="account"></td>
+                          <td class="ship-col-notes" data-field="additionalNotes"></td>
                           <td class="ship-col-qty" data-field="quantity"></td>
                           <td class="ship-col-box">
                             <!-- Core: <plus-minus-number-input> -->
@@ -194,91 +352,60 @@
                             <p class="form-error ship-box-error" data-box-error hidden></p>
                           </td>
                           <td class="ship-col-print">
-                            <button class="btn-primary" type="button" data-print-label>Print Label</button>
+                            <!-- .is-printed: Printed, Reprint? on hover. .is-updated: changed since it was printed
+                                 (Angular: [class.is-printed], [class.is-updated], @if) -->
+                            <button class="btn-primary print-label-btn" type="button" data-print-label>
+                              <span class="print-label-btn__print">Print Label</span>
+                              <span class="print-label-btn__printed">Printed</span>
+                              <span class="print-label-btn__reprint">Reprint?</span>
+                              <span class="print-label-btn__updated">Print Updated</span>
+                            </button>
                           </td>
                           <td class="ship-row-actions">
                             <div class="ship-row-actions-inner">
                               <button class="icon-btn" type="button" title="Edit" aria-label="Edit" data-edit-ship-to><i class="fa-regular fa-pen"></i></button>
-                              <button class="icon-btn" type="button" title="Delete" aria-label="Delete" data-delete-ship-to><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                           </td>
-                        </tr>
-                      </template>
-                      <!-- Second row under an address the ship-with job is also going to -->
-                      <template data-ship-with-row>
-                        <tr class="ship-address-row ship-with-row">
-                          <td></td>
-                          <td>
-                            <span class="ship-addr-attn">Ships with</span>
-                            <span class="ship-addr-name"><a class="text-link" data-ship-with-job data-field="jobId"></a> <span data-field="jobDescription"></span></span>
-                          </td>
-                          <td></td>
-                          <td data-field="additionalNotes"></td>
-                          <td class="ship-col-qty" data-field="quantity"></td>
-                          <td class="ship-col-box">
-                            <!-- Core: <plus-minus-number-input> -->
-                            <div class="plus-minus-number-input">
-                              <div class="this-containing-element">
-                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
-                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Box Count" data-input="totalNumBoxes" /></div>
-                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
-                              </div>
-                            </div>
-                          </td>
-                          <td class="ship-col-box">
-                            <!-- Core: <plus-minus-number-input> -->
-                            <div class="plus-minus-number-input">
-                              <div class="this-containing-element">
-                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
-                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Count Per Box" data-input="totalShipQuantity" /></div>
-                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
-                              </div>
-                            </div>
-                          </td>
-                          <td class="ship-col-box">
-                            <!-- Core: <plus-minus-number-input> -->
-                            <div class="plus-minus-number-input">
-                              <div class="this-containing-element">
-                                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
-                                <div class="this-input-wrap"><input class="this-input-elem" inputmode="numeric" aria-label="Final Box Count" data-input="finalBoxQuantity" /></div>
-                                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
-                              </div>
-                            </div>
-                            <p class="form-error ship-box-error" data-box-error hidden></p>
-                          </td>
-                          <td class="ship-col-print">
-                            <button class="btn-primary" type="button" data-print-label>Print Label</button>
-                          </td>
-                          <td></td>
                         </tr>
                       </template>
                     </tbody>
                   </table>
+                  <p class="ship-table-empty type-body-sm" data-table-empty hidden></p>
                 </div>
                 <div class="ship-table-footer">
                   <div class="ship-footer-left">
-                    <span class="list-footer-count"><span data-count="shipTos"></span> Addresses</span>
+                    <span class="list-footer-count"><span data-count="shipTos"></span> Rows</span>
                     <!-- Shows while rows are selected (Core: *ngIf="checkedShipTos.size > 0") -->
                     <div class="ship-selection-actions" hidden>
                       <button class="inline-icon-btn" type="button" title="Edit selected" aria-label="Edit selected" data-bulk-edit><i class="fa-regular fa-pen"></i></button>
-                      <button class="inline-icon-btn" type="button" title="Delete selected" aria-label="Delete selected" data-bulk-delete><i class="fa-regular fa-trash-can"></i></button>
                       <button class="inline-icon-btn" type="button" title="Deselect all" aria-label="Deselect all" data-deselect-all><i class="fa-regular fa-xmark"></i></button>
-                    </div>
-                  </div>
-                  <div class="ship-footer-right">
-                    <div class="action-container">
-                      <button title="Export Address List" class="export btn-ghost" type="button" data-export><i class="fa-solid fa-arrow-down-from-bracket"></i></button>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-            <!-- ══ /Ship-to table ══ -->
+            </section>
+            <!-- ══ /Shared addresses table ══ -->
 
           </div>
           <!-- ══ /JobShippingLabelsPage ══ -->
 
-          <!-- ShipToAsides: edit, bulk edit, delete (shared/components/ship-to-table) -->
+          <!-- ══ RemoveShipWithModal (Core: <confirmation-modal-btn-icon>) ══ -->
+          <div class="modal-overlay" id="modal-removeShipWith" onclick="handleOverlayClick(event, 'removeShipWith')">
+            <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="remove-ship-with-title">
+              <div class="modal-header">
+                <span class="modal-title" id="remove-ship-with-title">Remove Ship With</span>
+                <button class="icon-btn" type="button" aria-label="Close" onclick="closeModal('removeShipWith')"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="modal-body"><p class="modal-message"><span data-field="a"></span> and <span data-field="b"></span> will no longer ship together. Each job keeps its own addresses.</p></div>
+              <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal('removeShipWith')">Cancel</button>
+                <button type="button" class="btn-primary btn-danger" data-confirm-remove-ship-with>Remove</button>
+              </div>
+            </div>
+          </div>
+          <!-- ══ /RemoveShipWithModal ══ -->
+
+          <!-- ShipToAsides: edit and bulk edit, delivery details only (shared/components/ship-to-table) -->
           <div data-include="../../../shared/components/ship-to-table/ship-to-asides.html"></div>
         </div>
       </main>
@@ -313,11 +440,25 @@
 
 <!-- ============================================================
      Implementation notes
-     - JobHeader    → .job-header-card / job-general-data-management.component.css
-     - ShipToTable  → .ship-table-area / shipping-distribution-management.component.css
-                      + box and print columns / job-shipping-labels-page.component.css
-     - ShipToAsides → shared/components/ship-to-table (shared with the job page)
-     Simulated in JS: saving, box math, printing, the shipping status.
-     Box math and the In Progress move become component methods in Angular.
+     - JobHeader      → .job-header-card / job-general-data-management.component.css
+                        + one .ship-job per job / job-shipping-labels-page.component.css
+                        Shipping notes: .ship-job-notes + global .widget-note-* classes
+     - ShipWith       → .ship-with-field (ship-to-table.css), .ship-with, #modal-removeShipWith
+     - PrintLabelButton → .print-label-btn / job-shipping-labels-page.component.css
+     - MarkShipped    → .btn-primary, or .btn-split for two jobs
+                        / shared/components/multi-option-button (Core: <multi-option-button>)
+     - LabelsToolbar  → .ship-labels-toolbar / job-shipping-labels-page.component.css
+     - JobAddressTable (one per job) → [data-job-table]
+     - SharedAddressTable            → [data-shared-table]
+                        Both: .ship-table-area / shipping-distribution-management.component.css
+                        + box, print, job and delivery columns / job-shipping-labels-page.component.css
+     - ShipToAsides   → shared/components/ship-to-table (shared with the job page)
+                        Addresses are added, changed and deleted on the job page;
+                        here only the delivery details can be edited.
+     Simulated in JS: saving, box math, printing, the job status (the
+     name of its shipping board lane; Mark as Shipped moves it to Shipped), and
+     sorting addresses into the three tables (ShipWith.place compares street,
+     suite and zip, because two customers have separate address records).
+     Box math and Mark as Shipped become component methods in Angular.
      ============================================================ -->
 </html>

@@ -58,7 +58,7 @@ MockData.ready.then(db => {
     return {
       details,
       shippedQty,
-      status: j.statusDescription,
+      status: ShippingStatus.jobStatus(db, j),
       lastScanDate: last ? isoDate(last.at) : null,
       lastModified: isoDate(j.lastModifiedOn),
       createdOn: isoDate(j.createdOn),

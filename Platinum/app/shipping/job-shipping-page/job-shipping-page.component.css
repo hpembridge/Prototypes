@@ -32,7 +32,7 @@
     cursor: default;
 }
 
-/* Four fixed columns share the width (the Location Board's are fixed-width) */
+/* Three fixed columns share the width (the Location Board's are fixed-width) */
 .shipping-board-page .loc-column {
     flex: 1 0 220px;
     width: auto;

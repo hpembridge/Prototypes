@@ -32,6 +32,7 @@ MockData.ready.then(db => {
   document.title = `${job.id} ${job.jobDescription} — Platinum`;
   Proto.fill(document.body, {
     job, customer,
+    jobStatus: ShippingStatus.jobStatus(db, job),   // the shipping lane's name while it is on that board
     jobType: db.find('job-types', job.jobTypeId),
     productionType: db.find('production-types', job.productionTypeId),
     proofingContactsEmailStr: proofing.map(c => c.contactMethodVal).join('; '),

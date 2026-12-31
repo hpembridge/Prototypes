@@ -17,10 +17,10 @@ id,jobDescription,customerId,createdOn,productionTypeId,jobTypeId,statusId,statu
 118336,Catering Menu — Corporate Package,12210,2026-10-16,4,5,18,Proof Out,PO-40225,Menus Q4,false,,10/27/26,Healey P,,M2215,O9115,,,,2,,,false,11/16/2026
 118333,Poolside Menu — Laminated,11810,2026-10-17,1,1,18,Proof Out,,,false,,10/20/26,Colin D,,,,,tr60016,,2,,,false,11/13/2026
 118329,VIP Menu — Gold Foil Cover,11810,2026-10-18,2,2,320,Open,,,false,,10/21/26,Megan D,112129,,,,,,204,,,false,11/12/2026
-118326,Two Panel Aluminum Cover — 4 Views,11320,2026-10-19,6,1,911,Open,PO-40228,Menus Q4,false,,10/22/26,Kendra T,,,,,,,31,7,,true,
+118326,Two Panel Aluminum Cover — 4 Views,11320,2026-10-19,6,1,911,Open,PO-40228,Menus Q4,false,,10/22/26,Kendra T,,,,,,,31,7,118315,true,11/6/2026
 118322,Accessible PDF — Full Menu Set,12210,2026-10-20,4,3,911,Open,,,false,,10/23/26,Healey P,112122,,,,,,31,7,,false,11/11/2026
 118319,Wooden Menu Board — Lobby Display,10990,2026-10-01,5,4,915,Open,,,false,,10/24/26,Colin D,,M2220,O9120,,tr60020,,35,7,,false,11/10/2026
-118315,Menu Cover — Stitched Leather Proto,10871,2026-10-02,2,1,912,Open,PO-40231,Menus Q4,true,,10/25/26,Megan D,,,,,,,32,,,false,11/4/2026
+118315,Menu Cover — Stitched Leather Proto,10871,2026-10-02,2,1,912,Open,PO-40231,Menus Q4,true,,10/25/26,Megan D,,,,,,,32,,118326,false,11/4/2026
 118312,Wine List Holder — Wood Proto,11810,2026-10-03,5,2,313,Open,,,false,,10/26/26,Kendra T,112112,,,,,,185,,,false,11/9/2026
 118308,Menu Binder — Refill Pages,11502,2026-10-04,2,5,901,Open,,,false,,10/27/26,Healey P,,,,,,,1,,,false,11/6/2026
 118305,Seasonal Cover Wrap,12044,2026-10-05,2,1,901,Open,PO-40234,Menus Q4,false,,10/20/26,Colin D,,,,,tr60024,,1,,,false,11/5/2026

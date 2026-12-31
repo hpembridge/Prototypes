@@ -15,11 +15,12 @@
     </div>
     <div class="aside-body">
       <div class="form-stack">
-        <div class="form-group">
+        <!-- Customer and address: hidden on the shipping labels page -->
+        <div class="form-group" data-address-field>
           <label class="form-label" for="st-customer">Customer</label>
           <select class="form-select" id="st-customer"></select>
         </div>
-        <div class="form-group">
+        <div class="form-group" data-address-field>
           <label class="form-label" for="st-address">Address Description</label>
           <select class="form-select" id="st-address"></select>
         </div>
@@ -31,6 +32,29 @@
               <span data-step="down"><i class="fa-solid fa-minus"></i></span>
               <div class="this-input-wrap"><input class="this-input-elem" id="st-quantity" inputmode="numeric" /></div>
               <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+            </div>
+          </div>
+        </div>
+        <!-- Shipping labels page only (new; not in Core) -->
+        <div class="form-row form-row-2" data-box-fields hidden>
+          <div class="form-group">
+            <label class="form-label" for="st-boxes">Box Count</label>
+            <div class="plus-minus-number-input">
+              <div class="this-containing-element">
+                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                <div class="this-input-wrap"><input class="this-input-elem" id="st-boxes" inputmode="numeric" /></div>
+                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="st-per-box">Count Per Box</label>
+            <div class="plus-minus-number-input">
+              <div class="this-containing-element">
+                <span data-step="down"><i class="fa-solid fa-minus"></i></span>
+                <div class="this-input-wrap"><input class="this-input-elem" id="st-per-box" inputmode="numeric" /></div>
+                <span data-step="up"><i class="fa-solid fa-plus"></i></span>
+              </div>
             </div>
           </div>
         </div>
@@ -74,7 +98,7 @@
 <div class="aside-overlay" id="modal-bulkEditShipTos" onclick="handleOverlayClick(event, 'bulkEditShipTos')">
   <div class="aside-panel">
     <div class="aside-header">
-      <div class="aside-header-content"><span class="modal-title">Edit Shipping Addresses</span></div>
+      <div class="aside-header-content"><span class="modal-title" data-bulk-title>Edit Shipping Addresses</span></div>
       <button type="button" class="aside-close" onclick="closeModal('bulkEditShipTos')" aria-label="Close"><i class="fas fa-times"></i></button>
     </div>
     <div class="aside-body">
@@ -91,7 +115,7 @@
           </div>
         </div>
         <!-- Shipping labels page only (new; not in Core) -->
-        <div class="form-row form-row-2" data-bulk-boxes hidden>
+        <div class="form-row form-row-2" data-box-fields hidden>
           <div class="form-group">
             <label class="form-label" for="sb-boxes">Box Count</label>
             <div class="plus-minus-number-input">
