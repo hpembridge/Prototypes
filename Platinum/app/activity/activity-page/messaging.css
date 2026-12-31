@@ -26,13 +26,14 @@
      .filter-pill   same compact pill toggle as .notif-filter in
                     the notifications prototype, renamed to share
      .record-link   one inline style for any record reference
-                    (job, outlet, property, organization, DM)
+                    (job, outlet, property, organization)
      .avatar--md    32px avatar (same as notifications)
      --msg-mention  red "you were mentioned" dot → --color-red-300
                     (no notification token exists; the only red
                     is the error colour — needs its own token)
      --msg-activity grey "new messages" dot → --border-default
-     .avatar--sm    24px avatar with presence dot
+     .avatar--sm    24px avatar
+     --thread-column  800px conversation width (no container token)
      .menu          <details>-based dropdown (no shared menu yet)
    ============================================================ */
 *,
@@ -178,6 +179,7 @@ a.record-link:hover {
 
 .mention--me {
   padding: 0 var(--scale-50);
+  margin-inline: calc(var(--scale-50) * -1);
   border-radius: var(--border-radius-sm);
   background: var(--accent-bg);
   color: var(--accent-strong);
@@ -334,7 +336,7 @@ a.record-link--tag:hover {
   outline-offset: -1px;
 }
 
-/* ── Section (Chats / Mentioned elsewhere) ───────────────── */
+/* ── Section (Mentioned elsewhere) ───────────────────────── */
 .msg-section {
   padding-top: var(--scale-200);
 }
@@ -365,6 +367,7 @@ a.record-link--tag:hover {
   content: "";
   width: var(--scale-200);
   height: var(--scale-200);
+  margin: 0 var(--scale-100);
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(-45deg);
@@ -392,23 +395,14 @@ a.record-link--tag:hover {
   list-style: none;
 }
 
-/* Chats beyond the 5 most recent */
-.msg-list__more {
-  display: none;
-}
-
-.msg-list[data-expanded="true"] .msg-list__more {
-  display: block;
-}
-
-/* ── Message row (chat, job, or customer) ────────────────── */
+/* ── Message row (job or customer) ───────────────────────── */
 .msg-row {
   display: flex;
   align-items: center;
-  gap: var(--scale-300);
+  gap: var(--scale-200);
   width: 100%;
   min-height: var(--scale-900);
-  padding: var(--scale-100) var(--scale-400) var(--scale-100) var(--scale-800);
+  padding: var(--scale-100) var(--scale-400) var(--scale-100) var(--scale-1000);
   border: none;
   background: none;
   font-family: var(--font-family-primary);
@@ -485,31 +479,12 @@ a.record-link--tag:hover {
 .msg-dot--mention  { background: var(--msg-mention); }
 .msg-dot--activity { background: var(--msg-activity); }
 
-/* ── Small avatar with presence ──────────────────────────── */
+/* ── Small avatar ───────────────────────────────────────── */
 .avatar--sm {
   position: relative;
   width: var(--scale-600);
   height: var(--scale-600);
   font-size: var(--fontsize-body-sm);
-}
-
-.avatar--group i {
-  font-size: var(--fontsize-body-sm);
-}
-
-.presence {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: var(--scale-200);
-  height: var(--scale-200);
-  border: 1.5px solid var(--bg-muted);
-  border-radius: var(--border-radius-full);
-  background: var(--border-subtle);
-}
-
-.presence--online {
-  background: var(--status-success-border);
 }
 
 /* ── Board section ───────────────────────────────────────── */
@@ -536,7 +511,7 @@ a.record-link--tag:hover {
 
 .customer-group__toggle {
   position: absolute;
-  left: var(--scale-200);
+  left: var(--scale-300);
   top: 50%;
   transform: translateY(-50%);
   z-index: 1;
@@ -566,6 +541,11 @@ a.record-link--tag:hover {
   display: none;
 }
 
+/* Jobs sit one level in: their icon starts under the customer's name */
+.msg-list--jobs .msg-row {
+  padding-left: calc(var(--scale-1000) + var(--scale-800));
+}
+
 .msg-row--customer .msg-row__name {
   font-weight: var(--font-weight-semibold);
 }
@@ -578,8 +558,7 @@ a.record-link--tag:hover {
 .msg-sections[data-filter="unread"]   .msg-section:not(:has(.msg-dot)),
 .msg-sections[data-filter="mentions"] .msg-section:not(:has(.msg-dot--mention)),
 .msg-sections[data-filter="unread"]   .board-section:not(:has(.msg-dot)),
-.msg-sections[data-filter="mentions"] .board-section:not(:has(.msg-dot--mention)),
-.msg-sections[data-filter] [data-see-all-chats] {
+.msg-sections[data-filter="mentions"] .board-section:not(:has(.msg-dot--mention)) {
   display: none;
 }
 
@@ -594,11 +573,6 @@ a.record-link--tag:hover {
   display: block;
 }
 
-/* Filters show every match, including chats past the first 5 */
-.msg-sections[data-filter="unread"]   .msg-list__more:has(.msg-dot),
-.msg-sections[data-filter="mentions"] .msg-list__more:has(.msg-dot--mention) {
-  display: block;
-}
 
 .msg-empty {
   display: none;
@@ -624,7 +598,7 @@ a.record-link--tag:hover {
   padding-left: var(--scale-400);
 }
 
-.msg-search-results .msg-section__label:has(+ .msg-list:not(:has(li:not([hidden])))) {
+.msg-search-results .msg-section__label:not(:has(+ .msg-list li:not([hidden]))) {
   display: none;
 }
 
@@ -717,11 +691,9 @@ a.record-link--tag:hover {
   display: flex;
   align-items: center;
   gap: var(--scale-300);
-  margin-top: var(--scale-300);
   padding: var(--scale-200) var(--scale-300);
   border: 1px solid var(--border-default);
   border-radius: var(--border-radius-md);
-  max-width: 72ch;
 }
 
 .new-message__label {
@@ -744,69 +716,67 @@ a.record-link--tag:hover {
 }
 
 .new-message__help {
+  margin-top: var(--scale-100);
+  line-height: var(--line-height-body-sm);
   font-size: var(--fontsize-body-sm);
   color: var(--text-tertiary);
 }
 
 /* ============================================================
-   THREAD PANE (job thread, DM, roll-up all share this shell)
+   THREAD PANE (job and customer threads share this shell)
+
+   The header is a bar across the pane. Timeline and composer
+   share one centred column:
+     --thread-inset   space either side of that column
+     --thread-gutter  avatar + gap; all text starts after it
    ============================================================ */
 .thread-pane {
+  --thread-column: 800px;   /* flagged: raw value, no container token */
+  --thread-inset: max(var(--scale-600), (100% - var(--thread-column)) / 2);
+  --thread-gutter: calc(var(--scale-800) + var(--scale-300));
+
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
   background: var(--bg-surface);
 }
 
-/* ── Thread header: crumbs / title + actions / backlinks ── */
+/* ── Thread header: title + pill, one line of context, action ── */
 .thread-header {
   display: flex;
-  flex-direction: column;
-  gap: var(--scale-100);
-  padding: var(--scale-400) var(--scale-600) var(--scale-300);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-400);
+  padding: var(--scale-400) var(--scale-600);
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.thread-header__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--scale-200) var(--scale-400);
+.thread-header__main {
+  min-width: 0;
 }
 
 .thread-header__title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--scale-300);
-  min-width: 0;
-}
-
-.thread-header__meta {
-  font-size: var(--fontsize-body-sm);
-  color: var(--text-tertiary);
+  gap: var(--scale-100) var(--scale-300);
 }
 
 .thread-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--scale-100);
+  flex: none;
 }
 
 .thread-header__actions a {
   text-decoration: none;
 }
 
-.thread-header__actions .btn-ghost {
-  color: var(--text-secondary);
-}
-
-/* ── Record breadcrumb ───────────────────────────────────── */
+/* Context line: where the record sits */
 .record-crumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--scale-100);
+  gap: 0 var(--scale-100);
+  margin-top: var(--scale-100);
   font-size: var(--fontsize-body-sm);
   line-height: var(--line-height-body-sm);
   color: var(--text-tertiary);
@@ -817,48 +787,41 @@ a.record-link--tag:hover {
   border: none;
   background: none;
   font: inherit;
-  color: var(--text-interactive);
+  color: inherit;
   cursor: pointer;
 }
 
 .record-crumbs__item:hover {
+  color: var(--text-interactive);
   text-decoration: underline;
 }
 
-.record-crumbs__current {
-  color: var(--text-secondary);
+.record-crumbs__item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
-/* ── Backlinks ───────────────────────────────────────────── */
-.thread-backlinks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--scale-100) var(--scale-300);
-  font-size: var(--fontsize-body-sm);
-  line-height: var(--line-height-body-sm);
-  color: var(--text-tertiary);
-}
-
-/* ── Timeline: flat rows, capped line length ─────────────── */
+/* ── Timeline ────────────────────────────────────────────── */
 .thread-timeline {
   overflow-y: auto;
-  padding: var(--scale-200) var(--scale-600) var(--scale-600);
+  padding: var(--scale-400) var(--thread-inset) var(--scale-1600);
   display: flex;
   flex-direction: column;
-  gap: var(--scale-100);
 }
 
-.thread-header > *,
-.thread-timeline > *,
-.composer > * {
-  width: 100%;
-  max-width: 72ch;
-  margin-inline: auto;
+/* Short threads sit against the composer, newest message last */
+.thread-timeline::before {
+  content: "";
+  margin-top: auto;
 }
 
-.day-divider,
-.new-divider {
+/* New message: the To field sits at the top instead */
+.thread-timeline:has(> .new-message)::before {
+  display: none;
+}
+
+/* Day divider: centred in a thread, left-aligned in Recently Visited */
+.day-divider {
   display: flex;
   align-items: center;
   gap: var(--scale-300);
@@ -870,29 +833,37 @@ a.record-link--tag:hover {
 }
 
 .day-divider::after,
-.new-divider::after {
+.thread-timeline .day-divider::before {
   content: "";
   flex: 1;
   height: 1px;
   background: var(--border-tertiary);
 }
 
-.new-divider {
-  margin: var(--scale-200) 0;
+/* First unread: the same line, tinted, with "New" at its right end */
+.day-divider--new {
+  position: relative;
   color: var(--text-interactive);
 }
 
-.new-divider::after {
+.day-divider--new::after,
+.thread-timeline .day-divider--new::before {
   background: var(--interactive-default);
+}
+
+.day-divider__new {
+  position: absolute;
+  right: 0;
+  padding-left: var(--scale-200);
+  background: var(--bg-surface);
 }
 
 /* ── Message (flat row) ──────────────────────────────────── */
 .message {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--scale-300);
+  grid-template-columns: var(--thread-gutter) minmax(0, 1fr);
   padding: var(--scale-200);
-  margin: 0 calc(var(--scale-200) * -1);
+  margin: 0 calc(var(--scale-200) * -1);   /* hover fill bleeds; content stays on the column */
   border-radius: var(--border-radius-md);
 }
 
@@ -900,10 +871,35 @@ a.record-link--tag:hover {
   background: var(--bg-muted);
 }
 
+/* Same author within 5 minutes: text only, time on hover in the gutter */
+.message:has(+ .message--continued) {
+  padding-bottom: var(--scale-50);
+}
+
+.message--continued {
+  padding-block: var(--scale-50);
+}
+
+.message--continued > .message__time {
+  align-self: start;
+  line-height: var(--line-height-body-md);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.message--continued:hover > .message__time {
+  opacity: 1;
+}
+
 /* Mentions you: soft gold wash, no extra border */
 .message--mentions-me,
 .message--mentions-me:hover {
   background: var(--accent-bg);
+}
+
+.message--continued.message--mentions-me {
+  margin-top: var(--scale-100);
+  padding-block: var(--scale-100);
 }
 
 .message__header {
@@ -919,71 +915,26 @@ a.record-link--tag:hover {
   font-weight: var(--font-weight-semibold);
 }
 
-.message__in,
-.message__time,
-.message__moved-note {
+.message__time {
   font-size: var(--fontsize-body-sm);
   line-height: var(--line-height-body-sm);
   color: var(--text-tertiary);
 }
 
 .message__body {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
   font-size: var(--fontsize-body-md);
   line-height: var(--line-height-body-md);
   font-weight: var(--font-weight-book);
 }
 
-/* ── Move suggestion (DM → job thread) ───────────────────── */
-.move-suggestion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--scale-200) var(--scale-300);
-  margin-top: var(--scale-200);
-  padding: var(--scale-200) var(--scale-300);
-  border: 1px solid var(--status-info-border);
-  border-radius: var(--border-radius-md);
-  background: var(--status-info-bg);
-  font-size: var(--fontsize-body-sm);
-  line-height: var(--line-height-body-sm);
-  color: var(--text-secondary);
-}
-
-.move-suggestion__text {
-  flex: 1;
-  min-width: 200px;
-}
-
-.move-suggestion__actions {
-  display: flex;
-  gap: var(--scale-200);
-}
-
-.message__moved-stub {
-  display: none;
-  align-items: baseline;
-  gap: var(--scale-200);
-  font-size: var(--fontsize-body-sm);
-  color: var(--text-tertiary);
-}
-
-.message.is-moved .message__body,
-.message.is-moved .move-suggestion,
-.message.is-move-dismissed .move-suggestion {
-  display: none;
-}
-
-.message.is-moved .message__moved-stub {
-  display: flex;
-}
-
 /* ── Event row (system activity) ─────────────────────────── */
-/* Indented to the message text column (avatar 32px + 12px gap) */
+/* Icon centred in the avatar gutter, text on the message text line */
 .event {
   display: flex;
   align-items: baseline;
-  gap: var(--scale-200);
-  padding: var(--scale-100) 0 var(--scale-100) calc(var(--scale-800) + var(--scale-300));
+  padding: var(--scale-100) 0;
   font-size: var(--fontsize-body-sm);
   line-height: var(--line-height-body-sm);
   color: var(--text-tertiary);
@@ -991,10 +942,9 @@ a.record-link--tag:hover {
 
 .event__icon {
   flex: none;
-}
-
-.event__text {
-  flex: 1;
+  width: var(--scale-800);
+  margin-right: var(--scale-300);
+  text-align: center;
 }
 
 .event__text strong {
@@ -1003,6 +953,7 @@ a.record-link--tag:hover {
 }
 
 .event__time {
+  margin-left: var(--scale-200);
   white-space: nowrap;
 }
 
@@ -1011,28 +962,22 @@ a.record-link--tag:hover {
    ============================================================ */
 .composer {
   position: relative;
-  padding: var(--scale-300) var(--scale-600) var(--scale-400);
-  border-top: 1px solid var(--border-subtle);
-}
-
-
-.composer__label {
-  display: block;
-  margin-bottom: var(--scale-100);
-  font-size: var(--fontsize-body-sm);
-  line-height: var(--line-height-body-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
+  padding: 0 var(--thread-inset) var(--scale-600);
 }
 
 .composer__box {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--scale-200);
-  padding: var(--scale-200);
+  padding: var(--scale-200) var(--scale-200) var(--scale-200) var(--scale-300);
   border: 1px solid var(--border-default);
   border-radius: var(--border-radius-md);
   background: var(--bg-surface);
+}
+
+.composer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-300);
+  margin-top: var(--scale-200);
 }
 
 .composer__box:focus-within {
@@ -1041,7 +986,11 @@ a.record-link--tag:hover {
 }
 
 .composer__input {
-  flex: 1;
+  display: block;
+  width: 100%;
+  max-height: 40vh;
+  padding: var(--scale-100) 0;
+  field-sizing: content;   /* grows with the message */
   resize: none;
   border: none;
   outline: none;
@@ -1052,8 +1001,11 @@ a.record-link--tag:hover {
   color: var(--text-primary);
 }
 
+.composer__input::placeholder {
+  color: var(--text-tertiary);
+}
+
 .composer__hint {
-  margin-top: var(--scale-100);
   font-size: var(--fontsize-body-sm);
   line-height: var(--line-height-body-sm);
   color: var(--text-tertiary);
@@ -1061,8 +1013,8 @@ a.record-link--tag:hover {
 
 .mention-menu {
   position: absolute;
-  left: var(--scale-600);
-  bottom: calc(100% - var(--scale-200));
+  left: var(--thread-inset);
+  bottom: calc(100% + var(--scale-100));
   z-index: 10;
   width: 320px;
   padding: var(--scale-200) 0;
@@ -1153,7 +1105,7 @@ a.sb-bell {
 /* ============================================================
    CONTEXT PANEL — right column of a thread pane.
    Each pane aggregates one level down: group → customers,
-   customer → jobs, job → events; DM → shared work.
+   customer → jobs, job → events.
    Meta text uses --fontsize-body-sm (12px floor, see README).
    ============================================================ */
 .thread-pane:has(> .ctx) {
@@ -1168,9 +1120,18 @@ a.sb-bell {
   min-height: 0;
   overflow-y: auto;
   border-left: 1px solid var(--border-subtle);
+  background: var(--bg-muted);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
   font-variant-numeric: tabular-nums;
 }
 .ctx[hidden] { display: none; }
+
+/* Laptop widths: narrow both side columns so the conversation keeps its room */
+@media (max-width: 1679px) {
+  .inbox-layout { --inbox-column-width: 360px; }
+  .thread-pane:has(> .ctx) { --ctx-width: 340px; }
+}
 
 /* Too narrow for three columns: drop the panel (ponytail: a toggle button if it's missed) */
 @media (max-width: 1439px) {
@@ -1183,8 +1144,8 @@ a.sb-bell {
   border-bottom: 1px solid var(--border-tertiary);
 }
 .ctx-sec:last-child { border-bottom: none; }
+.ctx .widget-section-label { font-size: var(--fontsize-body-sm); }
 .ctx-hint { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
-.ctx-person { margin: 0; display: flex; align-items: center; gap: var(--scale-200); font-size: var(--fontsize-body-sm); color: var(--text-secondary); }
 
 .ctx-link {
   align-self: flex-start;
@@ -1195,11 +1156,10 @@ a.sb-bell {
 }
 .ctx-link:hover { text-decoration: underline; }
 
-/* Rows: icon / name + meta / time-or-pill */
-.ctx-rows { display: flex; flex-direction: column; }
+/* Rows inside an Active work stage: name + meta / time */
 .ctx-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--scale-300);
   margin: 0 calc(-1 * var(--scale-200));
@@ -1208,15 +1168,15 @@ a.sb-bell {
   color: inherit;
   text-decoration: none;
 }
-.ctx-row:hover { background: var(--bg-muted); }
-.ctx-row > i { width: var(--scale-400); color: var(--text-tertiary); text-align: center; }
+.ctx-row:hover { background: var(--bg-hover); }
 .ctx-row__main { display: flex; flex-direction: column; min-width: 0; }
 .ctx-row__name, .ctx-row__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-row__name { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
 .ctx-row__meta, .ctx-row__time { margin: 0; font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
 .ctx-row__time { white-space: nowrap; }
 
-/* Active work: five-stage bar, expandable stages */
+/* Active work + Completed work: stage bar, expandable stages */
+.ctx-card.ctx-card--work { display: flex; flex-direction: column; gap: var(--scale-200); }
 .ctx-stack { display: flex; gap: 2px; height: var(--scale-200); border-radius: var(--border-radius-full); overflow: hidden; }
 .ctx-sw { width: var(--scale-200); height: var(--scale-200); border-radius: 2px; }
 .ctx-c-pre    { background: var(--datacolor-grape-02); }
@@ -1243,7 +1203,7 @@ a.sb-bell {
   text-align: left;
   cursor: pointer;
 }
-.ctx-stage:hover { background: var(--bg-muted); }
+.ctx-stage:hover { background: var(--bg-hover); }
 .ctx-stage > i { color: var(--text-tertiary); transition: rotate .15s; }
 .ctx-stage[aria-expanded="true"] > i { rotate: 90deg; }
 .ctx-stage__count { min-width: 2ch; text-align: right; font-weight: var(--font-weight-semibold); }
@@ -1255,15 +1215,30 @@ a.sb-bell {
   border-left: 1px solid var(--border-tertiary);
 }
 .ctx-stage__items[hidden] { display: none; }
-.ctx-stage__items .ctx-row { grid-template-columns: minmax(0, 1fr) auto; }
 
 @media (prefers-reduced-motion: reduce) { .ctx-stage > i { transition: none; } }
 
-/* Facts (job) */
-.ctx-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--scale-200) var(--scale-400); font-size: var(--fontsize-body-sm); }
-.ctx-facts dt { color: var(--text-tertiary); }
-.ctx-facts dd { margin: 0; text-align: right; font-weight: var(--font-weight-medium); color: var(--text-primary); }
-.ctx-facts dd span { display: block; font-weight: var(--font-weight-book); color: var(--text-tertiary); }
+/* Card: shared by every panel list and the People tiles */
+.ctx-card,
+.ctx-team__card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+}
+
+/* Icon or file badge (+ pill, time or size), title, meta */
+.ctx-cards { display: flex; flex-direction: column; gap: var(--scale-300); margin: 0; padding: 0; list-style: none; }
+.ctx-card { display: block; padding: var(--scale-300); color: inherit; text-decoration: none; }
+a.ctx-card:hover { background: var(--bg-hover); }
+a.ctx-card:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.ctx-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--scale-200); min-height: var(--scale-600); margin-bottom: var(--scale-100); }
+.ctx-card__top > i { font-size: var(--fontsize-body-md); color: var(--text-tertiary); }
+/* No icon: the title takes the top line, beside the time or status dot */
+.ctx-card__top:has(> .ctx-card__title) { align-items: baseline; min-height: 0; margin-bottom: 0; }
+.ctx-card__top > .status-dot { flex: none; align-self: center; }
+.ctx-card__aside { flex: none; font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.ctx-card__title { overflow-wrap: anywhere; }
+.ctx-card__meta { font-size: var(--fontsize-body-sm); line-height: var(--line-height-body-sm); color: var(--text-tertiary); }
 
 /* People: account team tiles + one "in this chat" row */
 .ctx-team { display: grid; grid-template-columns: 1fr 1fr; gap: var(--scale-200); }
@@ -1273,21 +1248,23 @@ a.sb-bell {
   gap: var(--scale-200);
   min-width: 0;
   padding: var(--scale-200);
-  border: 1px solid var(--border-tertiary);
-  border-radius: var(--border-radius-md);
   color: inherit;
   text-decoration: none;
 }
-.ctx-team__card:hover { border-color: var(--border-subtle); background: var(--bg-muted); }
+.ctx-team__card:hover { background: var(--bg-hover); }
 .ctx-team__text { display: flex; flex-direction: column; min-width: 0; }
 .ctx-team__role { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
-.ctx-team__name { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-team__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* People names and card titles share one style */
+.ctx-team__name,
+.ctx-card__title { font-size: var(--fontsize-body-sm); line-height: var(--line-height-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
 
 .ctx-in-chat { display: flex; align-items: center; justify-content: space-between; gap: var(--scale-300); }
 .ctx-in-chat__text { display: flex; flex-direction: column; min-width: 0; }
 .ctx-in-chat__label { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
 .ctx-facepile { display: flex; align-items: center; flex: none; }
-.ctx-facepile .avatar { margin-left: calc(-1 * var(--scale-100)); box-shadow: 0 0 0 2px var(--bg-surface); }
+.ctx-facepile .avatar { margin-left: calc(-1 * var(--scale-100)); box-shadow: 0 0 0 2px var(--bg-muted); }
 .ctx-facepile .avatar:first-child { margin-left: 0; }
 .ctx-facepile__more { margin-left: var(--scale-200); font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
 
@@ -1320,6 +1297,7 @@ a.sb-bell {
   margin: 0 auto;
   padding: var(--scale-800) var(--scale-600);
 }
+.recent .pt-entity-search-host { margin-bottom: var(--scale-600); }
 .recent__head {
   display: flex;
   flex-wrap: wrap;
@@ -1352,12 +1330,11 @@ a.sb-bell {
   height: var(--scale-900);
   border: 1px solid var(--border-subtle);
   border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
 }
-.recent-row__icon--job      { color: var(--text-interactive); background: var(--interactive-bg-subtle); }
-.recent-row__icon--customer { color: var(--accent-strong); background: var(--accent-bg); }
-.recent-row__icon--chat     { color: var(--status-success-text); background: var(--status-success-bg); }
 .recent-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.recent-row__title { font-size: var(--fontsize-body-md); font-weight: var(--font-weight-semibold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.recent-row__meta, .recent-row__time { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.recent-row__title { font-size: var(--fontsize-body-md); line-height: var(--line-height-body-md); font-weight: var(--font-weight-semibold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-row__meta, .recent-row__time { font-size: var(--fontsize-body-sm); line-height: var(--line-height-body-sm); color: var(--text-tertiary); }
 .recent-row__time { flex: none; white-space: nowrap; }
 .recent-list li[hidden], .recent .day-divider[hidden] { display: none; }

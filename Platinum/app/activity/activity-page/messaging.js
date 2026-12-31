@@ -14,9 +14,16 @@ const bellBadge   = document.querySelector('.sb-bell__badge');
 /* ── Show one pane (Angular: router outlet / selected thread) ── */
 function openPane(paneId, row = null) {
   panes.forEach(pane => { pane.hidden = pane.id !== paneId; });
+  scrollToLatest(document.getElementById(paneId));
   column.querySelectorAll('.msg-row').forEach(r => {
     r.setAttribute('aria-current', r === row ? 'true' : 'false');
   });
+}
+
+/* Threads open at the newest message */
+function scrollToLatest(pane) {
+  const timeline = pane.querySelector('.thread-timeline');
+  if (timeline) timeline.scrollTop = timeline.scrollHeight;
 }
 
 /* Opening a chat reads it: its dot goes away.
@@ -83,16 +90,6 @@ search.addEventListener('input', () => {
   results.querySelectorAll('li').forEach(li => {
     li.hidden = !li.querySelector('.msg-row').dataset.searchText.includes(q);
   });
-});
-
-/* ── Chats: See all / Show fewer ─────────────────────────── */
-const chatList = document.querySelector('[data-chat-list]');
-const seeAll   = document.querySelector('[data-see-all-chats]');
-seeAll.addEventListener('click', () => {
-  const expanded = chatList.dataset.expanded !== 'true';
-  chatList.dataset.expanded = expanded;
-  seeAll.setAttribute('aria-expanded', expanded);
-  seeAll.textContent = expanded ? 'Show fewer chats' : 'See all chats';
 });
 
 /* ── Customer groups: collapse / expand jobs ─────────────── */
@@ -166,15 +163,36 @@ document.querySelectorAll('[data-recent-filter]').forEach(btn => {
   });
 });
 
-/* ── Composer: @ opens the mention menu ──────────────────── */
+/* ── Sent message: clone the template into the thread ────── */
+const sentTemplate = document.getElementById('sent-message-template');
+function addSentMessage(pane, text) {
+  const message = sentTemplate.content.cloneNode(true);
+  message.querySelector('.message__time').textContent =
+    new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  message.querySelector('.message__body').textContent = text;
+  pane.querySelector('.thread-timeline').append(message);
+  scrollToLatest(pane);
+}
+
+/* ── Composer: send, and @ opens the mention menu ────────── */
 document.querySelectorAll('[data-composer]').forEach(form => {
   const input = form.querySelector('.composer__input');
   const menu  = form.querySelector('.mention-menu');
 
   form.addEventListener('submit', event => {
-    event.preventDefault();   // would post the message
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addSentMessage(form.closest('.thread-pane'), text);
     input.value = '';
     if (menu) menu.hidden = true;
+  });
+
+  // Enter sends, Shift+Enter adds a line
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!menu || menu.hidden) form.requestSubmit();
   });
 
   if (!menu) return;
@@ -194,18 +212,6 @@ document.querySelectorAll('[data-composer]').forEach(form => {
     menu.hidden = true;
     input.focus();
   });
-});
-
-/* ── DM → job thread: move a message ─────────────────────── */
-document.querySelectorAll('[data-move-to]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    btn.closest('.message').classList.add('is-moved');
-    document.getElementById(btn.dataset.moveTo).hidden = false;
-  });
-});
-
-document.querySelectorAll('[data-dismiss-move]').forEach(btn => {
-  btn.addEventListener('click', () => btn.closest('.message').classList.add('is-move-dismissed'));
 });
 
 /* ── Initial state: nothing selected (pane-none) ──────────── */

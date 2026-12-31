@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
     <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
     <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+    <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=optional" rel="stylesheet" />
@@ -83,7 +84,7 @@
 
 
           <!-- ─────────────── Messages ─────────────── -->
-          <!-- Communication. Dots: red = you were mentioned in that chat; grey = new messages, not about you. -->
+          <!-- Communication. Every conversation belongs to a job or a customer. Dots: red = you were mentioned in that chat; grey = new messages, not about you. -->
           <section class="messages-panel" aria-labelledby="messages-title">
 
             <!-- Messages Header -->
@@ -121,7 +122,7 @@
             <div class="messages-tools">
               <div class="msg-search">
                 <i class="fa-regular fa-magnifying-glass msg-search__icon" aria-hidden="true"></i>
-                <input class="msg-search__input" type="search" aria-label="Search messages, people, jobs, and customers" placeholder="Search" data-msg-search />
+                <input class="msg-search__input" type="search" aria-label="Search messages, jobs, and customers" placeholder="Search" data-msg-search />
               </div>
               <div class="filter-pills" role="group" aria-label="Filter messages">
                 <button class="filter-pill" type="button" data-msg-filter="unread" aria-pressed="false">Unread</button>
@@ -131,17 +132,6 @@
 
             <!-- ── Search Results (replaces the sections while searching; includes hidden items) ── -->
             <div class="msg-search-results" hidden data-search-results>
-              <p class="msg-section__label">Chats</p>
-              <ul class="msg-list">
-                <li><button class="msg-row" type="button" data-pane="pane-dm-tim" data-search-text="tim hubman">
-                  <span class="avatar avatar--sm" data-color="blueberry" data-shade="02">TH</span>
-                  <span class="msg-row__name">Tim Hubman</span>
-                </button></li>
-                <li><button class="msg-row" type="button" data-pane="pane-placeholder" data-search-text="marcus tate">
-                  <span class="avatar avatar--sm" data-color="mint" data-shade="02">MT</span>
-                  <span class="msg-row__name">Marcus Tate</span>
-                </button></li>
-              </ul>
               <p class="msg-section__label">Jobs</p>
               <ul class="msg-list">
                 <li><button class="msg-row" type="button" data-pane="pane-job-232323" data-search-text="232323 dinner menu harborview">
@@ -174,47 +164,6 @@
 
             <!-- ── Message Sections ── -->
             <div class="msg-sections" data-msg-sections>
-
-              <!-- Section: Chats (5 most recent, then See all) -->
-              <details class="msg-section" open>
-                <summary class="msg-section__summary">Chats</summary>
-                <ul class="msg-list" data-chat-list>
-                  <!-- Chat Row (repeat) -->
-                  <li><button class="msg-row" type="button" data-pane="pane-dm-tim">
-                    <span class="avatar avatar--sm" data-color="blueberry" data-shade="02">TH<span class="presence presence--online" aria-label="Online"></span></span>
-                    <span class="msg-row__name">Tim Hubman</span>
-                    <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
-                  </button></li>
-                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
-                    <span class="avatar avatar--sm" data-color="cherry" data-shade="02">TK<span class="presence presence--online" aria-label="Online"></span></span>
-                    <span class="msg-row__name">Tracy Krofcheck</span>
-                    <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
-                  </button></li>
-                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
-                    <span class="avatar avatar--sm" data-color="lemon" data-shade="02">CD<span class="presence" aria-label="Away"></span></span>
-                    <span class="msg-row__name">Colin Dunn</span>
-                  </button></li>
-                  <li><button class="msg-row" type="button" data-pane="pane-group-engagement">
-                    <span class="avatar avatar--sm avatar--group" data-color="grape" data-shade="01"><i class="fa-regular fa-user-group" aria-hidden="true"></i></span>
-                    <span class="msg-row__name">Employee Engagement</span>
-                    <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
-                  </button></li>
-                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
-                    <span class="avatar avatar--sm" data-color="orange" data-shade="02">DR<span class="presence" aria-label="Away"></span></span>
-                    <span class="msg-row__name">Dana Reyes</span>
-                  </button></li>
-                  <!-- Older chats: hidden until See all -->
-                  <li class="msg-list__more"><button class="msg-row" type="button" data-pane="pane-placeholder">
-                    <span class="avatar avatar--sm" data-color="mint" data-shade="02">MT</span>
-                    <span class="msg-row__name">Marcus Tate</span>
-                  </button></li>
-                  <li class="msg-list__more"><button class="msg-row" type="button" data-pane="pane-placeholder">
-                    <span class="avatar avatar--sm" data-color="cherry" data-shade="04">MS</span>
-                    <span class="msg-row__name">Mike Sorensen</span>
-                  </button></li>
-                </ul>
-                <button class="panel-link" type="button" data-see-all-chats aria-expanded="false">See all chats</button>
-              </details>
 
               <!-- Section: Mentioned elsewhere (mentions outside your boards) -->
               <details class="msg-section" open>
@@ -354,34 +303,23 @@
 
           <!-- Thread Header -->
           <header class="thread-header">
-            <!-- Record breadcrumb: each level opens its own chat -->
-            <nav class="record-crumbs" aria-label="Record hierarchy">
-              <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup">Harborview Hotels</button>
-              <span class="record-crumbs__sep" aria-hidden="true">›</span>
-              <button class="record-crumbs__item" type="button" data-open-pane="pane-customer-lakeside">Harborview Lakeside</button>
-              <span class="record-crumbs__sep" aria-hidden="true">›</span>
-              <span class="record-crumbs__item">Lakeside Grill</span>
-              <span class="record-crumbs__sep" aria-hidden="true">›</span>
-              <span class="record-crumbs__current" aria-current="page">232323</span>
-            </nav>
-
-            <div class="thread-header__row">
+            <div class="thread-header__main">
               <div class="thread-header__title">
-                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
                 <h2 class="type-heading-h6">232323 Dinner Menu</h2>
                 <span class="pill">In Production</span>
               </div>
-              <div class="thread-header__actions">
-                <a class="btn-ghost" href="#">Open job <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
-              </div>
+              <!-- Where this job sits: each level opens its own thread -->
+              <nav class="record-crumbs" aria-label="Record hierarchy">
+                <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup">Harborview Hotels</button>
+                <span class="record-crumbs__sep" aria-hidden="true">›</span>
+                <button class="record-crumbs__item" type="button" data-open-pane="pane-customer-lakeside">Harborview Lakeside</button>
+                <span class="record-crumbs__sep" aria-hidden="true">›</span>
+                <span>Lakeside Grill</span>
+              </nav>
             </div>
-
-            <!-- Backlinks: places this record was @mentioned -->
-            <p class="thread-backlinks">
-              <i class="fa-regular fa-link" aria-hidden="true"></i> Mentioned in
-              <a class="record-link" href="#" data-open-pane="pane-dm-tim"><i class="fa-regular fa-message" aria-hidden="true"></i>DM with Tim Hubman</a>
-              <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a>
-            </p>
+            <div class="thread-header__actions">
+              <a class="btn-secondary" href="#">Open job <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
           </header>
 
           <!-- Thread Timeline -->
@@ -433,23 +371,8 @@
               <span class="event__time">4:48 PM</span>
             </div>
 
-            <div class="day-divider"><span>Today</span></div>
-
-            <!-- Moved message: hidden until "Move to job thread" is used in the DM -->
-            <article class="message message--moved" id="moved-into-job" hidden>
-              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Tim Hubman</span>
-                  <time class="message__time">9:41 AM</time>
-                  <span class="message__moved-note"><i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i> Moved from a DM by Healey Pembridge</span>
-                </header>
-                <p class="message__body">Can you check whether the leatherette on <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a> is in stock? If not we need to tell Dana before Friday.</p>
-              </div>
-            </article>
-
-            <!-- Unread marker -->
-            <div class="new-divider"><span>New</span></div>
+            <!-- First unread message starts here -->
+            <div class="day-divider day-divider--new"><span>Today</span><span class="day-divider__new">New</span></div>
 
             <article class="message">
               <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
@@ -462,13 +385,10 @@
               </div>
             </article>
 
-            <article class="message message--mentions-me">
-              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+            <!-- Continued message: same author within 5 minutes, so no avatar or name; time shows on hover -->
+            <article class="message message--continued message--mentions-me">
+              <time class="message__time">10:07 AM</time>
               <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Tim Hubman</span>
-                  <time class="message__time">10:07 AM</time>
-                </header>
                 <p class="message__body"><span class="mention mention--me">@Healey Pembridge</span> also — does <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a> ship with this one?</p>
               </div>
             </article>
@@ -496,18 +416,20 @@
               </button>
               <p class="mention-menu__label">Customers</p>
               <button class="mention-menu__option" type="button" role="option" data-insert="@Harborview Lakeside">
-                <span class="record-icon" data-type="property"><i class="fa-regular fa-hotel" aria-hidden="true"></i></span> Harborview Lakeside <span class="mention-menu__meta">Property</span>
+                <span class="record-icon" data-type="property"><i class="fa-regular fa-user" aria-hidden="true"></i></span> Harborview Lakeside <span class="mention-menu__meta">Property</span>
               </button>
             </div>
 
-            <label class="composer__label" for="composer-job">Message 232323 Dinner Menu</label>
+            <label class="visually-hidden" for="composer-job">Message 232323 Dinner Menu</label>
             <div class="composer__box">
-              <textarea class="composer__input" id="composer-job" rows="2" aria-describedby="composer-job-hint"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
+              <textarea class="composer__input" id="composer-job" rows="1" placeholder="Message 232323 Dinner Menu" aria-describedby="composer-job-hint"></textarea>
+              <div class="composer__footer">
+                <p class="composer__hint" id="composer-job-hint">Type @ to mention a person, job, or customer</p>
+                <button class="btn-primary composer__send" type="submit">
+                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+                </button>
+              </div>
             </div>
-            <p class="composer__hint" id="composer-job-hint">Type @ to mention a person, job, or customer.</p>
           </form>
           <!-- /Composer -->
 
@@ -526,30 +448,61 @@
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">This job</span></div>
-              <dl class="ctx-facts">
-                <dt>Proofs sent</dt><dd>2<span>v2 approved Nov 13</span></dd>
-                <dt>Time tracked</dt><dd>6h 40m<span>Art 4h 10m · Prepress 2h 30m</span></dd>
-                <dt>Last scanned</dt><dd>Prepress<span>Lakeside plant · Yesterday, 2:14 PM</span></dd>
-                <dt>Last modified</dt><dd>Marcus Tate<span>2h ago · changed due date</span></dd>
-                <dt>Due</dt><dd>Fri, Dec 4<span>Install moved up 1 day</span></dd>
-              </dl>
+              <ul class="ctx-cards">
+                <li class="ctx-card">
+                  <div class="ctx-card__top"><i class="fa-regular fa-clock" aria-hidden="true"></i></div>
+                  <p class="ctx-card__title">6h 40m tracked</p>
+                  <p class="ctx-card__meta">2 Proofs</p>
+                </li>
+                <li class="ctx-card">
+                  <div class="ctx-card__top"><i class="fa-regular fa-location-dot" aria-hidden="true"></i></div>
+                  <p class="ctx-card__title">Scanned to Prepress</p>
+                  <p class="ctx-card__meta">Yesterday, 2:14 PM</p>
+                </li>
+                <li class="ctx-card">
+                  <div class="ctx-card__top"><i class="fa-regular fa-pencil" aria-hidden="true"></i></div>
+                  <p class="ctx-card__title">Modified by Marcus Tate</p>
+                  <p class="ctx-card__meta">2h ago</p>
+                </li>
+              </ul>
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">Related work</span><a class="ctx-hint" href="#" data-open-pane="pane-customer-lakeside">Harborview Lakeside</a></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">232331 Brunch Insert</span><span class="ctx-row__meta">5 activities · 2h ago</span></span><span class="pill pill-warning">Proofing</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">232340 Pool Bar Menu</span><span class="ctx-row__meta">3 activities · Yesterday</span></span><span class="pill">In art</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">232298 Room Service Card</span><span class="ctx-row__meta">2 activities · Mon</span></span><span class="pill pill-success">Shipping</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">232331 Brunch Insert</p><span class="status-dot status-dot--warning" role="img" aria-label="Proofing" title="Proofing"></span></div>
+                  <p class="ctx-card__meta">Mentions this job · 2h ago</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">232340 Pool Bar Menu</p><span class="status-dot status-dot--neutral" role="img" aria-label="In art" title="In art"></span></div>
+                  <p class="ctx-card__meta">3 activities · Yesterday</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">232298 Room Service Card</p><span class="status-dot status-dot--success" role="img" aria-label="Shipping" title="Shipping"></span></div>
+                  <p class="ctx-card__meta">2 activities · Mon</p>
+                </a></li>
+              </ul>
               <a class="ctx-link" href="#">Show all 5</a>
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">Files</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">proof-v2.pdf</span><span class="ctx-row__meta">Marcus Tate · Nov 12</span></span><span class="ctx-row__time">1.6 MB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">leatherette-spec.pdf</span><span class="ctx-row__meta">Tim Hubman · Today</span></span><span class="ctx-row__time">220 KB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--ai">ai</span><span class="ctx-row__main"><span class="ctx-row__name">die-line-232323.ai</span><span class="ctx-row__meta">Marcus Tate · Mon</span></span><span class="ctx-row__time">940 KB</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-card__aside">1.6 MB</span></div>
+                  <p class="ctx-card__title">proof-v2.pdf</p>
+                  <p class="ctx-card__meta">Marcus Tate · Nov 12</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-card__aside">220 KB</span></div>
+                  <p class="ctx-card__title">leatherette-spec.pdf</p>
+                  <p class="ctx-card__meta">Tim Hubman · Today</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--ai">ai</span><span class="ctx-card__aside">940 KB</span></div>
+                  <p class="ctx-card__title">die-line-232323.ai</p>
+                  <p class="ctx-card__meta">Marcus Tate · Mon</p>
+                </a></li>
+              </ul>
               <a class="ctx-link" href="#">Show all 4 files</a>
             </section>
           </aside>
@@ -558,129 +511,18 @@
         <!-- ─────────────── /Thread Pane: Job 232323 ─────────────── -->
 
 
-        <!-- ─────────────── Thread Pane: DM with Tim ─────────────── -->
-        <section class="thread-pane" id="pane-dm-tim" hidden aria-label="Direct message with Tim Hubman">
-
-          <header class="thread-header">
-            <div class="thread-header__row">
-              <div class="thread-header__title">
-                <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
-                <h2 class="type-heading-h6">Tim Hubman</h2>
-                <span class="thread-header__meta">Direct message</span>
-              </div>
-            </div>
-          </header>
-
-          <div class="thread-timeline">
-
-            <div class="day-divider"><span>Today</span></div>
-
-            <div class="new-divider"><span>New</span></div>
-
-            <article class="message">
-              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Tim Hubman</span>
-                  <time class="message__time">9:40 AM</time>
-                </header>
-                <p class="message__body">Morning! Quick one —</p>
-              </div>
-            </article>
-
-            <!-- Message with a job reference + move suggestion -->
-            <article class="message" data-movable>
-              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Tim Hubman</span>
-                  <time class="message__time">9:41 AM</time>
-                </header>
-                <p class="message__body">can you check whether the leatherette on <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a> is in stock? If not we need to tell Dana before Friday.</p>
-
-                <!-- Move suggestion: appears when a DM references exactly one job -->
-                <div class="move-suggestion">
-                  <i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i>
-                  <p class="move-suggestion__text">This is about <strong>232323 Dinner Menu</strong>. Move it to the job thread so everyone on the job sees it.</p>
-                  <div class="move-suggestion__actions">
-                    <button class="btn-ghost" type="button" data-dismiss-move>Keep here</button>
-                    <button class="btn-secondary" type="button" data-move-to="moved-into-job">Move to job thread</button>
-                  </div>
-                </div>
-
-                <!-- Stub shown after the move -->
-                <p class="message__moved-stub">
-                  <i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i>
-                  Moved to <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a>
-                </p>
-              </div>
-            </article>
-
-          </div>
-
-          <form class="composer" data-composer>
-            <div class="mention-menu" role="listbox" aria-label="Mention suggestions" hidden>
-              <p class="mention-menu__label">Jobs</p>
-              <button class="mention-menu__option" type="button" role="option" data-insert="@232323 Dinner Menu">
-                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span> 232323 Dinner Menu <span class="mention-menu__meta">Lakeside Grill</span>
-              </button>
-              <p class="mention-menu__label">Customers</p>
-              <button class="mention-menu__option" type="button" role="option" data-insert="@Harborview Hotels">
-                <span class="record-icon" data-type="organization"><i class="fa-regular fa-building" aria-hidden="true"></i></span> Harborview Hotels <span class="mention-menu__meta">Organization</span>
-              </button>
-            </div>
-            <label class="composer__label" for="composer-dm">Message Tim Hubman</label>
-            <div class="composer__box">
-              <textarea class="composer__input" id="composer-dm" rows="2" aria-describedby="composer-dm-hint"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
-            </div>
-            <p class="composer__hint" id="composer-dm-hint">Type @ to mention a person, job, or customer.</p>
-          </form>
-
-          <!-- Context Panel: DM → shared work and chats -->
-          <aside class="ctx" aria-label="About Tim Hubman">
-            <section class="ctx-sec widget-section">
-              <p class="ctx-person"><span class="status-dot status-dot--success"></span> Online · Sales, Harborview &amp; Flynn accounts</p>
-            </section>
-            <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Shared work &amp; chats</span><span class="ctx-hint">Recent</span></div>
-              <p class="widget-section-description">Where you and Tim have both sent messages</p>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">232323 Dinner Menu</span><span class="ctx-row__meta">Job · Harborview Lakeside</span></span><span class="ctx-row__time">12m ago</span></a>
-                <a class="ctx-row" href="#" data-open-pane="pane-rollup"><i class="fa-regular fa-building" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Hotels</span><span class="ctx-row__meta">Management group</span></span><span class="ctx-row__time">1h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">402321 Bar Menu Cover</span><span class="ctx-row__meta">Job · Flynn Restaurant Group</span></span><span class="ctx-row__time">Yesterday</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-users" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Employee Engagement</span><span class="ctx-row__meta">Group chat · 8 members</span></span><span class="ctx-row__time">Mon</span></a>
-              </div>
-              <a class="ctx-link" href="#">Show all 9</a>
-            </section>
-            <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Files</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">leatherette-spec.pdf</span><span class="ctx-row__meta">Tim Hubman · Today</span></span><span class="ctx-row__time">220 KB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext">xlsx</span><span class="ctx-row__main"><span class="ctx-row__name">flynn-q1-reorder.xlsx</span><span class="ctx-row__meta">You · Nov 20</span></span><span class="ctx-row__time">72 KB</span></a>
-              </div>
-            </section>
-          </aside>
-
-        </section>
-        <!-- ─────────────── /Thread Pane: DM with Tim ─────────────── -->
-
-
         <!-- ─────────────── Thread Pane: Harborview Hotels (management group) ─────────────── -->
         <!-- Only messages posted to the group itself; its customers and jobs roll up in the context panel -->
         <section class="thread-pane" id="pane-rollup" hidden aria-label="Harborview Hotels conversation">
           <header class="thread-header">
-            <div class="thread-header__row">
+            <div class="thread-header__main">
               <div class="thread-header__title">
-                <span class="record-icon" data-type="organization"><i class="fa-regular fa-building" aria-hidden="true"></i></span>
                 <h2 class="type-heading-h6">Harborview Hotels</h2>
-                <span class="thread-header__meta">Management group</span>
               </div>
-              <div class="thread-header__actions">
-                <a class="btn-ghost" href="#">Open group <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
-              </div>
+              <p class="record-crumbs">Management group</p>
+            </div>
+            <div class="thread-header__actions">
+              <a class="btn-secondary" href="#">Open group <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
             </div>
           </header>
           <div class="thread-timeline">
@@ -705,8 +547,8 @@
                 <p class="message__body">Reminder: Harborview is net-30 across all properties. Two Lakeside invoices are coming due.</p>
               </div>
             </article>
-            <div class="day-divider"><span>Today</span></div>
-            <article class="message is-unread">
+            <div class="day-divider day-divider--new"><span>Today</span><span class="day-divider__new">New</span></div>
+            <article class="message">
               <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
               <div class="message__content">
                 <header class="message__header">
@@ -719,14 +561,16 @@
           </div>
 
           <form class="composer" data-composer>
-            <label class="composer__label" for="composer-harborview">Post to Harborview Hotels</label>
+            <label class="visually-hidden" for="composer-harborview">Message Harborview Hotels</label>
             <div class="composer__box">
-              <textarea class="composer__input" id="composer-harborview" rows="2" aria-describedby="composer-harborview-hint"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
+              <textarea class="composer__input" id="composer-harborview" rows="1" placeholder="Message Harborview Hotels" aria-describedby="composer-harborview-hint"></textarea>
+              <div class="composer__footer">
+                <p class="composer__hint" id="composer-harborview-hint">Type @ to mention a person, job, or customer</p>
+                <button class="btn-primary composer__send" type="submit">
+                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+                </button>
+              </div>
             </div>
-            <p class="composer__hint" id="composer-harborview-hint">Posts to the group chat. Type @ to mention a person, job, or customer.</p>
           </form>
 
           <!-- Context Panel: management group → its customers -->
@@ -744,50 +588,87 @@
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">This group</span><span class="ctx-hint">14 properties · recent activity</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#" data-open-pane="pane-customer-lakeside"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Lakeside</span><span class="ctx-row__meta">6 jobs · 23 activities</span></span><span class="ctx-row__time">12m ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Downtown</span><span class="ctx-row__meta">4 jobs · 11 activities</span></span><span class="ctx-row__time">1h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Airport</span><span class="ctx-row__meta">3 jobs · 9 activities</span></span><span class="ctx-row__time">3h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Bayfront</span><span class="ctx-row__meta">2 jobs · 4 activities</span></span><span class="ctx-row__time">Yesterday</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Resort &amp; Spa</span><span class="ctx-row__meta">1 job · 2 activities</span></span><span class="ctx-row__time">Mon</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#" data-open-pane="pane-customer-lakeside">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Lakeside</p><span class="ctx-card__aside">12m ago</span></div>
+                  <p class="ctx-card__meta">6 jobs · 23 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Downtown</p><span class="ctx-card__aside">1h ago</span></div>
+                  <p class="ctx-card__meta">4 jobs · 11 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Airport</p><span class="ctx-card__aside">3h ago</span></div>
+                  <p class="ctx-card__meta">3 jobs · 9 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Bayfront</p><span class="ctx-card__aside">Yesterday</span></div>
+                  <p class="ctx-card__meta">2 jobs · 4 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Resort &amp; Spa</p><span class="ctx-card__aside">Mon</span></div>
+                  <p class="ctx-card__meta">1 job · 2 activities</p>
+                </a></li>
+              </ul>
               <a class="ctx-link" href="#">Show all 14 properties</a>
             </section>
             <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Active work</span><span class="ctx-hint">66 jobs</span></div>
-              <div class="ctx-stack" role="img" aria-label="14 pre-production, 15 production, 7 shipping, 9 billed, 21 paid"><span class="ctx-c-pre" style="flex:14"></span><span class="ctx-c-prod" style="flex:15"></span><span class="ctx-c-ship" style="flex:7"></span><span class="ctx-c-billed" style="flex:9"></span><span class="ctx-c-paid" style="flex:21"></span></div>
-              <ul class="ctx-stages">
-              <li><button type="button" class="ctx-stage" aria-expanded="true"><span class="ctx-sw ctx-c-pre"></span><span>Pre-production</span><span class="ctx-stage__count">14</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items">
-                  <a class="ctx-row" href="#" data-open-pane="pane-customer-lakeside"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Lakeside</span><span class="ctx-row__meta">2 jobs · Proofing</span></span><span class="ctx-row__time">12m ago</span></a>
-                  <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Airport</span><span class="ctx-row__meta">3 jobs · In art</span></span><span class="ctx-row__time">3h ago</span></a>
-                  <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Downtown</span><span class="ctx-row__meta">2 jobs · Proofing</span></span><span class="ctx-row__time">1h ago</span></a>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-prod"></span><span>Production</span><span class="ctx-stage__count">15</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-ship"></span><span>Shipping</span><span class="ctx-stage__count">7</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-billed"></span><span>Billed</span><span class="ctx-stage__count">9</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-paid"></span><span>Paid</span><span class="ctx-stage__count">21</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              </ul>
+              <div class="widget-section-header"><span class="widget-section-label">Active work</span><span class="ctx-hint">36 jobs</span></div>
+              <div class="ctx-card ctx-card--work">
+                <div class="ctx-stack" role="img" aria-label="14 pre-production, 15 production, 7 shipping"><span class="ctx-c-pre" style="flex:14"></span><span class="ctx-c-prod" style="flex:15"></span><span class="ctx-c-ship" style="flex:7"></span></div>
+                <ul class="ctx-stages">
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-pre"></span><span>Pre-production</span><span class="ctx-stage__count">14</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <a class="ctx-row" href="#" data-open-pane="pane-customer-lakeside"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Lakeside</span><span class="ctx-row__meta">2 jobs · Proofing</span></span><span class="ctx-row__time">12m ago</span></a>
+                    <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Airport</span><span class="ctx-row__meta">3 jobs · In art</span></span><span class="ctx-row__time">3h ago</span></a>
+                    <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">Harborview Downtown</span><span class="ctx-row__meta">2 jobs · Proofing</span></span><span class="ctx-row__time">1h ago</span></a>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-prod"></span><span>Production</span><span class="ctx-stage__count">15</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-ship"></span><span>Shipping</span><span class="ctx-stage__count">7</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                </ul>
+              </div>
+            </section>
+            <section class="ctx-sec widget-section">
+              <div class="widget-section-header"><span class="widget-section-label">Completed work</span><span class="ctx-hint">30 jobs</span></div>
+              <div class="ctx-card ctx-card--work">
+                <div class="ctx-stack" role="img" aria-label="9 billed, 21 paid"><span class="ctx-c-billed" style="flex:9"></span><span class="ctx-c-paid" style="flex:21"></span></div>
+                <ul class="ctx-stages">
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-billed"></span><span>Billed</span><span class="ctx-stage__count">9</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-paid"></span><span>Paid</span><span class="ctx-stage__count">21</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                </ul>
+              </div>
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">Files</span><span class="ctx-hint">From this chat</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">2027-brand-guidelines.pdf</span><span class="ctx-row__meta">Dana Reyes · Today</span></span><span class="ctx-row__time">4.2 MB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext">xlsx</span><span class="ctx-row__main"><span class="ctx-row__name">property-rollout-schedule.xlsx</span><span class="ctx-row__meta">Tim Hubman · Tue</span></span><span class="ctx-row__time">88 KB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--ai">ai</span><span class="ctx-row__main"><span class="ctx-row__name">harborview-logo-q1.ai</span><span class="ctx-row__meta">Dana Reyes · Nov 18</span></span><span class="ctx-row__time">2.1 MB</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-card__aside">4.2 MB</span></div>
+                  <p class="ctx-card__title">2027-brand-guidelines.pdf</p>
+                  <p class="ctx-card__meta">Dana Reyes · Today</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext">xlsx</span><span class="ctx-card__aside">88 KB</span></div>
+                  <p class="ctx-card__title">property-rollout-schedule.xlsx</p>
+                  <p class="ctx-card__meta">Tim Hubman · Tue</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--ai">ai</span><span class="ctx-card__aside">2.1 MB</span></div>
+                  <p class="ctx-card__title">harborview-logo-q1.ai</p>
+                  <p class="ctx-card__meta">Dana Reyes · Nov 18</p>
+                </a></li>
+              </ul>
               <a class="ctx-link" href="#">Show all 11 files</a>
             </section>
           </aside>
@@ -798,20 +679,14 @@
         <!-- ─────────────── Thread Pane: Harborview Lakeside (customer) ─────────────── -->
         <section class="thread-pane" id="pane-customer-lakeside" hidden aria-label="Harborview Lakeside conversation">
           <header class="thread-header">
-            <nav class="record-crumbs" aria-label="Record hierarchy">
-              <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup">Harborview Hotels</button>
-              <span class="record-crumbs__sep" aria-hidden="true">›</span>
-              <span class="record-crumbs__current" aria-current="page">Harborview Lakeside</span>
-            </nav>
-            <div class="thread-header__row">
+            <div class="thread-header__main">
               <div class="thread-header__title">
-                <span class="record-icon" data-type="organization"><i class="fa-regular fa-hotel" aria-hidden="true"></i></span>
                 <h2 class="type-heading-h6">Harborview Lakeside</h2>
-                <span class="thread-header__meta">Customer</span>
               </div>
-              <div class="thread-header__actions">
-                <a class="btn-ghost" href="#">Open customer <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
-              </div>
+              <p class="record-crumbs">Customer in <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup">Harborview Hotels</button></p>
+            </div>
+            <div class="thread-header__actions">
+              <a class="btn-secondary" href="#">Open customer <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
             </div>
           </header>
           <div class="thread-timeline">
@@ -836,8 +711,8 @@
                 <p class="message__body">Got it — I’ll update the proof contact on all open Lakeside jobs.</p>
               </div>
             </article>
-            <div class="day-divider"><span>Today</span></div>
-            <article class="message is-unread">
+            <div class="day-divider day-divider--new"><span>Today</span><span class="day-divider__new">New</span></div>
+            <article class="message">
               <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
               <div class="message__content">
                 <header class="message__header">
@@ -850,14 +725,16 @@
           </div>
 
           <form class="composer" data-composer>
-            <label class="composer__label" for="composer-lakeside">Post to Harborview Lakeside</label>
+            <label class="visually-hidden" for="composer-lakeside">Message Harborview Lakeside</label>
             <div class="composer__box">
-              <textarea class="composer__input" id="composer-lakeside" rows="2" aria-describedby="composer-lakeside-hint"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
+              <textarea class="composer__input" id="composer-lakeside" rows="1" placeholder="Message Harborview Lakeside" aria-describedby="composer-lakeside-hint"></textarea>
+              <div class="composer__footer">
+                <p class="composer__hint" id="composer-lakeside-hint">Type @ to mention a person, job, or customer</p>
+                <button class="btn-primary composer__send" type="submit">
+                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+                </button>
+              </div>
             </div>
-            <p class="composer__hint" id="composer-lakeside-hint">Posts to the customer chat. Type @ to mention a person, job, or customer.</p>
           </form>
 
           <!-- Context Panel: customer → its jobs -->
@@ -874,214 +751,229 @@
               </div>
             </section>
             <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Active work</span><span class="ctx-hint">18 jobs</span></div>
-              <div class="ctx-stack" role="img" aria-label="4 pre-production, 3 production, 2 shipping, 3 billed, 6 paid"><span class="ctx-c-pre" style="flex:4"></span><span class="ctx-c-prod" style="flex:3"></span><span class="ctx-c-ship" style="flex:2"></span><span class="ctx-c-billed" style="flex:3"></span><span class="ctx-c-paid" style="flex:6"></span></div>
-              <ul class="ctx-stages">
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-pre"></span><span>Pre-production</span><span class="ctx-stage__count">4</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="true"><span class="ctx-sw ctx-c-prod"></span><span>Production</span><span class="ctx-stage__count">3</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items">
-                  <a class="ctx-row" href="#" data-open-pane="pane-job-232323"><span class="ctx-row__main"><span class="ctx-row__name">232323 Dinner Menu</span><span class="ctx-row__meta">8 activities · Prepress</span></span><span class="ctx-row__time">12m ago</span></a>
-                  <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">232350 Banquet Folder</span><span class="ctx-row__meta">4 activities · Press</span></span><span class="ctx-row__time">Yesterday</span></a>
-                  <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">232344 Wine List Insert</span><span class="ctx-row__meta">2 activities · Bindery</span></span><span class="ctx-row__time">Mon</span></a>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-ship"></span><span>Shipping</span><span class="ctx-stage__count">2</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-billed"></span><span>Billed</span><span class="ctx-stage__count">3</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-paid"></span><span>Paid</span><span class="ctx-stage__count">6</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
-                <div class="ctx-stage__items" hidden>
-                  <p class="ctx-row__meta">Not sketched</p>
-                </div></li>
-              </ul>
+              <div class="widget-section-header"><span class="widget-section-label">Active work</span><span class="ctx-hint">9 jobs</span></div>
+              <div class="ctx-card ctx-card--work">
+                <div class="ctx-stack" role="img" aria-label="4 pre-production, 3 production, 2 shipping"><span class="ctx-c-pre" style="flex:4"></span><span class="ctx-c-prod" style="flex:3"></span><span class="ctx-c-ship" style="flex:2"></span></div>
+                <ul class="ctx-stages">
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-pre"></span><span>Pre-production</span><span class="ctx-stage__count">4</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-prod"></span><span>Production</span><span class="ctx-stage__count">3</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <a class="ctx-row" href="#" data-open-pane="pane-job-232323"><span class="ctx-row__main"><span class="ctx-row__name">232323 Dinner Menu</span><span class="ctx-row__meta">8 activities · Prepress</span></span><span class="ctx-row__time">12m ago</span></a>
+                    <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">232350 Banquet Folder</span><span class="ctx-row__meta">4 activities · Press</span></span><span class="ctx-row__time">Yesterday</span></a>
+                    <a class="ctx-row" href="#"><span class="ctx-row__main"><span class="ctx-row__name">232344 Wine List Insert</span><span class="ctx-row__meta">2 activities · Bindery</span></span><span class="ctx-row__time">Mon</span></a>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-ship"></span><span>Shipping</span><span class="ctx-stage__count">2</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                </ul>
+              </div>
+            </section>
+            <section class="ctx-sec widget-section">
+              <div class="widget-section-header"><span class="widget-section-label">Completed work</span><span class="ctx-hint">9 jobs</span></div>
+              <div class="ctx-card ctx-card--work">
+                <div class="ctx-stack" role="img" aria-label="3 billed, 6 paid"><span class="ctx-c-billed" style="flex:3"></span><span class="ctx-c-paid" style="flex:6"></span></div>
+                <ul class="ctx-stages">
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-billed"></span><span>Billed</span><span class="ctx-stage__count">3</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                <li><button type="button" class="ctx-stage" aria-expanded="false"><span class="ctx-sw ctx-c-paid"></span><span>Paid</span><span class="ctx-stage__count">6</span><i class="fa-regular fa-chevron-right" aria-hidden="true"></i></button>
+                  <div class="ctx-stage__items" hidden>
+                    <p class="ctx-row__meta">Not sketched</p>
+                  </div></li>
+                </ul>
+              </div>
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">Related customers</span><a class="ctx-hint" href="#" data-open-pane="pane-rollup">Harborview Hotels</a></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Downtown</span><span class="ctx-row__meta">4 jobs · 11 activities</span></span><span class="ctx-row__time">1h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Airport</span><span class="ctx-row__meta">3 jobs · 9 activities</span></span><span class="ctx-row__time">3h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Harborview Bayfront</span><span class="ctx-row__meta">2 jobs · 4 activities</span></span><span class="ctx-row__time">Yesterday</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Downtown</p><span class="ctx-card__aside">1h ago</span></div>
+                  <p class="ctx-card__meta">4 jobs · 11 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Airport</p><span class="ctx-card__aside">3h ago</span></div>
+                  <p class="ctx-card__meta">3 jobs · 9 activities</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><p class="ctx-card__title">Harborview Bayfront</p><span class="ctx-card__aside">Yesterday</span></div>
+                  <p class="ctx-card__meta">2 jobs · 4 activities</p>
+                </a></li>
+              </ul>
               <a class="ctx-link" href="#">Show all 13</a>
             </section>
             <section class="ctx-sec widget-section">
               <div class="widget-section-header"><span class="widget-section-label">Files</span><span class="ctx-hint">From this chat</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">pricing-sheet.pdf</span><span class="ctx-row__meta">Dana Reyes · Tue</span></span><span class="ctx-row__time">640 KB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext">jpg</span><span class="ctx-row__main"><span class="ctx-row__name">lakeside-grill-interior.jpg</span><span class="ctx-row__meta">Dana Reyes · Nov 20</span></span><span class="ctx-row__time">3.8 MB</span></a>
-              </div>
+              <ul class="ctx-cards">
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-card__aside">640 KB</span></div>
+                  <p class="ctx-card__title">pricing-sheet.pdf</p>
+                  <p class="ctx-card__meta">Dana Reyes · Tue</p>
+                </a></li>
+                <li><a class="ctx-card" href="#">
+                  <div class="ctx-card__top"><span class="ctx-ext">jpg</span><span class="ctx-card__aside">3.8 MB</span></div>
+                  <p class="ctx-card__title">lakeside-grill-interior.jpg</p>
+                  <p class="ctx-card__meta">Dana Reyes · Nov 20</p>
+                </a></li>
+              </ul>
             </section>
           </aside>
         </section>
         <!-- ─────────────── /Thread Pane: Harborview Lakeside ─────────────── -->
 
 
-        <!-- ─────────────── Thread Pane: Employee Engagement (group chat) ─────────────── -->
-        <section class="thread-pane" id="pane-group-engagement" hidden aria-label="Employee Engagement conversation">
-          <header class="thread-header">
-            <div class="thread-header__row">
-              <div class="thread-header__title">
-                <span class="avatar avatar--md avatar--group" data-color="grape" data-shade="01"><i class="fa-regular fa-user-group" aria-hidden="true"></i></span>
-                <h2 class="type-heading-h6">Employee Engagement</h2>
-                <span class="thread-header__meta">Group chat · 8 members</span>
-              </div>
-            </div>
-          </header>
-          <div class="thread-timeline">
-            <div class="day-divider"><span>Yesterday</span></div>
-            <article class="message">
-              <span class="avatar avatar--md" data-color="cherry" data-shade="02">TK</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Tracy Krofcheck</span>
-                  <time class="message__time">11:05 AM</time>
-                </header>
-                <p class="message__body">Q4 survey results are in — PDF attached. Big ask is more cross-team lunches.</p>
-              </div>
-            </article>
-            <article class="message">
-              <span class="avatar avatar--md" data-color="lemon" data-shade="02">CD</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Colin Dunn</span>
-                  <time class="message__time">11:20 AM</time>
-                </header>
-                <p class="message__body">Volunteer day schedule is up. Sign up by Friday.</p>
-              </div>
-            </article>
-            <div class="day-divider"><span>Today</span></div>
-            <article class="message">
-              <span class="avatar avatar--md" data-color="mint" data-shade="02">JL</span>
-              <div class="message__content">
-                <header class="message__header">
-                  <span class="message__author">Jamie Lin</span>
-                  <time class="message__time">8:52 AM</time>
-                </header>
-                <p class="message__body">Potluck sign-up sheet is attached. Bring a dish!</p>
-              </div>
-            </article>
-          </div>
-
-          <form class="composer" data-composer>
-            <label class="composer__label" for="composer-engagement">Post to Employee Engagement</label>
-            <div class="composer__box">
-              <textarea class="composer__input" id="composer-engagement" rows="2" aria-describedby="composer-engagement-hint"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
-            </div>
-            <p class="composer__hint" id="composer-engagement-hint">Type @ to mention a person, job, or customer.</p>
-          </form>
-
-          <!-- Context Panel: group chat → members, then work you share with them -->
-          <aside class="ctx" aria-label="About Employee Engagement">
-            <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">People</span><span class="ctx-hint">8 members</span></div>
-              <div class="ctx-in-chat">
-                <span class="ctx-in-chat__text"><span class="ctx-in-chat__label">In this chat</span><span class="ctx-row__meta">Jamie Lin · 8:52 AM</span></span>
-                <span class="ctx-facepile"><span class="avatar avatar--sm" data-color="mint" data-shade="02" title="Jamie Lin · 8:52 AM">JL</span><span class="avatar avatar--sm" data-color="lemon" data-shade="02" title="Colin Dunn · Yesterday">CD</span><span class="avatar avatar--sm" data-color="cherry" data-shade="02" title="Tracy Krofcheck · Yesterday">TK</span><span class="avatar avatar--sm" data-color="blueberry" data-shade="02" title="Tim Hubman · Mon">TH</span><span class="ctx-facepile__more">+4</span></span>
-              </div>
-            </section>
-            <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Shared work &amp; chats</span><span class="ctx-hint">Recent</span></div>
-              <p class="widget-section-description">Where you and other members have both sent messages</p>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">232332 Blitzen's Menu</span><span class="ctx-row__meta">You, Tracy K., Colin D.</span></span><span class="ctx-row__time">18m ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-message" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Holiday party planning</span><span class="ctx-row__meta">You, Tracy K., Jamie L. +2</span></span><span class="ctx-row__time">1h ago</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">402321 Bar Menu Cover</span><span class="ctx-row__meta">You, Marcus T.</span></span><span class="ctx-row__time">Yesterday</span></a>
-                <a class="ctx-row" href="#"><i class="fa-regular fa-building" aria-hidden="true"></i><span class="ctx-row__main"><span class="ctx-row__name">Northpoint Diners</span><span class="ctx-row__meta">You, Tim H., Colin D.</span></span><span class="ctx-row__time">Mon</span></a>
-              </div>
-              <a class="ctx-link" href="#">Show all 12</a>
-            </section>
-            <section class="ctx-sec widget-section">
-              <div class="widget-section-header"><span class="widget-section-label">Files</span><span class="ctx-hint">From this chat</span></div>
-              <div class="ctx-rows">
-                <a class="ctx-row" href="#"><span class="ctx-ext ctx-ext--pdf">pdf</span><span class="ctx-row__main"><span class="ctx-row__name">q4-survey-results.pdf</span><span class="ctx-row__meta">Tracy Krofcheck · Yesterday</span></span><span class="ctx-row__time">1.1 MB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext">png</span><span class="ctx-row__main"><span class="ctx-row__name">potluck-signup.png</span><span class="ctx-row__meta">Jamie Lin · Today</span></span><span class="ctx-row__time">410 KB</span></a>
-                <a class="ctx-row" href="#"><span class="ctx-ext">docx</span><span class="ctx-row__main"><span class="ctx-row__name">volunteer-day-schedule.docx</span><span class="ctx-row__meta">Colin Dunn · Yesterday</span></span><span class="ctx-row__time">56 KB</span></a>
-              </div>
-            </section>
-          </aside>
-        </section>
-        <!-- ─────────────── /Thread Pane: Employee Engagement ─────────────── -->
-
-
         <!-- ─────────────── Thread Pane: New Message ─────────────── -->
         <section class="thread-pane" id="pane-new-message" hidden aria-label="New message">
           <header class="thread-header">
-            <div class="thread-header__row">
+            <div class="thread-header__main">
               <div class="thread-header__title">
                 <h2 class="type-heading-h6">New message</h2>
               </div>
             </div>
-            <label class="new-message__to">
-              <span class="new-message__label">To</span>
-              <input class="new-message__input" type="text" aria-describedby="new-message-help" />
-            </label>
-            <p class="new-message__help" id="new-message-help">Add people for a chat, or a job or customer to post in its chat.</p>
           </header>
-          <div class="thread-timeline"></div>
+          <div class="thread-timeline">
+            <div class="new-message">
+              <label class="new-message__to">
+                <span class="new-message__label">To</span>
+                <input class="new-message__input" type="text" aria-describedby="new-message-help" />
+              </label>
+              <p class="new-message__help" id="new-message-help">Choose a job or customer. Everyone on it can see the message.</p>
+            </div>
+          </div>
           <form class="composer" data-composer>
-            <label class="composer__label" for="composer-new">Message</label>
+            <label class="visually-hidden" for="composer-new">Write a message</label>
             <div class="composer__box">
-              <textarea class="composer__input" id="composer-new" rows="2"></textarea>
-              <button class="btn-primary composer__send" type="submit">
-                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
-              </button>
+              <textarea class="composer__input" id="composer-new" rows="1" placeholder="Write a message" aria-describedby="composer-new-hint"></textarea>
+              <div class="composer__footer">
+                <p class="composer__hint" id="composer-new-hint">Type @ to mention a person, job, or customer</p>
+                <button class="btn-primary composer__send" type="submit">
+                  <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+                </button>
+              </div>
             </div>
           </form>
         </section>
         <!-- ─────────────── /Thread Pane: New Message ─────────────── -->
 
 
+        <!-- Message you send (cloned by messaging.js; same markup as Message above) -->
+        <template id="sent-message-template">
+          <article class="message">
+            <span class="avatar avatar--md" data-color="cherry" data-shade="02">HP</span>
+            <div class="message__content">
+              <header class="message__header">
+                <span class="message__author">Healey Pembridge</span>
+                <time class="message__time"></time>
+              </header>
+              <p class="message__body"></p>
+            </div>
+          </article>
+        </template>
+
+
         <!-- ─────────────── Placeholder Pane (threads not sketched) ─────────────── -->
         <section class="thread-pane thread-pane--placeholder" id="pane-placeholder" hidden>
           <i class="fa-regular fa-message-dots" aria-hidden="true"></i>
-          <p class="type-body-md">This thread isn't sketched in the prototype. Try Tim Hubman, Harborview Hotels, or 232323 Dinner Menu.</p>
+          <p class="type-body-md">This thread isn't sketched in the prototype. Try Harborview Hotels or 232323 Dinner Menu.</p>
         </section>
 
         <!-- Nothing selected: Recently Visited -->
         <section class="thread-pane recent" id="pane-none" aria-labelledby="recent-title">
           <div class="recent__inner">
+
+            <!-- Global search: shared/components/entity-search, same as the Dashboard. Not shown inside a thread. -->
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /Global search -->
+
             <header class="recent__head">
               <h2 class="type-heading-h4" id="recent-title">Recently Visited</h2>
               <div class="filter-pills" role="group" aria-label="Filter recently visited">
                 <button class="filter-pill" type="button" data-recent-filter="all" aria-pressed="true">All</button>
                 <button class="filter-pill" type="button" data-recent-filter="job" aria-pressed="false">Jobs</button>
                 <button class="filter-pill" type="button" data-recent-filter="customer" aria-pressed="false">Customers</button>
-                <button class="filter-pill" type="button" data-recent-filter="chat" aria-pressed="false">Chats</button>
               </div>
             </header>
             <div class="day-divider"><span>Today</span></div>
             <ul class="recent-list">
               <li><button class="recent-row" type="button" data-kind="job" data-open-pane="pane-job-232323">
-                <span class="recent-row__icon recent-row__icon--job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">232323 Dinner Menu</span><span class="recent-row__meta">Harborview Lakeside</span></span>
                 <span class="recent-row__time">12m ago</span>
               </button></li>
-              <li><button class="recent-row" type="button" data-kind="chat" data-open-pane="pane-dm-tim">
-                <span class="recent-row__icon recent-row__icon--chat"><i class="fa-regular fa-message" aria-hidden="true"></i></span>
-                <span class="recent-row__main"><span class="recent-row__title">Tim Hubman</span><span class="recent-row__meta">Direct message</span></span>
-                <span class="recent-row__time">20m ago</span>
-              </button></li>
               <li><button class="recent-row" type="button" data-kind="customer" data-open-pane="pane-rollup">
-                <span class="recent-row__icon recent-row__icon--customer"><i class="fa-regular fa-building" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">Harborview Hotels</span><span class="recent-row__meta">Management group</span></span>
                 <span class="recent-row__time">1h ago</span>
               </button></li>
               <li><button class="recent-row" type="button" data-kind="customer" data-open-pane="pane-customer-lakeside">
-                <span class="recent-row__icon recent-row__icon--customer"><i class="fa-regular fa-hotel" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">Harborview Lakeside</span><span class="recent-row__meta">Customer</span></span>
                 <span class="recent-row__time">1h ago</span>
               </button></li>
               <li><button class="recent-row" type="button" data-kind="job" data-open-pane="pane-placeholder">
-                <span class="recent-row__icon recent-row__icon--job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">232331 Brunch Insert</span><span class="recent-row__meta">Harborview Lakeside</span></span>
                 <span class="recent-row__time">2h ago</span>
               </button></li>
@@ -1089,19 +981,14 @@
             <div class="day-divider"><span>Yesterday</span></div>
             <ul class="recent-list">
               <li><button class="recent-row" type="button" data-kind="customer" data-open-pane="pane-placeholder">
-                <span class="recent-row__icon recent-row__icon--customer"><i class="fa-regular fa-building" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">Flynn Restaurant Group</span><span class="recent-row__meta">Customer</span></span>
                 <span class="recent-row__time">4:12 PM</span>
               </button></li>
               <li><button class="recent-row" type="button" data-kind="job" data-open-pane="pane-placeholder">
-                <span class="recent-row__icon recent-row__icon--job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
+                <span class="recent-row__icon"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
                 <span class="recent-row__main"><span class="recent-row__title">402321 Bar Menu Cover</span><span class="recent-row__meta">Flynn Restaurant Group</span></span>
                 <span class="recent-row__time">2:40 PM</span>
-              </button></li>
-              <li><button class="recent-row" type="button" data-kind="chat" data-open-pane="pane-group-engagement">
-                <span class="recent-row__icon recent-row__icon--chat"><i class="fa-regular fa-user-group" aria-hidden="true"></i></span>
-                <span class="recent-row__main"><span class="recent-row__title">Employee Engagement</span><span class="recent-row__meta">Group chat</span></span>
-                <span class="recent-row__time">11:05 AM</span>
               </button></li>
             </ul>
           </div>
@@ -1117,6 +1004,7 @@
   <script src="../../../shared/prototype/proto.js"></script>
   <script src="../../../shared/components/side-nav/side-nav.js"></script>
   <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
 
         </div>
       </main>
